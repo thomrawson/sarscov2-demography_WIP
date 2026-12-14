@@ -12,5 +12,5 @@ src/*.dll
 archive
 draft
 
-# SLURM logs from BMRC_submit.sh
-slurm_logs
+# SLURM job scripts and logs from BMRC_submit.sh
+slurm_outputs

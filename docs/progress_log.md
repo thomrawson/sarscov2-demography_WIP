@@ -208,3 +208,10 @@ Template:
 - Consequence: dev numbers in earlier entries (rows 1-20) are not comparable with dev runs from now on; re-run any dev comparison that is reused.
 - Deviations: none. Open questions: none.
 - Next: 04 England per-draw outputs (peaks, weekly Rt) and 07_contrasts while BMRC runs.
+
+## 2026-12-14: BMRC_submit.sh matched to Thom's BMRC job scripts
+- Commits: (this entry's commit) Match BMRC_submit.sh to the existing BMRC job scripts
+- Implements: Thom's request; settings from his existing job script (account mills.prj, partition himem, -c 2, module load R, logs in slurm_outputs/, no time limit).
+- Changed: BMRC_submit.sh writes one #!/bin/bash job script per step in the same form as Thom's (#SBATCH -A/-J/-o/-c/--mem/-p/--array, module load R, Rscript wrapper $SLURM_ARRAY_TASK_ID <ids>) to slurm_outputs/covid2047_<step>.sh and submits it with sbatch --dependency=afterok (avoids --wrap, which runs under /bin/sh where module may be undefined). Memory: 02 8G, 03 64G, 04+06 96G, 05 32G; time limits optional, empty by default. docs/BMRC_guide.md sections 3-6 updated; .gitignore slurm_logs -> slurm_outputs.
+- Tests: dry run with stand-in sbatch and module: task counts 2/14/2/2, four sbatch calls with the right dependencies, generated job scripts as above; misspelt ID still rejected. Not tested on BMRC itself.
+- Deviations: none. Open questions: none.

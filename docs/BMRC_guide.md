@@ -36,14 +36,16 @@ git log --oneline -1        # should match the latest commit on your laptop
 
 ## 3. On BMRC: check the environment (once)
 
-Load R the way you normally do (for example `module load R/4.5.2`), then:
+Load R as the job scripts will (`module load R`), then:
 
 ```
-Rscript -e 'for (p in c("sircovid", "spimalot", "dust", "mcstate", "orderly1")) cat(p, as.character(packageVersion(p)), "\n")'
+module load R
+Rscript -e 'cat(R.version.string, "\n"); for (p in c("sircovid", "spimalot", "dust", "mcstate", "orderly1")) cat(p, as.character(packageVersion(p)), "\n")'
 ```
 
-Expected: sircovid 0.15.1, spimalot 0.8.24, dust 0.15.3, mcstate 0.9.14. If any differ, stop and
-tell Claude Code before submitting.
+Expected: sircovid 0.15.1, spimalot 0.8.24, dust 0.15.3, mcstate 0.9.14. The submitted runs used
+R 4.3.2 on BMRC with the same sircovid and spimalot, so a different R version there is fine. If a
+package version differs, stop and tell Claude Code before submitting.
 
 02_parameters needs the `00_population_projections` and `01_parsed_data` runs that are already on
 BMRC from the first submission. Check they are there:
@@ -52,36 +54,35 @@ BMRC from the first submission. Check they are there:
 ls archive/00_population_projections archive/01_parsed_data draft/00_population_projections draft/01_parsed_data 2>/dev/null
 ```
 
-## 4. On BMRC: set your SLURM details (once)
+## 4. SLURM settings (already set; check once)
 
-Open `BMRC_submit.sh` and edit the block marked `EDIT`:
+`BMRC_submit.sh` is set up like your existing job scripts: account `mills.prj`, partition
+`himem`, 2 CPUs, `module load R`, logs in `slurm_outputs/`. For each step it writes a job script
+in that same form (`slurm_outputs/covid2047_<step>.sh`) and submits it with `sbatch`, so you can
+read exactly what was submitted. Memory per task: 8 GB for 02, 64 GB for 03, 96 GB for 04 + 06,
+32 GB for 05. No time limit is set (the partition default applies, as in your scripts); a
+2,000-iteration 03 task takes about 75 minutes on the laptop.
 
-- `PARTITION`: the partition you used for the first submission.
-- `R_SETUP`: the command that makes `Rscript` (R 4.5.2 with the pinned packages) available
-  inside a job, for example `module load R/4.5.2`.
-- Time and memory per step. The defaults are guesses from local timings: a 2,000-iteration
-  03 task takes about 75 minutes on the laptop and holds about 1-2 GB of results; 04 loads all
-  7 regions at once, hence 96 GB. Raise them if you know BMRC is slower.
-
-Do not commit these edits from BMRC; they are local settings. (If you want them kept, tell Claude
-Code the values and it will commit them.)
+To change any of these, edit the block at the top of `BMRC_submit.sh` marked "BMRC settings".
+If you change them, tell Claude Code the values so the committed version stays in step.
 
 ## 5. On BMRC: dry run, then submit
 
 Dry run (prints the task count; nothing is submitted):
 
 ```
+module load R
 Rscript BMRC_03_simulations_submission.R NA A1,A2_scaled_by_age     # expect "14 tasks"
 ```
 
-Submit:
+Submit, from the repo root on a login node:
 
 ```
 bash BMRC_submit.sh "A1,A2_scaled_by_age"
 ```
 
-It prints the four job IDs. It stops before submitting anything if a scenario ID is misspelt or
-not `ready` in `scenarios.csv`.
+It prints the task counts (2, 14, 2, 2) and the four job IDs. It stops before submitting anything
+if a scenario ID is misspelt or not `ready` in `scenarios.csv`.
 
 ## 6. On BMRC: monitor
 
@@ -90,10 +91,11 @@ squeue -u $USER
 sacct -j <03 job id> --format=JobID,State,Elapsed,MaxRSS
 ```
 
-Logs are in `slurm_logs/` (one file per task, named `<step>_<job>_<task>.out`). If a step fails,
-the later steps are cancelled automatically (`DependencyNeverSatisfied`): look at the log of the
-failed task, fix the cause (usually time or memory), and resubmit. Resubmitting the whole thing
-is safe: seeds are explicit, so finished runs would be reproduced exactly.
+Logs are in `slurm_outputs/`, one file per task, named `covid2047_<step>_<job>_<task>.out`. If a
+step fails, the steps after it stay pending with reason `DependencyNeverSatisfied`: cancel them
+(`scancel <job id>`), look at the log of the failed task, fix the cause (usually memory), and
+resubmit. Resubmitting the whole thing is safe: seeds are explicit, so finished runs would be
+reproduced exactly.
 
 ## 7. Copy back to your laptop
 
@@ -121,7 +123,7 @@ per-draw outputs (`per_draw_summary.rds`, `per_draw_coverage.csv`) stay in them 
 1. The two `06_parsed_simulations` IDs (A1 and A2_scaled_by_age).
 2. The output of `sacct -j <job id> --format=JobID,State,Elapsed,MaxRSS` for the 03 and 04
    jobs: needed to set time and memory for the production runs.
-3. Any errors from `slurm_logs/`.
+3. Any errors from `slurm_outputs/`.
 
 Claude Code then runs `Rscript analysis/mc_check.R`, which compares the new runs with the
 submitted 50,000-iteration runs (A1: 06 `20260630-043809-1a10d56c`; scaled by age, principal 2047:
