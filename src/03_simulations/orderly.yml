@@ -24,8 +24,10 @@ parameters:
       default: "ONS_NHS_region_principal"
     population_year:
       default: 2019
-    vaccine_assumptions:
-      default: "baseline"
+    vaccine_supply:
+      default: "observed"
+    vaccine_allocation:
+      default: "observed"
     param_iterations:
       default: 100
 
@@ -51,7 +53,7 @@ depends:
       data/severity_fits_parameters.rds: outputs/severity_fits_parameters.rds
 
   02_parameters:
-    id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_assumptions == vaccine_assumptions)
+    id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation)
     use:
       parameters/base.rds: parameters_base.rds
       parameters/info.csv: parameters_info.csv

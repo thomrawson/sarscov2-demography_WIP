@@ -14,10 +14,6 @@ date <- "2022-02-24"
 ## * mid September 2021: booster programme starts, expand vaccine classes
 ## * early November 2021: omicron appears, rotate strains
 epoch_dates <- c("2020-09-17", "2020-12-07", "2021-03-08", "2021-09-14", "2021-11-01")
-if(vaccine_assumptions == "1_month_earlier"){
-  #Start vaccines 30 days earlier for this scenario. Keep boosters the same.
-  epoch_dates <- c("2020-09-17", "2020-11-07", "2021-03-08", "2021-09-14", "2021-11-01")
-}
 
 ## Load all parameters from the fitted run; creates priors, and updates
 ## new entries into the proposal matrix as needed.
@@ -31,7 +27,9 @@ baseline <- lapply(regions, create_baseline,
                    date, NULL, # setting restart_date to NULL
                    epoch_dates, pars$info, assumptions,
                    population_assumptions = population_assumptions,
-                   vaccine_assumptions = vaccine_assumptions)
+                   population_year = population_year,
+                   vaccine_supply = vaccine_supply,
+                   vaccine_allocation = vaccine_allocation)
 names(baseline) <- regions
 
 message("Writing parameters_info.csv")

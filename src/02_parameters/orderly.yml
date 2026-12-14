@@ -9,9 +9,11 @@ parameters:
     default: "ONS_NHS_region_principal"
   population_year:
     default: 2019
-  vaccine_assumptions:
-    default: "baseline"
-  
+  vaccine_supply:
+    default: "observed"
+  vaccine_allocation:
+    default: "observed"
+
 artefacts:
   - data:
       description: fitted hyperparameters for priors
@@ -42,6 +44,7 @@ sources:
   - R/baseline.R
   - R/transform.R
   - R/vaccine.R
+  - R/schedule.R
 
 resources:
   - pars

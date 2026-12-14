@@ -381,9 +381,10 @@ param_text <- sprintf("Parameters: \n
                       population_assumptions: %s \n
                       population_year: %s \n
                       region: %s \n
-                      vaccine_assumptions: %s \n
+                      vaccine_supply: %s \n
+                      vaccine_allocation: %s \n
                       param_iterations: %s",
-                      population_assumptions, population_year, region, vaccine_assumptions, param_iterations)
+                      population_assumptions, population_year, region, vaccine_supply, vaccine_allocation, param_iterations)
 writeLines(param_text, "parameters.txt")
 
 ## Clear cache so we don't re-use transmission matrices in future counterfactuals

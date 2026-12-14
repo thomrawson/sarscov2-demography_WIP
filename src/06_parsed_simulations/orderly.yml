@@ -9,8 +9,10 @@ parameters:
       default: "ONS_NHS_region_principal"
     population_year:
       default: 2019
-    vaccine_assumptions:
-      default: "baseline"
+    vaccine_supply:
+      default: "observed"
+    vaccine_allocation:
+      default: "observed"
     param_iterations:
       default: 100
 
@@ -26,7 +28,7 @@ artefacts:
 
 depends:
   - 04_combine_simulations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_assumptions == vaccine_assumptions)
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation)
       use:
         combined_output_dataframe.rds: combined_output_dataframe.rds
         index_names.rds: index_names.rds
