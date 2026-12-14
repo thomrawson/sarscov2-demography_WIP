@@ -4,7 +4,7 @@ Dec 11, 2026 · @Thom
 
 ## Overview
 
-The revision stays inside the calibrated England replay: 33 new model runs, no new model mechanisms, and about 6 weeks to a resubmission-ready draft at \~70% of your time, plus 2 weeks of co-author review.
+The revision stays inside the calibrated England replay: 31 new model runs, no new model mechanisms, and about 6 weeks to a resubmission-ready draft at \~70% of your time, plus 2 weeks of co-author review.
 
 **Framing.** The paper's value is a model fitted and validated against the most data-rich pandemic on record. It isolates what demographic change does to a system we understand well, rather than projecting onto a hypothetical one. Every addition tests how robust that system's conclusions are. Every request we decline would need a behavioural or pathogen model that the data cannot validate.
 
@@ -21,7 +21,7 @@ Four design choices keep it parseable:
 
 ## Scenarios to run
 
-Six modules give 33 new runs. Each run is 7 regions × 2,000 iterations; the profile and contact sensitivities are 2020/2047 pairs.
+Six modules give 31 new runs. Each run is 7 regions × 2,000 iterations; the profile and contact sensitivities are 2020/2047 pairs.
 
 ### Module A — Foundations (re-runs with the new outputs)
 
@@ -46,6 +46,8 @@ Re-running is needed because the current outputs cannot give per-draw cumulative
 
 If B1 does not reproduce observed age-specific coverage, tune uptake and tier proportions until it does, and use the tuned queue everywhere.
 
+**First result (dev configuration, South West).** The queue delivers 12.04M doses against 12.66M observed; the remaining 0.62M (4.9%) cannot be placed by 24 February 2022. Before running B1 for all regions, find which ages and dose numbers the shortfall falls in. If it is first and second doses, the assumed uptake is too low; if it is boosters, it is the roll-over behaviour that B2 counts.
+
 The decomposition is a chain of paired contrasts, each with a credible interval from shared draws, reported by period (to 31 May 2021; Delta 1 Jun–30 Nov 2021; Omicron 1 Dec 2021–24 Feb 2022):
 
 - Size = B3 − A1
@@ -67,14 +69,17 @@ Supply: **S1** historic absolute supply; **S2** scaled by total population growt
 
 S2 × Q1 is the existing central scenario. Report infections, admissions and all deaths: the better order will differ by outcome. 4 runs.
 
+**First result (dev configuration).** With historic supply in the 2047 population the queue runs out before the end of the run: under Q1, 15–29-year-olds reach only 0–15% first-dose coverage; under Q2, 50–59-year-olds reach 27%. This is the supply constraint working as intended, not a bug, but it means S1 outcomes are driven by final coverage as much as by order. Report final coverage by age alongside every Module C result.
+
 ### Module D — Contacts
 
 | ID | Scenario | Populations | How in code | Runs |
 | --- | --- | --- | --- | --- |
-| D1 | Reconnect 2024–25 matrix, normalised to POLYMOD's dominant eigenvalue in 2020 | 2020, 2047 | build from [Reconnect data](https://doi.org/10.5281/zenodo.16845074) ([code](https://github.com/cmmid/reconnect_uk_social_contact_survey)); override `p$m` after `lancelot_parameters()` | 2 |
-| D2 | POLYMOD rebuilt with observed 70–74, 75–79, 80+ participant bands | 2020, 2047 | `socialmixr` age limits to 80; override `p$m` | 2 |
+| D1 | Reconnect 2024–25 matrix at its finest supported older-age bands (at least 70–74 and 75+), normalised to POLYMOD's dominant eigenvalue in 2020 | 2020, 2047 | build from [Reconnect data](https://doi.org/10.5281/zenodo.16845074) ([code](https://github.com/cmmid/reconnect_uk_social_contact_survey)); override `p$m` after `lancelot_parameters()` | 2 |
 
-D1 is a sensitivity, not a forecast of 2047 behaviour. Report the eigenvalue ratio (what Reconnect's lower or higher overall contact intensity would do to R) in text, so intensity and structure are separated without extra runs. 4 runs.
+D1 is a sensitivity, not a forecast of 2047 behaviour. Compute the normalising constant once, from the next-generation matrix in the 2020 population, and apply that same constant to the 2047 matrix; renormalising 2047 separately would remove the effect of ageing on R. Report the eigenvalue ratio (what Reconnect's overall contact intensity would do to R) in text, so intensity and structure are separated without extra runs. Reconnect's published matrices use 5-year bands to 75+, and its next-generation analysis splits 75–84 and 85+: count participants per band before choosing the top split, and copy the top band to the model groups above it.
+
+A POLYMOD rebuild with finer older bands is not feasible. POLYMOD UK has 22 participants aged 70–74 (172 contacts), 8 aged 75–79 (48 contacts) and none aged 80+, against 54–105 participants per 5-year band below 65. Pooling older participants across POLYMOD countries would mix countries with different contact patterns. The participant counts go in an SI table and answer R1.7's question directly: the 70–79 rows are sparse, and data above 80 are absent. 2 runs.
 
 ### Module E — Older-age severity and epidemiological profiles
 
@@ -103,10 +108,10 @@ These bracket uncertainty in age composition, which the migration variants do no
 | A Foundations | 12 |
 | B Validation and decomposition | 4 |
 | C Supply × allocation | 4 |
-| D Contacts | 4 |
+| D Contacts | 2 |
 | E Older-age severity and profiles | 7 |
 | G Demographic composition | 2 |
-| **Total** | **33** |
+| **Total** | **31** |
 
 ## Where we push back
 
@@ -118,9 +123,9 @@ Nine requests are declined or narrowed, each with an argument grounded in the re
 | R3.2, R1.25 Adaptive or alternative NPI timing | Decline runs | The fitted transmission rate blends policy, behaviour and season, so re-timing "the policy" needs a behavioural model the data cannot validate. The extra burden accrues July 2021–February 2022, after Step 4, when the only measure was Plan B; lockdown dates cannot produce those peaks. Evidence: the by-period decomposition and a table of hospital occupancy per 100,000 at each historical intervention date, 2020 vs 2047. The estimand is stated as the demographic effect under the historical policy calendar. |
 | R3.5 Re-optimise prioritisation | Partly | One alternative order under fixed supply (Module C). A full optimisation is a different paper; discuss Bubar et al. (2021) and Atienza-Diez et al. (2024). |
 | R1.10 VE by age; infection vs severe protection | Decline runs | Move the VE assumptions into the main Methods. VE values come from English effectiveness studies of the same products and period, so they belong to the characterised system. The decomposition and the no-vaccine pair carry the mechanism test. |
-| R1.8 Declining older-age contacts; carers | Partly | D2 uses observed older-age contacts rather than assumed declines. Carer contacts are not identifiable in POLYMOD or Reconnect; state as a limitation. |
+| R1.8 Declining older-age contacts; carers | Partly | D1 uses Reconnect's measured older-age contacts (separate 70–74 and 75+ bands) rather than assumed declines. Carer contacts are not identifiable in POLYMOD or Reconnect; state as a limitation. |
 | R1.6 Contact projection method | Text only | Give the equations and state which properties are preserved (Arregui Method 1); discuss density correction as the alternative. |
-| R3.3 Synthetic projected matrices | Decline | Reconnect is a measured contemporary alternative, stronger evidence than a synthetic projection. |
+| R3.3 Synthetic projected matrices | Decline | Reconnect is a measured contemporary alternative, stronger evidence than a synthetic projection. Finer older bands cannot come from POLYMOD: its UK sample has 22 participants aged 70–74, 8 aged 75–79 and none aged 80+. D1 resolves 70–74 and 75+ from Reconnect; E1 handles severity within 80+. |
 | R1.22 Capacity feedback | Text only | Report peaks against the historical peak and state that mortality is conditional on no capacity constraint. |
 | R1.11 Natural immunity sensitivity | Text only | The code uses 3 years; fix Table S14. The fit is conditioned on this value, so varying it would break the validation. |
 
@@ -137,7 +142,7 @@ Nine changes come first, on the `revision` branch of the WIP repo; port to the p
 5. **Per-draw summaries in `03_simulations`.** Per iteration: posterior row, region, cumulative infections, admissions, hospital deaths, community deaths, total deaths, peak general and ICU occupancy and dates, by age group and by period. Source states: `D_hosp`, `D_non_hosp`, `cum_admit_by_age`, `cum_infections_disag` (confirm with `names(info$index)`).
 6. **Contrasts task `07_contrasts`.** Sum regions within draw, join each scenario to its reference on (iteration, region), compute differences, % changes, per-100,000 rates and ratios, and summarise as mean, median, 95% interval and Pr(difference > 0). Output one tidy `scenario_summaries.csv`.
 7. **Cumulative intervals.** Compute cumulative totals within each draw before taking quantiles.
-8. **Contact override hook.** In `stage_parameters()`, if the baseline carries a contact matrix, replace `p$m` (19 × 19, care-home rows and columns zero) and normalise it to the reference dominant eigenvalue. Used by D1, D2 and E4.
+8. **Contact override hook.** In `stage_parameters()`, if the baseline carries a contact matrix, replace `p$m` (19 × 19, built as sircovid builds it: the care-worker row and column hold the mean of the worker-age columns) and normalise it to the reference dominant eigenvalue. Used by D1 and E4.
 9. **Severity override hook.** Replace the age multipliers for hospitalisation and death in the severity inputs, with a rescaling step that matches overall 2020 severity. Used by E1–E3.
 
 The Rt difference trajectory (paired, with interval) comes out of change 5 and replaces "overlapping intervals" language.
@@ -157,7 +162,7 @@ The central strength of the study is that it uses a model fitted to the most det
 1. validate our vaccine allocation algorithm against the observed 2021 roll-out, as both referees requested;
 2. formally decompose the excess burden into population size, age composition and vaccine supply and timing, by epidemic period, with credible intervals from paired posterior draws, against a static age-standardisation benchmark;
 3. vary vaccine supply and prioritisation separately in a factorial comparison;
-4. test the conclusions under contemporary (Reconnect 2024–25) and finer older-age contact patterns, reweighted severity within the 80+ group, and ONS old- and young-age-structure projections;
+4. test the conclusions under contemporary contact patterns (Reconnect 2024–25, with separate 70–74 and 75+ bands), reweighted severity within the 80+ group, and ONS old- and young-age-structure projections;
 5. address generalisation by re-running the analysis with influenza-like age–severity curves and age-specific susceptibility, so that the dependence of our conclusions on pathogen characteristics is shown explicitly, and restrict our claims to respiratory pandemics accordingly; and
 6. report per-capita, age-specific and all-setting mortality outcomes and peak hospital and ICU occupancy, with substantially revised framing.
 
@@ -240,7 +245,7 @@ Six phases; phase 3 overlaps phase 2 once the pipeline is done. Each task has on
 ### Phase 3 — Sensitivities (weeks 3–4)
 
 - [ ] Source the influenza age–severity curves and susceptibility profile UK 2009-pandemic and seasonal hospitalisation-by-age estimates; document each conversion to model multipliers.
-- [ ] Build the Reconnect matrix (D1) and the POLYMOD older-bands matrix (D2) Save each matrix as an SI figure; report the eigenvalue ratio for Reconnect.
+- [ ] Build the Reconnect matrix (D1) and tabulate participants and contacts per age band for POLYMOD UK and Reconnect Save each matrix as an SI figure; report the eigenvalue ratio for Reconnect.
 - [ ] Choose the age–IFR gradient for E1 and build the 80+ reweighting
 - [ ] Download the ONS old- and young-age-structure variants (G1–G2)
 - [ ] Run Modules D, E and G
@@ -276,8 +281,8 @@ Of 38 points, 29 are accepted, 6 partly met and 3 declined as new runs, each wit
 | R1.4 | Clinical-risk and occupational groups: risk or only scheduling? | Accept (text) | Limitations |
 | R1.5 | Contemporary matrix (Reconnect); intensity vs structure | Accept | D1, eigenvalue ratio |
 | R1.6 | Projection equations; Arregui | Partly (text) | Methods |
-| R1.7 | How the 70+ category was split | Accept | D2, Errors 15 |
-| R1.8 | Declining older-age contacts; carers | Partly | D2, Limitations |
+| R1.7 | How the 70+ category was split | Accept | D1, POLYMOD counts table, Errors 15 |
+| R1.8 | Declining older-age contacts; carers | Partly | D1, Limitations |
 | R1.9 | Age mix within 80+ | Accept | E1 |
 | R1.10 | VE by age; infection vs severe protection | Decline runs | Methods, B4, decomposition |
 | R1.11 | Natural immunity 3 vs 6 years | Accept (text) | Errors 1 |
@@ -301,7 +306,7 @@ Of 38 points, 29 are accepted, 6 partly met and 3 declined as new runs, each wit
 | R1.29 | Start date; Fig. 3D label | Accept | Errors 10, 11 |
 | R3.1 | Mechanism vs cumulative excess; decomposition; benchmark | Accept | B3–B5, Abstract |
 | R3.2 | Fixed intervention dates; adaptive triggers | Decline runs | Occupancy table, by-period decomposition, Step 4 concession |
-| R3.3 | 80+ resolution; old and synthetic contacts | Partly | E1, D1, D2 |
+| R3.3 | 80+ resolution; old and synthetic contacts | Partly | E1, D1 |
 | R3.4 | Supply vs allocation factorial; queue validation | Accept | C, B1 |
 | R3.5 | Reassess prioritisation | Partly | C2–C4, Discussion |
 | R3.6 | Conditional intervals; overlap; restrict claims or archetypes | Accept | Methods, E2–E4, framing |
@@ -313,7 +318,7 @@ Of 38 points, 29 are accepted, 6 partly met and 3 declined as new runs, each wit
 
 The plan is about 4.75 person-weeks of your time: 6 calendar weeks at \~70% to a resubmission-ready draft, then 2 weeks of co-author review. Starting the week of 14 December and allowing two weeks over Christmas, resubmission lands around late February 2027.
 
-&#91;embedded content: revision timeline · 10 phases, 4 milestones\]
+*Chart: Results frozen by week 4, resubmission at week 8 (revision timeline · 10 phases, 4 milestones)*
 
 The storyline checkpoint at week 3 matters most: the decomposition decides the abstract, so confirm it before the sensitivities and writing start.
 
@@ -322,11 +327,11 @@ The storyline checkpoint at week 3 matters most: the decomposition decides the a
 | 0 Set-up and editor email | 0.25 | none |
 | 1 Pipeline changes | 1 | test runs only |
 | 2 Core results | 0.75 | 20 |
-| 3 Sensitivities | 1 | 13 |
+| 3 Sensitivities | 1 | 11 |
 | 4 Writing | 1 | none |
 | 5 Response letter | 0.5 | none |
 | 6 Review and resubmit | 0.25, plus \~2 weeks waiting | none |
-| **Total** | **\~4.75** | **33** |
+| **Total** | **\~4.75** | **31** |
 
 Three risks:
 
@@ -354,5 +359,5 @@ Reading the WIP code against the SI and the sircovid 0.15.1 source turned up 16 
 | 12 | SI JCVI table vs model | Tier 1 (care-home residents and staff) is empty because care-home groups are set to zero (`carehome_beds = 0`, `c(population_SET, 0, 0)`) | Say so in Methods and Limitations; relevant to R1.4 and R1.23 |
 | 13 | SI §5.4 | Refers to "Figure 5B" for Rt; Rt is Fig. 3B | Fix cross-reference |
 | 14 | `vaccine_schedule_future()` | Confirmed: boosters are allocated with no link to second-dose timing (interval set to infinity), and the default `booster_proportion` makes all 19 groups eligible. Doses the model cannot give roll over (`vaccine_catchup_fraction = 1`), so they are delayed, not lost | Describe in Methods; B2 measures the delay; answers R1.3 |
-| 15 | `sircovid_transmission_matrix()` | Confirmed: POLYMOD is reweighted for reciprocity with a single 70+ bin (age limits stop at 70), then the per-capita transmission rate is copied to 70–74, 75–79 and 80+. Each group's per-person contacts are identical and the 70+ total is preserved; copying happens after reciprocity. POLYMOD does contain participants over 70, so this is aggregation, not absence of data | State in Methods and the Fig. 5 caption; D2 tests finer bins; answers R1.7 |
+| 15 | `sircovid_transmission_matrix()` | Confirmed: POLYMOD is reweighted for reciprocity with a single 70+ bin (age limits stop at 70), then the per-capita transmission rate is copied to 70–74, 75–79 and 80+. Each group's per-person contacts are identical and the 70+ total is preserved; copying happens after reciprocity. POLYMOD does contain participants over 70, so 70–79 is aggregation of sparse data (30 UK participants), while above 80 the data are absent | State in Methods and the Fig. 5 caption; POLYMOD UK has 22 participants aged 70–74, 8 aged 75–79 and none 80+, so finer POLYMOD bins are not estimable; D1 uses Reconnect's bands; answers R1.7 |
 | 16 | `sircovid_transmission_matrix()` cache | Confirmed: cached by region name only, ignoring population. HPC results are safe (fresh R process per SLURM job); running scenarios one after another in one session, as the `run.R` loops do, silently reuses the first matrix | One scenario per process; the `p$m` override bypasses the cache; check saved `contact_matrix.rds` differ between scenarios |

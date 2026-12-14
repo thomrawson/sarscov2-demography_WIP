@@ -67,8 +67,13 @@ and severity overrides and the vaccine schedule builder described in the plan.
 
 ## Verified facts about the model (sircovid 0.15.1 source)
 
-- The transmission matrix is a plain model input: override `p$m` (19 x 19, CHW/CHR rows and
-  columns zero here) after `sircovid::lancelot_parameters()` returns.
+- The transmission matrix is a plain model input: override `p$m` (19 x 19) after
+  `sircovid::lancelot_parameters()` returns. The CHW row and column are not zero: sircovid fills
+  them with the mean of the worker-age columns. CHW has zero population here, so dynamics are
+  unaffected; the override must copy sircovid's construction for those rows and columns.
+- POLYMOD UK has 22 participants aged 70-74, 8 aged 75-79 and none aged 80+, so finer older
+  bands cannot be estimated from it. D2 (a finer POLYMOD rebuild) was dropped from the plan;
+  older-age contact resolution comes from Reconnect in D1.
 - POLYMOD is built with age limits up to 70; the 70+ per-capita rate is copied to 70-74,
   75-79 and 80+ after the reciprocity correction (`sircovid_transmission_matrix()`).
 - Transmission over time is `p$beta_step` (one value per 0.25-day step). To change it mid-run:
