@@ -90,6 +90,33 @@ compute_severity <- function(pars, severity_data, assumptions) {
 }
 
 
+## Severity override hook (codebase change 9; multipliers built in
+## R/severity_profiles.R). Multiplies the age columns of each p_*_step matrix
+## by a fixed multiplier and caps at 1. CHW/CHR columns are left alone (both
+## groups have zero population here).
+apply_severity_multipliers <- function(severity, multipliers) {
+  if (is.null(multipliers)) {
+    return(severity)
+  }
+  for (nm in names(multipliers)) {
+    step_name <- paste0(nm, "_step")
+    step <- severity[[step_name]]
+    stopifnot(!is.null(step), length(multipliers[[nm]]) == 17)
+    i <- seq_len(17)
+    scaled <- step[, i, drop = FALSE] *
+      rep(multipliers[[nm]], each = nrow(step))
+    n_capped <- sum(scaled > 1)
+    if (n_capped > 0) {
+      message(sprintf("  - %s: %d value(s) capped at 1", step_name, n_capped))
+      scaled[scaled > 1] <- 1
+    }
+    step[, i] <- scaled
+    severity[[step_name]] <- step
+  }
+  severity
+}
+
+
 compute_progression <- function(pars, progression_data) {
   dt <- 0.25 # TODO: make this flexible
   expected <- c("mu_gamma_H", "mu_gamma_H_2", "mu_gamma_H_3", "mu_gamma_H_4")
@@ -266,7 +293,8 @@ make_transform <- function(baseline) {
                 
                 ## Overrides (NULL when not used)
                 "contact_matrix",
-                "contact_scale")
+                "contact_scale",
+                "severity_multipliers")
   stopifnot(setequal(expected, names(baseline)))
 
   epoch_dates <- baseline$epoch_dates
@@ -312,6 +340,8 @@ make_transform <- function(baseline) {
 
     progression <- compute_progression(pars, baseline$progression_data)
     severity <- compute_severity(pars, baseline$severity_data, assumptions)
+    severity <- apply_severity_multipliers(severity,
+                                           baseline$severity_multipliers)
     observation <- compute_observation(pars, baseline$pillar2_age_bands,
                                        baseline$region)
 

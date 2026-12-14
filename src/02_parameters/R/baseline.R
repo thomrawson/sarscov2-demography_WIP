@@ -7,7 +7,7 @@ create_baseline <- function(region, date, restart_date,
                             epoch_dates, pars_info, assumptions,
                             population_assumptions, population_year,
                             vaccine_supply, vaccine_allocation,
-                            contact_assumptions) {
+                            contact_assumptions, severity_assumptions) {
   message(sprintf("Creating baseline for '%s'", region))
   pars_info <- pars_info[pars_info$region == region | is.na(pars_info$region), ]
   pars_info <- setNames(pars_info$initial, pars_info$name)
@@ -553,8 +553,10 @@ create_baseline <- function(region, date, restart_date,
   vaccine_index_booster <- 5L
   vaccine_index_dose2 <- 3L
   
-  ## Contact-matrix override (R/contacts.R)
+  ## Contact-matrix and severity overrides (R/contacts.R, R/severity_profiles.R)
   contacts <- build_contact_matrix(contact_assumptions, region, population_SET)
+  severity_multipliers <-
+    build_severity_multipliers(severity_assumptions, region, population_SET)
   
   ## Initial seeding: seed 10 per million over 1 day (4 steps)
   initial_seed_size <- 10e-6 * sum(sircovid:::sircovid_population(region))
@@ -650,9 +652,10 @@ create_baseline <- function(region, date, restart_date,
     strain_seed_size = strain_seed_size,
     strain_seed_pattern = strain_seed_pattern,
     
-    ## NULL unless a contact override is in use
+    ## NULL unless a contact or severity override is in use
     contact_matrix = contacts$matrix,
-    contact_scale = contacts$scale)
+    contact_scale = contacts$scale,
+    severity_multipliers = severity_multipliers)
   
   message("  - Creating transformation function")
   tr <- make_transform(apply_assumptions(ret, assumptions))

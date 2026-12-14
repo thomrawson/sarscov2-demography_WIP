@@ -15,6 +15,8 @@ parameters:
       default: "observed"
     contact_assumptions:
       default: "polymod"
+    severity_assumptions:
+      default: "covid_fit"
     param_iterations:
       default: 100
 
@@ -41,41 +43,41 @@ packages:
 
 depends:
   - 03_simulations:
-     id: latest(parameter:region == "east_of_england" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "east_of_england" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/east_of_england_sim.rds: outputs/model_simulations.rds
         regional_simulations/east_of_england_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "london" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "london" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/london_sim.rds: outputs/model_simulations.rds
         regional_simulations/london_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "midlands" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "midlands" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/midlands_sim.rds: outputs/model_simulations.rds
         regional_simulations/midlands_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "north_east_and_yorkshire" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "north_east_and_yorkshire" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/north_east_and_yorkshire_sim.rds: outputs/model_simulations.rds
         regional_simulations/north_east_and_yorkshire_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "north_west" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "north_west" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/north_west_sim.rds: outputs/model_simulations.rds
         regional_simulations/north_west_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "south_east" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "south_east" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/south_east_sim.rds: outputs/model_simulations.rds
         regional_simulations/south_east_index.rds: outputs/index.rds
   - 03_simulations:
-     id: latest(parameter:region == "south_west" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+     id: latest(parameter:region == "south_west" && parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
      use:
         regional_simulations/south_west_sim.rds: outputs/model_simulations.rds
         regional_simulations/south_west_index.rds: outputs/index.rds
   - 02_parameters:
-      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
       use:
         parameters/base.rds: parameters_base.rds

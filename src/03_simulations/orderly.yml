@@ -30,6 +30,8 @@ parameters:
       default: "observed"
     contact_assumptions:
       default: "polymod"
+    severity_assumptions:
+      default: "covid_fit"
     param_iterations:
       default: 100
 
@@ -55,7 +57,7 @@ depends:
       data/severity_fits_parameters.rds: outputs/severity_fits_parameters.rds
 
   02_parameters:
-    id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions)
+    id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
     use:
       parameters/base.rds: parameters_base.rds
       parameters/info.csv: parameters_info.csv
