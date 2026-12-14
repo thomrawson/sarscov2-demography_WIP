@@ -128,3 +128,12 @@ Template:
 - Deviations: none.
 - Open questions: none.
 - Next: per-draw booster coverage; Monte Carlo check (change 4); per-draw summaries and 07_contrasts (changes 5-7).
+
+## 2026-12-14: Booster coverage in per_draw_coverage.csv
+- Commits: (this entry's commit) Add per-draw booster coverage to 03_simulations
+- Implements: Thom's request (2026-12-14) to check delivered boosters from model output.
+- Changed: src/03_simulations/script.R. per_draw_coverage.csv gains dose = 3 (booster) rows: cum_n_vaccinated[, 5] at the end state. sircovid counts every move out of a class in cum_n_vaccinated, including waning (so class 4 is not usable), and books boosters that skip from class 4 to 6 as passing through class 5, so class 5 alone counts every booster (it is also the count sircovid's missed-dose accounting uses). No random draws added.
+- Tests (dev config, B1, south_west, 20 seeded draws; 03 20261214-171819-f47595f3 vs 20261214-170424-c00dc581): model_simulations.rds and the dose 1/2 rows identical(). Boosters delivered 3,621.2k (range 3,620.0-3,622.9k) vs 3,599.2k scheduled; by band, model minus schedule coverage is -0.5 to +0.7 points, the same over-delivery seen for doses 1 and 2. Two wrong candidates rejected on the way: classes 4 + 5 (7,772k, counts waning) and class 5 + cum_n_vacc_skip[, 4] (4,960k, double-counts skips).
+- Outputs: none in handoff/.
+- Deviations: none. Open questions: none.
+- Next: Monte Carlo check (change 4); per-draw summaries and 07_contrasts (changes 5-7), plan sent to Thom first.

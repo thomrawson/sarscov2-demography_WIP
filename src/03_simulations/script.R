@@ -273,10 +273,14 @@ for(i in 1:param_iterations){
     old_info <- info
   }
   
-  ## Final first- and second-dose coverage by age, read from the end state
+  ## Final dose-1, dose-2 and booster coverage by age, read from the end state
   ## (no random draws). cum_n_vaccinated[i, j] counts vaccinations out of
-  ## vaccine class j, so class 1 = dose 1 and class 3 = dose 2. Doses are
-  ## counted when they take effect (dose 2 seven days after it is given).
+  ## vaccine class j (vaccinations and rate-based moves such as waning), so
+  ## class 1 = dose 1 and class 3 = dose 2. Class 5 (dose 2 waned) has no
+  ## rate-based moves out, and sircovid books boosters that skip from class 4
+  ## as passing through class 5, so class 5 = all boosters (the count its
+  ## own missed-dose accounting uses). Doses are counted when they take
+  ## effect (7 days after dose 2 or a booster is given).
   n_vacc_classes <- multistage_params[[length(epoch_dates) + 1]]$pars$n_vacc_classes
   cum_vaccinated <- matrix(where_we_left_off[info$index[["cum_n_vaccinated"]]],
                            ncol = n_vacc_classes)
@@ -285,7 +289,8 @@ for(i in 1:param_iterations){
                                     age_group = coverage_age_groups,
                                     population = coverage_population,
                                     dose1 = cum_vaccinated[1:17, 1],
-                                    dose2 = cum_vaccinated[1:17, 3])
+                                    dose2 = cum_vaccinated[1:17, 3],
+                                    dose3 = cum_vaccinated[1:17, 5])
   
   #Make a total hospitalisations over all ages variable:
   iteration_hosps <- rbind(
@@ -306,7 +311,7 @@ saveRDS(final_vaccs, "outputs/vaccine_simulations.rds")
 ## Per-draw final vaccine coverage by age and dose (tidy, one row per
 ## iteration x age group x dose)
 bind_rows(final_coverage) %>%
-  pivot_longer(c(dose1, dose2), names_to = "dose", names_prefix = "dose",
+  pivot_longer(c(dose1, dose2, dose3), names_to = "dose", names_prefix = "dose",
                values_to = "n_vaccinated") %>%
   mutate(scenario_id = scenario_id,
          region = region,
