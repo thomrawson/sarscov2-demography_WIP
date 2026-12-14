@@ -58,3 +58,16 @@ Template:
   2. Prototype (south_west, B1 supply, thousands, dose 1 / dose 2 / booster): observed 4,658.5 / 4,391.0 / 3,609.6; (a) dose-1 ceilings only = observed dose-1 coverage, dose 2 follows: 4,525.1 / 4,524.4 / 3,609.6; (b) separate dose-1 and dose-2 ceilings: 4,525.1 / 4,387.4 / 3,609.6. Only 75-79 needed capping (observed coverage > 1, both doses).
   3. Neither option closes the dose-1 gap: about 133k first doses (15-29: 76-78% vs observed 86-91%) are still missing, and in (b) 137k doses of supply go unused in the final ~6 weeks (from about day 400 of 444). The queue gets to 15-29 last, and in the final weeks it leaves supply unused while their targets are still unmet. Totals would not be "close to zero" as D-001 expects. Under (a), dose 2 overshoots the observed total by 133k because everyone given dose 1 gets dose 2.
 - Next: D-001 part 2 after a decision on the above; run.R and Fig1/Fig4/Fig5 configs (separate commit, done next); then explicit seeds (change 3).
+
+## 2026-12-14: run.R and Fig1/Fig4/Fig5 configs moved to the new scenario arguments
+- Commits: (this entry's commit) Update run.R and Fig1/Fig4/Fig5 configs to the new scenario arguments
+- Implements: D-001 "Also in phase 1" (run.R and figure configs).
+- Changed:
+  - src/Fig1_Population_Change, Fig4_Health_Outcomes, Fig5_Transmission_Differences orderly.yml: vaccine_assumptions replaced by vaccine_supply, vaccine_allocation, contact_assumptions, severity_assumptions (defaults observed, observed, polymod, covid_fit, i.e. the old default "baseline"); every query uses all four. Historic-baseline dependencies (old "baseline") now match observed x observed with the same contact and severity settings as the scenario, so each sensitivity is drawn against its own 2020 pair.
+  - run.R: grids come from scenarios.csv (ready rows), as in the BMRC wrappers; figure calls pass vaccine_supply = "scaled_total", vaccine_allocation = "jcvi" (the central scenario) where they passed "baseline_scaled_up_and_reallocated".
+  - Fig2, Fig3, Fig6 and the Fig scripts did not use vaccine_assumptions; unchanged.
+- Tests: YAML parses; no query references an undeclared parameter; no vaccine_assumptions left in the three configs. run.R evaluated with orderly_run mocked: 19 calls each to 02/04/05/06, 133 to 03 (19 ready scenarios x 7 regions), 1 per figure task; every call passes only parameters the task declares. The figure tasks were not run (they need full 04-06 runs).
+- Outputs: none.
+- Deviations from plan/decision: none. Note: the figure tasks can no longer find the submission's archived runs (those runs lack the new parameters). To re-render a submitted figure, use the pre-revision code (commit 8393f88) with the IDs in submission_orderly_ids.txt.
+- Open questions for Thom: none beyond D-001 part 2 (previous entry).
+- Next: D-001 part 2 once decided; explicit seeds (change 3) before any BMRC submission.

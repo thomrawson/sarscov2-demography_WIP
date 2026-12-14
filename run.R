@@ -9,138 +9,97 @@ parsed_data_task <- orderly_run("01_parsed_data")
 orderly_commit(parsed_data_task)
 
 ################################################
+# Scenarios
+# Every scenario and its arguments are listed in scenarios.csv (one row per
+# scenario ID; see docs/revision_plan.md). Only rows with ready = TRUE can run.
+# The arguments are:
+#   population_assumptions: "rtm_baseline" (historic 2020 population, labelled 2019),
+#                           "ONS_NHS_region_principal", "ONS_NHS_region_low_migration",
+#                           "ONS_NHS_region_high_migration" (ONS regional projections)
+#   population_year:        2019 for rtm_baseline; otherwise 2027, 2037 or 2047
+#   vaccine_supply:         "observed" (historic daily doses), "scaled_total" (x total
+#                           population growth), "scaled_by_age" (x age-specific growth),
+#                           "none" (no vaccination)
+#   vaccine_allocation:     "observed" (historic age pattern), "jcvi" (JCVI queue, oldest
+#                           first), "younger_first" (18-49 before 50-69)
+#   contact_assumptions:    "polymod" (default); sensitivities in R/contacts.R
+#   severity_assumptions:   "covid_fit" (default); sensitivities in R/severity_profiles.R
+# The submitted scenarios map to: historic vaccinations = observed x observed;
+# scaled by age = scaled_by_age x observed; scaled and reallocated = scaled_total x jcvi.
+#
+# On the HPC each task runs in its own R process via the BMRC_*.R wrappers, which
+# read the same file. The loops below are for small local runs: 03_simulations
+# clears sircovid's transmission-matrix cache at the end of each run.
+scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE)
+scenarios <- scenarios[scenarios$ready, ]
+pars_02 <- c("assumptions", "deterministic", "population_assumptions",
+             "population_year", "vaccine_supply", "vaccine_allocation",
+             "contact_assumptions", "severity_assumptions")
+configs <- unique(scenarios[, pars_02])  # one 02/04/05/06 run per distinct configuration
+
+################################################
 # Parameters Task
 # A task that sets the "rules" that the model simulation will follow, such as what assumptions to use.
-orderly_run("02_parameters",
-            parameters = list(population_assumptions = "ONS_NHS_region_principal", # "ONS_NHS_region_principal" is the baseline ONS regional projections for 2047, 
-                                                                                   #  "rtm_baseline" for the historic baseline population
-                                                                                  # "ONS_NHS_region_low_migration" is the low migration scenario ONS regional projections for 2047, 
-                                                                                  # "ONS_NHS_region_high_migration" is the low migration scenario ONS regional projections for 2047, 
-                              
-                              population_year = 2047,                             #2019 is the default which should only be used for "rtm_baseline" population_assumptions. Otherwise, 2027,2037,2047 were run
-                              
-                              vaccine_assumptions = "baseline_scaled_up_and_reallocated"),   #"baseline" to use exact real world vaccine data - the 'historic vaccinations' scenario
-                                                                                             #"baseline_scaled_up" to keep the distribution by age, but scale daily doses to match age-specific population change - the 'scaled by age' scenario
-                                                                                             #"baseline_scaled_up_and_reallocated" to scale the total daily vaccines given by the region's population difference, and then re-allocate - the 'scaled and reallocated' scenario
-                                                                                             #"vaccinate_young_earlier" to swap when vaccines are opened up to 50-54s with 25-29s. 55-59s with 30-34s. 60-64s with 35-39s. - an exploratory scenario not mentioned in publication
-                                                                                             #"reallocate_same_number" keeps exactly the same number of daily vaccines, but redistributes them to different ages according to priority list - an exploratory scenario not mentioned in publication
-                                                                                             #"no_vaccines" for 0 vaccine doses - an exploratory scenario not mentioned in publication
-                                                                                             #"1_month_earlier" is same as baseline_scaled_up_and_reallocated but doses 1 and 2 are shifted forward 30 days - an exploratory scenario not mentioned in publication
-            use_draft = "newer")  
-
-# Build grid of all parameter tasks to be run
-pop_assumptions <- c("ONS_NHS_region_principal", "ONS_NHS_region_low_migration", "ONS_NHS_region_high_migration")
-pop_years <- c(2047, 2037, 2027)
-vacc_assumptions <- c("baseline", "baseline_scaled_up", "baseline_scaled_up_and_reallocated")
-# Create all combinations
-param_grid <- expand.grid(
-  i = pop_assumptions,
-  j = pop_years,
-  k = vacc_assumptions,
-  stringsAsFactors = FALSE
-)
-#And add the true baseline
-param_grid <- rbind(param_grid, data.frame(i = "rtm_baseline",
-                                           j = 2019,
-                                           k = "baseline"))
-#Run each task
-for(task_id in 1:nrow(param_grid)){
+for(task_id in 1:nrow(configs)){
   orderly_run("02_parameters",
-              parameters = list(population_assumptions = param_grid$i[task_id],
-                                population_year = param_grid$j[task_id],
-                                vaccine_assumptions = param_grid$k[task_id]),
+              parameters = as.list(configs[task_id, ]),
               use_draft = "newer")
 }
 
 ################################################
 # Simulations task
 # This will take a while, as we run the model n_iterations times to sample
-# In reality, this was done for 50,000 iterations across multiple nodes of a HPC
+# Production runs use 2,000 iterations (1,000 posterior draws x 2) on the HPC
 n_iterations <- 20
 
 regions <- sircovid::regions("england")
-# Create all combinations
-param_grid <- expand.grid(
-  i = pop_assumptions,
-  j = pop_years,
-  k = vacc_assumptions,
-  r = regions,
-  stringsAsFactors = FALSE
-)
-#And the true baseline
-baseline_grid <- expand.grid(
-  i = "rtm_baseline",
-  j = 2019,
-  k = "baseline",
-  r = regions,
-  stringsAsFactors = FALSE
-)
-param_grid <- rbind(param_grid, baseline_grid)
+# Create all combinations of scenario and region
+param_grid <- merge(scenarios[, c("scenario_id", pars_02)],
+                    data.frame(region = regions, stringsAsFactors = FALSE))
 
 for(task_id in 1:nrow(param_grid)){
   orderly_run("03_simulations",
-              parameters = list(population_assumptions = param_grid$i[task_id],
-                                population_year = param_grid$j[task_id],
-                                vaccine_assumptions = param_grid$k[task_id],
-                                region = param_grid$r[task_id],
-                                param_iterations = n_iterations),
+              parameters = c(as.list(param_grid[task_id, ]),
+                             param_iterations = n_iterations),
               use_draft = "newer")
 }
 
 ################################################
 # Combine regional simulations into one dataframe
 # Calculate the mean and 95%CrI for all output measures
-pop_assumptions <- c("ONS_NHS_region_principal", "ONS_NHS_region_low_migration", "ONS_NHS_region_high_migration")
-pop_years <- c(2047, 2037, 2027)
-vacc_assumptions <- c("baseline", "baseline_scaled_up", "baseline_scaled_up_and_reallocated")
-# Create all combinations
-param_grid <- expand.grid(
-  i = pop_assumptions,
-  j = pop_years,
-  k = vacc_assumptions,
-  stringsAsFactors = FALSE
-)
-#And add the true baseline
-param_grid <- rbind(param_grid, data.frame(i = "rtm_baseline",
-                                           j = 2019,
-                                           k = "baseline"))
-
-for(task_id in 1:nrow(param_grid)){
+for(task_id in 1:nrow(configs)){
   orderly_run("04_combine_simulations",
-              parameters = list(population_assumptions = param_grid$i[task_id],
-                                population_year = param_grid$j[task_id],
-                                vaccine_assumptions = param_grid$k[task_id],
-                                param_iterations = n_iterations),
+              parameters = c(as.list(configs[task_id, ]),
+                             param_iterations = n_iterations),
               use_draft = "newer")
-  ## The parsed_simulations task is a convenience, it ports over just the processed 
-  ## data from combined_simulations to avoid having to transfer all the large 
+  ## The parsed_simulations task is a convenience, it ports over just the processed
+  ## data from combined_simulations to avoid having to transfer all the large
   ## original simulation objects from the HPC.
   orderly_run("06_parsed_simulations",
-              parameters = list(population_assumptions = param_grid$i[task_id],
-                                population_year = param_grid$j[task_id],
-                                vaccine_assumptions = param_grid$k[task_id],
-                                param_iterations = n_iterations),
+              parameters = c(as.list(configs[task_id, ]),
+                             param_iterations = n_iterations),
               use_draft = "newer")
 }
 
 ##################################################
 # Extract and combine the vaccine information from simulations task
-for(task_id in 1:nrow(param_grid)){
+for(task_id in 1:nrow(configs)){
   orderly_run("05_combine_vaccinations",
-              parameters = list(population_assumptions = param_grid$i[task_id],
-                                population_year = param_grid$j[task_id],
-                                vaccine_assumptions = param_grid$k[task_id],
-                                param_iterations = n_iterations),
+              parameters = c(as.list(configs[task_id, ]),
+                             param_iterations = n_iterations),
               use_draft = "newer")
 }
 
 ##################################################
 # Plotting
 ##################################################
+# The figures compare the central scenario ("scaled and reallocated") with the
+# historic baseline (observed x observed in the 2020 population).
 
 orderly_run("Fig1_Population_Change",
             parameters = list(population_assumptions = "ONS_NHS_region_principal",
-                              vaccine_assumptions = "baseline_scaled_up_and_reallocated",
+                              vaccine_supply = "scaled_total",
+                              vaccine_allocation = "jcvi",
                               param_iterations = n_iterations,
                               population_year = 2047),
             use_draft = "newer")
@@ -154,12 +113,14 @@ orderly_run("Fig3_Vaccine_Illustrative",
             use_draft = "newer")
 
 orderly_run("Fig4_Health_Outcomes",
-            parameters = list(vaccine_assumptions = "baseline_scaled_up_and_reallocated",
+            parameters = list(vaccine_supply = "scaled_total",
+                              vaccine_allocation = "jcvi",
                               param_iterations = n_iterations),
             use_draft = "newer")
 
 orderly_run("Fig5_Transmission_Differences",
-            parameters = list(vaccine_assumptions = "baseline_scaled_up_and_reallocated",
+            parameters = list(vaccine_supply = "scaled_total",
+                              vaccine_allocation = "jcvi",
                               population_year = 2047,
                               param_iterations = n_iterations),
             use_draft = "newer")

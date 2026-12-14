@@ -9,8 +9,14 @@ parameters:
     default: "ONS_NHS_region_principal"
   population_year:
     default: 2019
-  vaccine_assumptions:
-    default: "baseline"
+  vaccine_supply:
+    default: "observed"
+  vaccine_allocation:
+    default: "observed"
+  contact_assumptions:
+    default: "polymod"
+  severity_assumptions:
+    default: "covid_fit"
   param_iterations:
     default: 100
   
@@ -69,16 +75,16 @@ depends:
       use:
         ONS_population_projections.rds: outputs/ONS_population_projections.rds
   - 02_parameters:
-      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_assumptions == vaccine_assumptions)
+      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
       use:
         vaccine_dependencies/base.rds: parameters_base.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == 200 && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_assumptions == vaccine_assumptions)
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == 200 && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
       use:
         vaccine_dependencies/vaccine_simulations.rds: combined_vaccination_dataframe.rds
         vaccine_dependencies/vaccine_schedules.rds: vaccine_schedules.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == 200 && parameter:deterministic == deterministic && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_assumptions == "baseline")
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == 200 && parameter:deterministic == deterministic && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
       use:
         vaccine_dependencies/baseline_vaccine_simulations.rds: combined_vaccination_dataframe.rds
         vaccine_dependencies/baseline_vaccine_schedules.rds: vaccine_schedules.rds
