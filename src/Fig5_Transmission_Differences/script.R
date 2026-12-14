@@ -1141,4 +1141,4 @@ Fig5 <- Fig5 + theme(plot.background = element_rect(fill = "white", colour = NA)
 #final_patch <- p_england | p_map + plot_layout(widths = c(5, 2))
 
 ggsave("Fig5.png", Fig5, width = 13, height = 16, dpi = 320)
-ggsave("Fig5.pdf", Fig5, width = 16, height = 12, dpi = 320)
+ggsave("Fig5.pdf", Fig5, width = 13, height = 16, dpi = 320)

@@ -1,5 +1,8 @@
 
 source("global_util.R")
+long_version <- FALSE
+
+
 ## Load data:
 base_params <- readRDS("base.rds")
 base_params$england <- list(
@@ -51,6 +54,8 @@ my_theme <- theme_minimal(base_size = 14) +
 
 dir.create("final_vaccine_plots")
 dir.create("final_vaccine_proportion_plots")
+
+if(long_version){
 for(reg in regions){
   for(vacc in vaccination_strata){
     p1 <- 
@@ -200,6 +205,8 @@ for(reg in regions){
     }
   }
 }
+
+} #End of long_version extras
 
 #######
 ## Next, we want plots of bar graphs over time, 
@@ -353,6 +360,40 @@ plot_df_nudged <- plot_df %>%
     )
   )
 
+if(population_assumptions == "ONS_NHS_region_principal"){
+  
+  if(vaccine_assumptions == "baseline"){
+    plot_title <- "Total England population proportion in each vaccine strata \nCentral 2047 projection | Historic vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up_and_reallocated"){
+    plot_title <- "Total England population proportion in each vaccine strata \nCentral 2047 projection | Scaled and re-allocated vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up"){
+    plot_title <- "Total England population proportion in each vaccine strata \nCentral 2047 projection | Scaled by age vaccinations"
+  }
+  
+}else if(population_assumptions == "ONS_NHS_region_low_migration"){
+  
+  if(vaccine_assumptions == "baseline"){
+    plot_title <- "Total England population proportion in each vaccine strata \nLow migration 2047 projection | Historic vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up_and_reallocated"){
+    plot_title <- "Total England population proportion in each vaccine strata \nLow migration 2047 projection | Scaled and re-allocated vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up"){
+    plot_title <- "Total England population proportion in each vaccine strata \nLow migration 2047 projection | Scaled by age vaccinations"
+  }
+  
+}else if(population_assumptions == "ONS_NHS_region_high_migration"){
+  
+  if(vaccine_assumptions == "baseline"){
+    plot_title <- "Total England population proportion in each vaccine strata \nHigh migration 2047 projection | Historic vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up_and_reallocated"){
+    plot_title <- "Total England population proportion in each vaccine strata \nHigh migration 2047 projection | Scaled and re-allocated vaccinations"
+  }else if(vaccine_assumptions == "baseline_scaled_up"){
+    plot_title <- "Total England population proportion in each vaccine strata \nHigh migration 2047 projection | Scaled by age vaccinations"
+  }
+  
+}else{
+  plot_title <- "ERROR"
+}
+
 ggplot(plot_df_nudged,
        aes(x = time_nudge,
            y = prop_in_stage,
@@ -376,7 +417,7 @@ ggplot(plot_df_nudged,
   scale_linetype_manual(name = "Model", values = linetype_map,
                         guide = guide_legend(override.aes = list(fill = "grey70"))) +
   labs(
-    title = "Total England population proportion in each vaccine strata",
+    title = plot_title,
     x = "Date (first of month)",
     y = "Proportion of population",
     fill = "Vaccine strata"

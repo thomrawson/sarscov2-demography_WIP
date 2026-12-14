@@ -190,7 +190,7 @@ scale_max <- max(abs(deficit_data$deficit), na.rm = TRUE)
 fig_b <- ggplot(deficit_data, aes(x = date, y = age_group, fill = deficit)) +
   geom_tile(colour = "white", linewidth = 0.3) +
   geom_text(data = annotation_df, aes(x = date, y = age_group, label = label),
-            inherit.aes = FALSE, size = 3, colour = "grey40", fontface = "italic") +
+            inherit.aes = FALSE, size = 9, colour = "grey40", fontface = "italic") +
   facet_wrap(~scenario, ncol = 1) +
   scale_fill_gradient2(
     high = "#185fa5", mid = "white", low = "#a32d2d", midpoint = 0,
