@@ -3,13 +3,43 @@
 This repo models how England's ageing population (ONS projections to 2047) changes the burden
 of a COVID-19-like pandemic, using the sircovid "lancelot" model fitted in Perez-Guzman et al. (2023).
 The paper is in major revision at Nature Health. The full revision plan, with scenario IDs
-(A1, B3, C2, D1, E2, G1, ...), is imported below. Treat it as the source of truth for what to build.
+(A1, B3, C2, D1, E2, G1, ...), is imported below. Treat it as the source of truth for what to build,
+except where `docs/decisions.md` (also imported below) says otherwise: a numbered decision there
+overrides the plan.
 
 Scope: the calibrated England replay only. Do not add new model mechanisms (adaptive NPI
 triggers, new compartments, stylised pathogen models). The only new hooks are the contact-matrix
 and severity overrides and the vaccine schedule builder described in the plan.
 
 @docs/revision_plan.md
+
+@docs/decisions.md
+
+## Working with the planning chat
+
+Thom splits the work between a planning chat on claude.ai (project manager) and you
+(implementation). The planning chat can read files in this repo folder but cannot run git or R.
+Three files carry information between the two:
+
+- `docs/decisions.md`: numbered decisions (D-001, D-002, ...) written from the planning side
+  and approved by Thom. Read-only for you. If a decision conflicts with `revision_plan.md`, follow
+  the decision. If a decision is unclear or seems wrong once you look at the code, say so to Thom
+  and wait. Do not interpret your way around it.
+- `docs/progress_log.md`: written by you. Append one entry (newest at the bottom) after every
+  commit or finished task, using the template at the top of that file: date, commit hash(es),
+  decision or plan item, what changed, tests and results with key numbers, deviations, open
+  questions for Thom. Keep each entry short and factual. Include the log entry in the same commit
+  as the change it describes, or in the next docs commit. Never rewrite earlier entries;
+  correct them with a new entry.
+- `handoff/` (top level, tracked in git): copies of small result files for the planning chat to
+  read directly, for example B1/C4 comparison tables, `per_draw_coverage.csv` or
+  `scenario_summaries.csv`. Orderly outputs stay in `draft/`/`archive/`; copy only what the
+  planning chat needs into `handoff/`, as CSV under ~5 MB, with the source orderly ID in the
+  file name or the log entry.
+
+Thom only needs to tell the planning chat that a task is finished; it reads the log itself.
+`submission_orderly_ids.txt` (repo root) records which orderly runs produced each figure in the
+first submission. Use it when a regression test needs the submitted results.
 
 ## Repositories
 
@@ -57,8 +87,8 @@ and severity overrides and the vaccine schedule builder described in the plan.
 7. Do not add random draws to the simulation loop without explicit seeds: dust seeds from R's
    RNG when `seed = NULL`, so any extra draw breaks the pairing between scenarios.
 8. No new package dependencies without asking. Match the existing tidyverse style.
-9. `docs/revision_plan.md` is a read-only snapshot of the plan kept on claude.ai. Never edit it;
-   report progress in commit messages and to Thom instead.
+9. `docs/revision_plan.md` and `docs/decisions.md` are written from the planning side. Never edit
+   them. Report progress in `docs/progress_log.md`, in commit messages and to Thom.
 
 ## Dev configuration (use for every test)
 
@@ -92,8 +122,15 @@ and severity overrides and the vaccine schedule builder described in the plan.
 - Severity age multipliers live in the severity inputs built in `02_parameters`; the 80+ class
   is one group, but `00_population_projections` reads 80-84, 85-89 and 90+ before summing.
 - Natural immunity waning is 3 years in code (`natural_waning_rate`).
+- Stochastic runs deliver slightly more vaccine doses than scheduled (coverage 0.4-0.9 points
+  above the schedule): sircovid carries a step's shortfall forward but never deducts a step's
+  random over-delivery. This applies to every scenario, including the submitted results. Leave it
+  as is and report the coverage the model actually delivered.
+- The JCVI queue's original uptake ceilings (80% for 15-39, 90% for 40-49, 95% for 50+) sit below
+  observed coverage. The 2020 queue target also allocated doses to empty care-home groups. Both
+  are addressed by D-001.
 
 ## Outputs to hand back
 
-Per-draw summaries and `scenario_summaries.csv` (see plan, codebase changes 5-6) are the only
-files that need to go back to the planning chat. Keep them small and tidy.
+Per-draw summaries, `scenario_summaries.csv` (see plan, codebase changes 5-6) and validation
+tables go in `handoff/` for the planning chat to read. Keep them small and tidy.

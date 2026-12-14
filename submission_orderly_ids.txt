@@ -1,0 +1,150 @@
+ORDERLY IDs BEHIND THE FIGURES IN THE FIRST SUBMISSION
+"The impact of an ageing population on pandemic risk in England"
+(Nature Health, first submission; revision started Dec 2026)
+
+Compiled 2026-12-14 from orderly_run.rds metadata in:
+  WIP    = OneDrive\Documents\R\sarscov2-demography_WIP\draft\
+  PUBLIC = OneDrive\Documents\R\sarscov2-pandemic-ageing\draft\
+How each figure was matched to a run: the run's PNG was compared by eye with the submitted PDF
+(panel titles, annotations, layout, printed totals), and the run's upstream IDs were then traced.
+
+Confidence: HIGH = picture and numbers match the PDF; MEDIUM = data match, but the exact rendering
+run is uncertain.
+
+IMPORTANT CAVEATS
+ 1. Two repos were used. Figures 1, 5 and 6 were rendered in the PUBLIC repo (task names there are
+    Fig1/Fig2_Transmission_matrices/Fig3_Vaccine_Illustrative). Figures 2, 3 and 4 and all the
+    simulation-based SI figures come from WIP. The PUBLIC repo's 02-06 runs are
+    param_iterations = 20 reproducibility runs, NOT the submission results. Do not use them for numbers.
+ 2. Task names have changed since then. In WIP draft, manuscript Fig 2 was made by "Fig4_Health_Outcomes"
+    and Fig 3 by "Fig5_Transmission_Differences"; Fig 4 is the Fig4_3row.png output of "Fig4_Facetting".
+ 3. 06_parsed_simulations was parsed twice from the same BMRC outputs: 29-30 Jun (used by Fig 4 and the
+    SI) and 14 Jul (used by Figs 2-3). I checked two pairs and both are identical (max |diff| in
+    every mean = 0): 2047 central S&R (20260630-013339 vs 20260714-115953) and the 2019/2020 baseline
+    (20260630-043809 vs 20260714-124825). Cumulative admissions 674,004 / 480,492 and hospital deaths
+    164,977 / 110,463 match the manuscript text.
+ 4. Every 06 run here has param_iterations = 50000 (i.e. 50 iterations x 1,000 posterior draws; BMRC
+    runs), deterministic = FALSE, assumptions = central. Baseline population label = "rtm_baseline",
+    population_year = 2019 (described as the "2020 baseline" in the text).
+
+=====================================================================================
+MAIN TEXT
+=====================================================================================
+
+Figure 1 - Population change (A age bars, B % change, C NHS region map)            HIGH
+  PUBLIC Fig1_Population_Change   20260827-140323-be40fbd8   (Fig1.png; rotated x labels as in the PDF)
+    deps: 00_population_projections 20260722-144507-a10868db (PUBLIC archive)
+          02_parameters 20260722-145615-97ac460e; 05_combine_vaccinations 20260722-191734-a577ea54,
+          20260722-192443-d304a981 (used only for Fig1_w_vaccs.png, not the submitted panel)
+  Equivalent WIP render (same ONS data): WIP Fig1_Population_Change 20260715-180542-f4c41c75
+    deps: 00 20260330-172642-4e0f6d41
+  Not used: PUBLIC 20260827-140212-d4be4dfd (same day, horizontal labels; superseded)
+
+Figure 2 - Hospital admissions, deaths, IHR, IFR (2020 vs 2027/2037/2047)           HIGH
+  WIP Fig4_Health_Outcomes        20260827-153253-e602b962   (Fig4.png)
+    deps: 01_parsed_data 20260330-172646-09983f8a
+          02_parameters 20260413-180312-d0e7fdb8, 20260413-180352-2b86df12, 20260413-180434-c2b4eccb
+          06_parsed_simulations (vaccine = baseline_scaled_up_and_reallocated, principal):
+            2047  20260714-115953-c873b450
+            2037  20260714-115957-990ac8e7
+            2027  20260714-120619-63c29e45
+            base  20260714-124825-062b6f77  (rtm_baseline, 2019, historic vaccines)
+  Same inputs, earlier render: WIP Fig2_Health_Outcomes 20260714-145922-0a97e9c3
+
+Figure 3 - Cases, Rt_eff, vaccine strata, VE, protection                            HIGH
+  WIP Fig5_Transmission_Differences   20260827-153328-271ad2ed   (Fig5.png)
+    deps: Fig4_Health_Outcomes 20260827-153253-e602b962 (and its 06 runs above)
+          01 20260330-172646-09983f8a
+          02 20260413-180312-d0e7fdb8, 20260413-180456-34d0addd, 20260413-180654-b5b75e77
+          05_combine_vaccinations 20260413-181845-676665a4, 20260413-192424-9a0e1566
+  Same inputs, earlier render: WIP Fig3_Transmission_Differences 20260714-161754-501ecbf6
+
+Figure 4 - Cumulative admissions: 3 migration x 3 vaccine scenarios                 HIGH
+  WIP Fig4_Facetting              20260711-153443-42e12885   (Fig4_3row.png; Fig4.png is the
+                                  4-row version that also has "1 month earlier")
+    06 inputs used by the 3x3 grid (all param_iterations = 50000):
+                         historic (baseline)        S&R (central)              scaled by age
+      principal 2047     20260629-135419-d3d18a9e   20260630-013339-3bfdf91e   20260629-180839-9900efd8
+      principal 2037     20260629-144749-b5d8534c   20260630-023351-7f12cad4   20260629-212130-5e48ec76
+      principal 2027     20260629-162959-45993adc   20260630-030005-2615116d   20260629-232741-2970796b
+      low 2047           20260629-140023-40e3230e   20260630-015050-7d4ee93c   20260629-195542-44ccab12
+      low 2037           20260629-153325-f5ba2564   20260630-025039-5bb25b2f   20260629-220252-ad5ba51d
+      low 2027           20260629-162552-4cd356e8   20260630-025758-6b140997   20260630-000941-b17cfbc1
+      high 2047          20260629-143758-9f4ee635   20260630-021541-c4634a3c   20260629-203849-39fe35f9
+      high 2037          20260629-153552-7e5026e2   20260630-031019-9d638acd   20260629-224603-4d49aa32
+      high 2027          20260629-181816-47f32c27   20260630-031647-0312757c   20260630-005106-2b6b6a38
+      baseline (all)     20260630-043809-1a10d56c   (rtm_baseline, 2019)
+    Also in the deps but not in the 3-row figure ("1_month_earlier" row, 1 May 2026):
+      20260501-094223-1ef992e6, -094315-44de5422, -094322-35d6f837, -094729-da0b5d1b,
+      -094906-32b1cac1, -095039-3e867b8d, -102125-2fa45f57, -102227-56e0d0d8, -102347-97e10bd4
+    Printed totals match the text (e.g. 664,451 / 674,004 / 689,833; 625,859; 1,193,883).
+
+Figure 5 - Contact and transmission matrices (A-D)                                  HIGH
+  PUBLIC Fig2_Transmission_matrices   20260827-140910-2bb1cffa   (Fig2.png)
+    dep: 00_population_projections 20260722-144507-a10868db (PUBLIC archive)
+    Identified by panel titles "(2047 Counterfactual - 2020 Baseline)"; older renders say
+    "(Counterfactual - Baseline)": WIP 0S5_Transmission_matrices 20260713-173111-7de1fedc
+    (FigS5.png) and PUBLIC 20260722-192744-1415bb96.
+
+Figure 6 - Vaccine coverage differences and monthly doses (A-D)                     HIGH
+  PUBLIC Fig3_Vaccine_Illustrative   20260826-153834-19c3f01f   (Fig3.png; large
+                                     "All values close to 0 / Max deviation: 0.3pp" label in C)
+    deps: 02_parameters 20260722-144944-1b9db166
+          05_combine_vaccinations 20260722-190219-0087303f, 20260722-191734-a577ea54,
+          20260722-190955-0e85ef64, 20260722-192443-d304a981   (PUBLIC, param_iterations = 20)
+    NOTE: the upstream runs here are the 20-iteration PUBLIC runs. Panels show dose schedules and
+    coverage, so this should not matter, but confirm that the coverage panels come from the schedules
+    and not from simulated vaccine states before relying on it.
+    Earlier WIP render (small annotation only): WIP Fig6_Vaccine_Illustrative 20260714-135517-e0a85981
+    Not used: PUBLIC 20260826-153207-9bd90788 (failed), -153419-dfd30348 and -153641-bbb8fd50 (superseded)
+
+=====================================================================================
+SUPPLEMENTARY APPENDIX (by figure file name in COVID_2047_SI.tex)
+=====================================================================================
+
+figs/Fig1_low_migration.png        WIP Fig1_Population_Change 20260712-160806-da9d3428    MEDIUM
+figs/Fig1_high_migration.png       WIP Fig1_Population_Change 20260712-161321-4e26df9c    MEDIUM
+figs/regional_pct_changes_grid.png Fig1 run (any; same ONS data) - most likely PUBLIC
+                                   20260827-140323-be40fbd8 or WIP 20260715-180542-f4c41c75 MEDIUM
+figs/FigS4.png                     WIP 0S4_Population_scenario_differences
+                                   20260712-164456-f104e115 (latest of 5 successful runs; all
+                                   depend on 00 20260330-172642-4e0f6d41)                  MEDIUM
+
+figs/vaccine_figs/vaccines_total_1..9.png   WIP 0S3_vaccine_schedule_plots           MEDIUM
+   1 central / historic         20260714-101337-f5806234
+   2 central / S&R              20260714-101418-ada65b02
+   3 central / scaled by age    20260714-101505-d7dbd7c6
+   4 low / historic             20260714-101548-62337c26
+   5 low / S&R                  20260714-101632-4f141c38
+   6 low / scaled by age        20260714-101716-0e4d67aa
+   7 high / historic            20260714-101759-b9f2c4f9
+   8 high / S&R                 20260714-101850-6cd47674
+   9 high / scaled by age       20260714-101938-ad804295
+
+figs/fig_4_sens/Fig2_1..8.png    WIP 0S6_Health_Outcomes_Alternate (06 inputs = the 29-30 Jun
+                                 runs in the Fig 4 table above)                           HIGH
+   1 central / scaled by age    20260714-143315-d51a83d8
+   2 central / historic         20260714-143353-1552e34a
+   3 low / S&R                  20260714-143432-50a826a8
+   4 low / scaled by age        20260714-143510-e10b2c6e
+   5 low / historic             20260714-143555-59ec94ca
+   6 high / S&R                 20260714-143637-1c17c41e
+   7 high / scaled by age       20260714-143722-d0845a2b
+   8 high / historic            20260714-143809-0763c5fe
+   (20260714-141333 / -141640 / -142339 / -143238 = repeat renders of central S&R; not in SI)
+
+figs/Fig3_p2b.png (basic Rt)     WIP Fig3_Transmission_Differences 20260714-161754-501ecbf6
+                                 (file name matches that task's old prefix; the Aug 27 re-render
+                                 names it Fig5_p2b.png, from the same data)                MEDIUM
+
+Model-fit, posterior and VE figures (data_fits, prevalence_*, serology_*, variant_*, suppl_*,
+beta, forest_plot_*, *_VE, fig_sup_vacc_age): these are not orderly outputs of this repo. They
+come from the Perez-Guzman et al. (2023) fit, which entered via 01_parsed_data 20260330-172646-09983f8a.
+
+=====================================================================================
+NOT PART OF THE SUBMISSION (for reference)
+=====================================================================================
+0S2_health_outcome_plots 20260421-165408-26792632   exploratory, 20 iterations
+0S1 20260331-150731-273d54f5, 0S4 20260712-163910-30a67120, 0S7 20260714-164627-f38f71e6   failed runs
+Fig4_Five_Year_Age_Steps 20260407-*                 exploratory
+PUBLIC 02-06 runs (20260722-*)                      param_iterations = 20 reproducibility runs
