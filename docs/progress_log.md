@@ -89,3 +89,17 @@ Template:
 - Deviations from plan/decision: none. docs/decisions.md (D-002, written by the planning chat) is included in this commit unchanged.
 - Open questions for Thom: (i) the queue's error runs the opposite way to the ageing effect (B1 has 5-7% fewer admissions and deaths than A1), plausibly because it completes courses and boosts 40-69 more fully than happened; worth a line in the response letter. (ii) Booster age mix: should booster targets stay tied to the dose-1 ceilings (current sircovid behaviour), or is this left as is? Not decided anywhere yet.
 - Next: explicit seeds (change 3).
+
+## 2026-12-14: Explicit seeds in 03_simulations
+- Commits: (this entry's commit) Explicit dust seeds per region, iteration and epoch
+- Implements: revision plan codebase change 3; Errors found row 6.
+- Changed: src/03_simulations/script.R. sircovid::lancelot$new() gets seed = region_index * 1e6 + iteration * 10 + epoch (region_index from sircovid::regions("england")). Every scenario uses the same seed for the same region, iteration and epoch, whatever R's RNG state is. set.seed(42L) kept (harmless).
+- Tests (dev config, south_west, 20 iterations, stochastic):
+  - Same scenario twice (A1, 03 20261214-162540-b492b598 vs 20261214-162626-1379e690): every output file identical() (model_simulations.rds, vaccine_simulations.rds, per_draw_coverage.csv, index.rds, model_vs_observed.png).
+  - Scratch check: same seed after different set.seed() + runif() gives identical trajectories; a different seed gives different ones. So extra R random draws no longer break pairing.
+  - Pairing: A1 vs B1 (03 20261214-162708-9f74a2ea) identical in all 20 draws for every saved day before the first scheduled dose (sircovid day 343, 343 of 786 days); they differ after it in 20 of 20 draws.
+  - Seeded A1 differs from the unseeded A1 run (03 20261214-162131-4ef45eb9), as expected: draws are new realisations. The submitted results come from the unseeded code (8393f88) and cannot be reproduced bit-for-bit with the revision code.
+- Outputs: none in handoff/.
+- Deviations from plan/decision: none.
+- Open questions for Thom: none. BMRC production runs are unblocked from the seeds side; the outstanding D-002 questions (booster age mix) are in the previous entry.
+- Next: Monte Carlo check (change 4) and per-draw summaries / 07_contrasts (changes 5-7).

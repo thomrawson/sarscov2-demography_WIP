@@ -50,6 +50,17 @@ coverage_age_groups <- c("0-4", "5-9", "10-14", "15-19", "20-24", "25-29",
                          "30-34", "35-39", "40-44", "45-49", "50-54", "55-59",
                          "60-64", "65-69", "70-74", "75-79", "80+")
 
+## Explicit seeds (revision plan, codebase change 3). Without one, dust seeds
+## from R's random number generator, so scenarios share random numbers only
+## while nothing else draws from it. The seed is a fixed function of region,
+## iteration and epoch, so every scenario run for the same region and
+## iteration gets the same random numbers in each epoch.
+simulation_seed <- function(region, iteration, epoch) {
+  region_index <- match(region, sircovid::regions("england"))
+  stopifnot(!is.na(region_index), iteration < 1e5, epoch < 10)
+  as.integer(region_index * 1e6 + iteration * 10 + epoch)
+}
+
 ## Begin the simulation process
 for(i in 1:param_iterations){
   idx <- ((i - 1) %% nrow(severity_fits_parameters)) + 1
@@ -63,7 +74,7 @@ for(i in 1:param_iterations){
   # Each epoch is run separately, as they initialise differently
   for(j in 1:(length(epoch_dates)+1)){
     mod <- sircovid::lancelot$new(multistage_params[[j]]$pars, ifelse(j==1, 0, (epoch_dates[j-1]/multistage_params[[j-1]]$pars$dt)-1),
-                                  1) #, seed = 1L) #pars, init time, and n_particles
+                                  1, seed = simulation_seed(region, i, j)) #pars, init time, n_particles, seed
     if(j == length(epoch_dates)+1){
       end <- sircovid_date(final_date) / multistage_params[[j]]$pars$dt - 1
     }else{
