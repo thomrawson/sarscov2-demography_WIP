@@ -186,3 +186,25 @@ Template:
 - Note: the 50,000-iteration runs come from an earlier code version (outputs include sero_pos, lack the weighted-protection rows); model dynamics should be unchanged, and this check tests that as well as Monte Carlo error.
 - Deviations: none. Open questions: none.
 - Next: Thom pushes revision and submits on BMRC (docs/BMRC_guide.md). Meanwhile: 04 England per-draw outputs (peaks, weekly Rt) and 07_contrasts.
+
+## 2026-12-14: Check against the submission, and posterior draws are in chain order
+- Commits: none yet (finding; this entry to go in the next docs commit).
+- Prompted by Thom: does the model still match the submitted baseline?
+- Code: the submitted 50,000-iteration runs (06 1a10d56c, 9900efd8) were made at commit 876db51 with sircovid 0.15.1 and spimalot 0.8.24, the versions pinned now. 876db51 -> 8393f88 changes model code only in comments, the new no_vaccines branch and extra outputs (weighted protection); 8393f88 -> revision reproduced every existing scenario identically before seeds (earlier entries). So A1 and A2_scaled_by_age run the same model as the submission, with new random realisations.
+- The NAs Thom saw were in analysis/mc_check.R during its 20-iteration test (England times stored as e.g. 4.9999999, so exact matching failed), not in model output; fixed before commit 57cc417, 0 NAs after. The submitted 06 files have NA means only for ihr/hfr/ifr on days with no infections (834 values), as before.
+- Numbers: A1 South West, 200 iterations (03 20261214-181339-3bc658fd) vs the submitted South West means: admissions +1.9%, hospital deaths +3.8%, community deaths -4.8%, symptomatic cases -0.4%, peak general beds +5.2%, peak ICU +1.3%. The first 20 iterations gave -2.4%, -2.8%, -10.1%, -2.1%. These gaps are 4-5 standard errors if draws were independent, but they are not:
+- Finding: severity_fits_parameters.rds stores the 1,000 posterior draws per region in chain order (apparently 4 chains of 250; large jumps after rows 250 and 500). Lag-1 autocorrelation along rows is 0.91-0.99 for every parameter, and in South West the mean of rows 1-200 differs from the mean of all 1,000 for 73 of 85 parameters (|z| > 3). Effective sample size of the 1,000 draws (coda, treated as one sequence): median 12-15 per region, minimum 2-5.
+- Consequences:
+  1. Any run with fewer than 1,000 iterations uses rows 1..n, a single stretch of one chain, not a sample of the posterior. Dev-configuration numbers (20 iterations, rows 1-20) are fine for code checks and paired comparisons but not representative of the posterior: e.g. B1 - A1 (-5 to -7%) and A2_central - A1 should be re-read from the 2,000-iteration runs.
+  2. Production (2,000 iterations) and the submission (50,000) both cycle through all 1,000 rows, so they use the same posterior rows; the Monte Carlo check is still valid and should pass if only random realisations differ.
+  3. The posterior sample carries roughly 12-15 effective draws per region for the slowest-mixing parameters. Intervals from 1,000 rows are not wrong, but they are noisier than "1,000 draws" suggests, and Methods should not describe them as 1,000 independent draws (relevant to R1.16 and Errors row 5).
+- Open questions for Thom: (a) Should the dev configuration spread its 20 iterations over the posterior (e.g. row = 50 * i), so dev numbers are representative? This changes which rows dev runs use, not production. (b) Is the thin effective sample size a known property of the severity-paper fits, and should Methods report it?
+
+## 2026-12-14: Dev runs spread over the posterior
+- Commits: (this entry's commit) Spread short runs over the posterior rows
+- Implements: Thom's decisions (2026-12-14) on the two open questions in the previous entry: (a) yes, spread dev iterations over the posterior; (b) do not report the effective sample size in Methods for now; revisit late in the write-up.
+- Changed: src/03_simulations/script.R. Runs with fewer iterations than posterior rows use evenly spaced rows, floor((i - 1) * 1000 / n) + 1 (20 iterations: rows 1, 51, ..., 951). Runs with at least 1,000 iterations keep the old mapping ((i - 1) mod 1000) + 1 (checked identical for 1,000, 2,000 and 50,000), so production and the BMRC Monte Carlo check are unaffected. posterior_row in the per-draw outputs records the row used.
+- Tests: dev A1 South West, 20 iterations (03 20261214-182701-0d41ee7c) vs submitted 50,000-iteration South West means: admissions -0.8%, hospital deaths -1.2%, community deaths -1.6%, symptomatic cases -0.6%, peak general beds -1.6%, peak ICU +0.3% (rows 1-20 gave -2.4%, -2.8%, -10.1%, -2.1%, -1.2%, +1.9%). With the code and package checks in the previous entry, this is good evidence that the model matches the submission; the BMRC check is the formal test.
+- Consequence: dev numbers in earlier entries (rows 1-20) are not comparable with dev runs from now on; re-run any dev comparison that is reused.
+- Deviations: none. Open questions: none.
+- Next: 04 England per-draw outputs (peaks, weekly Rt) and 07_contrasts while BMRC runs.

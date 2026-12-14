@@ -77,9 +77,22 @@ period_ends <- c(pre_delta = sircovid_date("2021-05-31"),
                  delta = sircovid_date("2021-11-30"))
 final_summary <- list()
 
+## Posterior row for each iteration. The 1,000 draws are stored in chain
+## order (neighbouring rows are nearly identical), so runs with fewer
+## iterations than rows take evenly spaced rows (20 iterations: rows 1, 51,
+## ..., 951) rather than rows 1..n. Runs with at least as many iterations as
+## rows (production: 2,000) cycle through every row: iteration i uses row
+## ((i - 1) mod 1000) + 1, as before.
+n_rows <- nrow(severity_fits_parameters)
+posterior_rows <- if (param_iterations >= n_rows) {
+  ((seq_len(param_iterations) - 1) %% n_rows) + 1
+} else {
+  floor((seq_len(param_iterations) - 1) * n_rows / param_iterations) + 1
+}
+
 ## Begin the simulation process
 for(i in 1:param_iterations){
-  idx <- ((i - 1) %% nrow(severity_fits_parameters)) + 1
+  idx <- posterior_rows[i]
   numeric_initial <- severity_fits_parameters[idx,]
   if (is.null(names(numeric_initial))) stop("initial vector is not named — something unexpected in pars_meta$mcmc$initial()")
   
