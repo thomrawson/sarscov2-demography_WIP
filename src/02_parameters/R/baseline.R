@@ -40,7 +40,11 @@ create_baseline <- function(region, date, restart_date,
   
   # b. Dependencies
   data_vaccination <- read_csv("data_vaccination.csv")
-  
+
+  # Dose-1 uptake ceilings for the vaccine queue (D-002): observed coverage
+  # by the end date, by age band, as a share of the 2020 population
+  queue_uptake <- observed_dose1_uptake(data_vaccination, region, date)
+
   # c. External data (default parameters)
   progression_data <- read_csv(spimalot_file("extdata/support_progression.csv"))
   severity_data <- read_csv("data/support_severity.csv")
@@ -541,7 +545,7 @@ create_baseline <- function(region, date, restart_date,
     allocation = vaccine_allocation,
     region = region,
     population = population_SET,
-    vaccine_uptake = vaccine_uptake,
+    queue_uptake = queue_uptake$uptake,
     vaccine_eligibility_min_age = vaccine_eligibility_min_age,
     mean_days_between_doses = mean_days_between_doses)
   

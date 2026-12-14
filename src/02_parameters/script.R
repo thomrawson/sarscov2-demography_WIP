@@ -44,6 +44,12 @@ write_csv(pars$prior, "parameters_prior.csv")
 message("Writing parameters_base.rds")
 saveRDS(baseline, "parameters_base.rds")
 
+message("Writing queue_uptake.csv")
+data_vaccination <- read_csv("data_vaccination.csv")
+queue_uptake <- do.call(rbind, lapply(regions, function(r)
+  suppressMessages(observed_dose1_uptake(data_vaccination, r, date))))
+write_csv(queue_uptake, "queue_uptake.csv")
+
 message("Writing parameters_transform.R")
 fs::file_copy("R/transform.R",
               "parameters_transform.R", overwrite = TRUE)

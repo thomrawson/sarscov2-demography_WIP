@@ -30,8 +30,41 @@ vaccine_allocation_options <- c("observed", "jcvi", "younger_first")
 priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9)
 
 
+## Queue uptake ceilings (D-002): observed first-dose coverage by the end
+## date, by region and the 17 model age bands, as a share of the model's 2020
+## population, capped at 1. The same proportions are used for every
+## population. They are dose-1 targets only: sircovid's scheduler gives
+## dose 2 to everyone who had dose 1, and its booster target is the same
+## priority population (booster_proportion = 1 for all groups).
+## Returns one row per age band.
+observed_dose1_uptake <- function(data_vaccination, region, date) {
+  age_bands <- seq(0, 80, by = 5)
+  d <- data_vaccination[data_vaccination$region == region &
+                          !is.na(data_vaccination$age_band_min) &
+                          as.Date(data_vaccination$date) <= as.Date(date), ]
+  d$age_band_min[d$age_band_min == 16] <- 15
+  first_doses <- tapply(d$first_dose, factor(d$age_band_min, age_bands), sum,
+                        na.rm = TRUE)
+  first_doses[is.na(first_doses)] <- 0
+  population_2020 <- sircovid:::sircovid_population(region)
+  coverage <- as.numeric(first_doses) / population_2020
+  ret <- data.frame(region = region,
+                    age_band = sircovid:::sircovid_age_bins()$start,
+                    first_doses = as.numeric(first_doses),
+                    population_2020 = population_2020,
+                    coverage_observed = coverage,
+                    uptake = pmin(coverage, 1),
+                    capped = coverage > 1)
+  for (i in which(ret$capped)) {
+    message(sprintf("  - queue uptake capped at 1: %s, age band %d+ (observed %.4f)",
+                    region, ret$age_band[i], ret$coverage_observed[i]))
+  }
+  ret
+}
+
+
 build_schedule <- function(schedule_observed, supply, allocation, region,
-                           population, vaccine_uptake,
+                           population, queue_uptake,
                            vaccine_eligibility_min_age,
                            mean_days_between_doses) {
   stopifnot(supply %in% vaccine_supply_options,
@@ -71,7 +104,8 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   daily_doses_value <- colSums(daily_doses_value[-3, ], dims = 1L)
 
   vaccine_eligibility <- sircovid::vaccine_eligibility(vaccine_eligibility_min_age)
-  uptake <- vaccine_uptake[, 1] * vaccine_eligibility
+  stopifnot(length(queue_uptake) == 17, all(queue_uptake >= 0 & queue_uptake <= 1))
+  uptake <- c(queue_uptake, 0, 0) * vaccine_eligibility # CHW and CHR: none
   ## Same target for every population, including 2020 (D-001 part 1): the
   ## model has no care-home population (carehome_beds = 0), so CHW and CHR
   ## get 0. sircovid::vaccine_priority_population(region) would send doses

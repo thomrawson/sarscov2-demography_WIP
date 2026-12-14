@@ -27,6 +27,7 @@ artefacts:
         - parameters_prior.csv
         - parameters_proposal.csv
         - parameters_transform.R
+        - queue_uptake.csv
   # - staticgraph:
   #     description: supplementary figures
   #     filenames:

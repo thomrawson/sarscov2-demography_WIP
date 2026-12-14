@@ -1,0 +1,7 @@
+"contrast","outcome","reference_mean","mean_diff","lower_95","upper_95","pct_of_reference","prob_diff_gt_0","region","n_draws"
+"B1 - A1 (queue error, 2020)","admissions",30629.65,-2059,-3897.225,-465.85,-6.72224462244916,0,"south_west",20
+"B1 - A1 (queue error, 2020)","hospital_deaths",6208.65,-327.75,-580.6,-126.15,-5.27892537024957,0,"south_west",20
+"B1 - A1 (queue error, 2020)","all_deaths",9489.7,-488.55,-840.725,-180.975,-5.14821332602717,0,"south_west",20
+"A2_central - A1 (ageing, for scale)","admissions",30629.65,17439.45,13973.925,20875.4,56.9364978052312,1,"south_west",20
+"A2_central - A1 (ageing, for scale)","hospital_deaths",6208.65,3822.95,2293.375,5252.1,61.5745774041056,1,"south_west",20
+"A2_central - A1 (ageing, for scale)","all_deaths",9489.7,6357.15,3940.3,8838.025,66.9899996838678,1,"south_west",20

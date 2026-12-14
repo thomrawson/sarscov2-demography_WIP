@@ -56,3 +56,56 @@ find old archived runs.
 
 **Not decided.** A lower-uptake-in-2047 sensitivity is out of scope for the lean plan unless Thom
 adds it later.
+
+---
+
+## D-002 Vaccine queue uptake: dose-1 ceilings only, sircovid scheduler unchanged (2026-12-14, approved)
+
+**Supersedes D-001 part 2** (the separate dose-2 ceilings). D-001 part 1 (no care-home groups in
+the 2020 target) stands and is implemented.
+
+**Decision.** Set dose-1 uptake ceilings by region x 17 age bands to observed first-dose coverage
+on 2022-02-24 (`data_vaccination.csv` / 2020 population), capped at 1, and log capped bands.
+Keep sircovid's `vaccine_schedule_future()` as it is, so dose 2 follows dose 1 after 77 days. Do
+not add separate dose-2 ceilings or copy `sircovid:::vaccination_schedule_exec()`. Apply the same
+proportions unchanged to the 2047 and other populations. This replaces the old fixed ceilings
+(0% for 0-14, 80% for 15-39, 90% for 40-49, 95% for 50+).
+
+**Why.** Claude Code's South West prototype (handoff/D001_part2_options_south_west_prototype.csv):
+- Option (a), this decision, uses exactly the observed supply (doses 1 + 2 = 9,049.5k, the same
+  as observed). First-dose coverage matches observed in every band from 30-34 to 80+. The
+  remaining difference moves 133k doses from first to second doses, because sircovid assumes every
+  first-dose recipient completes the course (in reality about 268k did not). This puts 15-29 at
+  76-78% first-dose coverage vs 86-91% observed, and 10-14 at 35% vs 41%.
+- Option (b), separate dose-2 ceilings, needs a local copy of sircovid internals and leaves 137k
+  doses unused in the final six weeks, which would be a new artefact.
+- Matching who came forward when exactly would need a model of vaccine-seeking behaviour, which
+  is out of scope.
+
+**Test (dev configuration; copy tables to handoff/).**
+1. B1 vs observed by dose and age band, including booster totals and booster coverage by age.
+   Confirm whether the booster queue uses the same ceilings and report what changed.
+2. B1 minus A1 cumulative admissions, hospital deaths and all deaths (mean and 95% interval over
+   20 draws), alongside A2-central minus A1 for scale. This is the error the allocation rule
+   itself introduces, and the key number for the response letter.
+3. A1 and other observed-schedule scenarios unchanged.
+
+**Consequences.**
+- Every queue-based scenario changes (central, B1, B3, C1-C4, and sensitivities built on the
+  central rule). The effect is largest where supply is not binding (central scaled supply, C3).
+  Expect the central 2047 excess (674k admissions, 165k hospital deaths) to fall. A1 and
+  observed-schedule runs are unchanged. The run count stays at 31.
+- SI: replace the uptake table with region x age dose-1 ceilings (or a summary plus a CSV), state
+  the complete-the-course assumption, and report B1 vs observed coverage.
+- Response letter (R1.2, R3.4), draft to finish with the B1 - A1 numbers:
+  "To address R1.2 and R3.4, we validated the allocation algorithm by giving it the observed
+  2021-22 daily dose supply in the 2020 population (scenario B1). This showed that our original
+  uptake assumptions (80-95%) sat below observed coverage, so first-dose uptake is now set to the
+  coverage observed by 24 February 2022 in each region and five-year age band. With these inputs
+  the algorithm uses every observed dose and reproduces first-dose coverage in all age bands from
+  30 upward. The remaining difference is in 10-29-year-olds: like the model's own scheduler, the
+  algorithm assumes every first-dose recipient completes the primary course, so about [3]% of
+  primary doses move from first to second doses relative to reality. Exactly matching who came
+  forward when would require modelling vaccine-seeking behaviour, which we do not attempt.
+  Cumulative admissions and deaths under B1 differ from the historic baseline by [X]% and [Y]%,
+  against an ageing effect of [Z]%."
