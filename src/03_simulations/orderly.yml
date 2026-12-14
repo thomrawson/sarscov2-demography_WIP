@@ -16,6 +16,8 @@ artefacts:
 
 parameters:
     region: ~
+    scenario_id:
+      default: "none"
     deterministic:
       default: false
     assumptions:

@@ -378,6 +378,7 @@ c_mat <- multistage_params[[1]]$pars$m
 saveRDS(c_mat, "contact_matrix.rds")
 #Save the parameters for easier cross-reference
 param_text <- sprintf("Parameters: \n
+                      scenario_id: %s \n
                       population_assumptions: %s \n
                       population_year: %s \n
                       region: %s \n
@@ -386,7 +387,7 @@ param_text <- sprintf("Parameters: \n
                       contact_assumptions: %s \n
                       severity_assumptions: %s \n
                       param_iterations: %s",
-                      population_assumptions, population_year, region, vaccine_supply, vaccine_allocation, contact_assumptions, severity_assumptions, param_iterations)
+                      scenario_id, population_assumptions, population_year, region, vaccine_supply, vaccine_allocation, contact_assumptions, severity_assumptions, param_iterations)
 writeLines(param_text, "parameters.txt")
 
 ## Clear cache so we don't re-use transmission matrices in future counterfactuals

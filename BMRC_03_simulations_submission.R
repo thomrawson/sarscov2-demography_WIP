@@ -1,63 +1,38 @@
 #!/usr/bin/env Rscript
 
+## SLURM array wrapper: reads the scenario registry (scenarios.csv).
+## Usage: Rscript <this file> <task_id> [scenario_ids]
+##   scenario_ids: optional comma-separated subset, e.g. "A1,A2_central".
+##   Run without a task_id to print the number of tasks (the array size).
+## Only rows with ready = TRUE are run.
+
 args <- commandArgs(trailingOnly = TRUE)
-
-# Get SLURM task ID
 task_id <- as.integer(args[1])
+param_iterations <- 2000L
 
-pop_assumptions <- c(
-  #"rtm_baseline",
-  "ONS_NHS_region_principal",
-  "ONS_NHS_region_low_migration",
-  "ONS_NHS_region_high_migration"
-)
+scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE)
+scenarios <- scenarios[scenarios$ready, ]
+if (length(args) > 1) {
+  scenarios <- scenarios[scenarios$scenario_id %in% strsplit(args[2], ",")[[1]], ]
+}
 
-pop_years <- c(2047,
-               #2042, 
-               2037, 
-               #2032, 
-               2027)
-
-vacc_assumptions <- #c("no_vaccines")
-  c("baseline",
-    "baseline_scaled_up",
-    "baseline_scaled_up_and_reallocated",
-    "vaccinate_young_earlier")
-
-#vacc_assumptions <- "1_month_earlier"
-
+pars_02 <- c("assumptions", "deterministic", "population_assumptions",
+             "population_year", "vaccine_supply", "vaccine_allocation",
+             "contact_assumptions", "severity_assumptions")
+## One task per scenario x region
 regions <- sircovid:::regions("england")
+param_grid <- merge(scenarios[, c("scenario_id", pars_02)],
+                    data.frame(region = regions, stringsAsFactors = FALSE))
+param_grid$param_iterations <- param_iterations
 
-# Create all combinations
-param_grid <- expand.grid(
-  r = regions,
-  i = pop_assumptions,
-  j = pop_years,
-  k = vacc_assumptions,
-  stringsAsFactors = FALSE
-)
-
-# Safety check
+if (is.na(task_id)) {
+  cat(nrow(param_grid), "tasks\n")
+  quit(save = "no")
+}
 if (task_id > nrow(param_grid)) {
   stop("Task ID exceeds number of parameter combinations")
 }
-
-# Select this job's parameters
-i <- param_grid$i[task_id]
-j <- param_grid$j[task_id]
-k <- param_grid$k[task_id]
-r <- param_grid$r[task_id]
+pars <- as.list(param_grid[task_id, ])
 
 library(orderly1)
-
-orderly_run(
-  "03_simulations",
-  parameters = list(
-    region = r,
-    population_assumptions = i,
-    population_year = j,
-    vaccine_assumptions = k,
-    param_iterations = 50000
-  ),
-  use_draft = "newer"
-)
+orderly_run("03_simulations", parameters = pars, use_draft = "newer")
