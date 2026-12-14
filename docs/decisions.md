@@ -109,3 +109,118 @@ proportions unchanged to the 2047 and other populations. This replaces the old f
   forward when would require modelling vaccine-seeking behaviour, which we do not attempt.
   Cumulative admissions and deaths under B1 differ from the historic baseline by [X]% and [Y]%,
   against an ageing effect of [Z]%."
+
+---
+
+## D-003 Booster limits from observed booster coverage; B1-referenced contrast required (2026-12-14, approved)
+
+**Decision 1 (boosters).** Set sircovid's existing `booster_proportion` argument to observed
+booster (third-dose) coverage on 2022-02-24 divided by the D-002 dose-1 ceiling, by region x 17
+age bands, capped at 1, with capped bands logged. Apply the same proportions unchanged to the 2047
+and other populations. Do not copy sircovid internals. All queue uptake limits (first doses and
+boosters) now come from observed coverage; dose 2 still follows dose 1.
+
+**Why.** South West test (handoff/D002_booster_test_*.csv, seeded, 20 draws):
+- With boosters tied to the dose-1 limits (D-002 as committed), booster coverage was 0-17% in
+  under-30s against 21-52% observed, and 94-100% in 40-69 against 76-94%. Separate limits
+  reproduce observed booster coverage in every band except 75-79 (capped at 100% against 104%
+  observed).
+- Outcomes do not differ measurably: separate minus tied is -71 admissions [-1,067, 1,104], -16
+  hospital deaths [-106, 77], about 0.3%.
+- 10.4k boosters (0.3% of supply) go unused, all in the last six days (19-24 Feb 2022). This is
+  exactly the capped 75-79 excess and needs no fix.
+- One rule for the methods: all uptake limits are set to observed coverage by region and age.
+
+**Decision 2 (contrast).** `07_contrasts` must report the ageing contrast against B1 (2047 queue
+vs the 2020 population under the same queue) alongside the contrast against A1 (2047 queue vs
+observed 2020 rollout). The B1-referenced contrast cancels any error left by the allocation rule.
+Report it as a robustness check for the central scenario and for every Module C scenario.
+
+**Why.** B1 - A1 stays at -6 to -7% whether boosters are tied or separate (seeded South West:
+admissions -6.8% / -7.1%, hospital deaths -6.0% / -6.3%, all deaths -5.5% / -5.8%). So the booster
+mix is not the cause. The remaining error is most likely the queue's complete-the-course rule and
+its faster, strictly oldest-first delivery. That error is roughly one eighth the size of the
+ageing effect (A2-central - A1: +57% admissions, dev config) and runs the opposite way, so the
+A1-referenced estimate is conservative.
+
+**Corrects the D-002 response-letter draft.** Replace its last sentence with:
+"Cumulative admissions and deaths under B1 are [6-7]% lower than in the historic baseline, about
+one eighth the size of the ageing effect and in the opposite direction, so the main estimates are
+conservative with respect to the allocation rule. Comparing the 2047 population with the 2020
+population under the same allocation rule (B1), which removes this error, gives an ageing effect
+of [Z]% (Supplementary Table [n])."
+Add to the methods/SI text: booster uptake limits are set to observed booster coverage by region
+and age, and a small number of boosters (0.3% in the South West) remain undelivered in the final
+week because the capped 75-79 band cannot absorb them.
+
+**Outputs.** Add per-draw booster coverage to `per_draw_coverage.csv` if cheap, so delivered
+boosters can be checked from model output and not only from the schedule.
+
+---
+
+## D-004 Same-rule references, 35 runs, B1-referenced headline, Monte Carlo check, England Rt (2026-12-14, approved)
+
+Records Thom's decisions logged by Claude Code on 2026-12-14 ("Decisions from Thom on changes
+4-7") and adds the reference mapping and headline choice.
+
+**1. Headline estimand: the same-rule comparison leads.** The ageing ratio ("2047 vs 2020 under
+identical assumptions") is defined against the 2020 population under the same allocation rule:
+B1 for the central JCVI-queue scenario. The comparison against A1 (observed 2020 rollout) is
+reported alongside it as the effect relative to the pandemic that happened. The two differ by
+B1 - A1, the allocation rule's own error, so total vs reality = demographic effect + rule error.
+Abstract, Results and the summary forest plot use the same-rule comparison. This **supersedes
+D-003 decision 2**, which treated the B1 comparison as a robustness check.
+(Dev configuration, South West: A2_central is +57% admissions vs A1 and about +68% vs B1.)
+
+**2. Same-rule reference for every scenario.** `scenarios.csv` gets a column
+`same_rule_reference_id`. `07_contrasts` computes contrasts against both `reference_id` and
+`same_rule_reference_id` and labels each row with the reference it used:
+- B1: A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central, C1, G1, G2
+- C4: C2, C3 (younger adults first; C4 is the 2020 counterpart, since scaled supply equals
+  observed supply in 2020)
+- D1_2020_jcvi, E2_2020_jcvi, E3_2020_jcvi, E4_2020_jcvi: D1_2047, E2_2047, E3_2047, E4_2047
+- Same as `reference_id` (already the same rule): A2_observed, A2_scaled_by_age, A4_*_observed,
+  A4_*_scaled_by_age, B3, B4_2047
+- E1: none (reference A2_central only; E1 changes the 80+ mix within 2047)
+
+**3. Four extra 2020 queue runs; total 35.** D1_2020_jcvi, E2_2020_jcvi, E3_2020_jcvi,
+E4_2020_jcvi: rtm_baseline 2019, vaccine_supply = observed, vaccine_allocation = jcvi, with each
+sensitivity's contact or severity setting. The existing observed-schedule 2020 runs stay. Each
+sensitivity's ageing ratio (2047 vs its _jcvi run) is compared with the central same-rule ratio
+(A2_central vs B1). If BMRC time becomes tight, the four observed-schedule 2020 runs for D1 and
+E2-E4 are the first to drop.
+
+**4. Decomposition.** Report B1 - A1 next to the "vaccine supply and timing" link
+(A2_central - A2_scaled_by_age), because that link compares the queue with the observed
+allocation and so contains the rule's error.
+
+**5. Monte Carlo check (change 4).** Use A1 and A2_scaled_by_age, not A2_central, because the
+queue changes (D-001 part 1, D-002, D-003) changed A2_central's code. The comparison is with the
+50,000-iteration runs (06 20260714-124825-062b6f77 and 20260416-111519-86c526ae). Only daily means
+and daily intervals survive from those runs, so compare cumulative means, peak means and daily
+interval edges (cumulative intervals cannot be checked). Accept if means differ by under 1% and
+interval edges by under 2%. 2 scenarios x 7 regions x 2,000 iterations on BMRC, submitted by Thom
+after change 5 is committed, with a step-by-step BMRC guide from Claude Code.
+
+**6. England Rt difference trajectory.** Paired, with interval: England Rt per draw is the
+population-weighted mean of regional Rt within each draw (as 04 already does for England Rt),
+built in 04 and kept every 7 days.
+
+**Response letter (updates the D-002/D-003 drafts).** Lead with the same-rule ageing effect
+[Z]% (2047 vs 2020 under the same allocation rule). Then give the effect relative to the observed
+2020 pandemic [W]%, and explain that the difference ([6-7]%) is the allocation rule's own error,
+measured by B1 against the historic baseline. This answers R1.2, R3.1 and R3.4 together.
+
+---
+
+## D-004 amendment: E1 references (2026-12-14, approved)
+
+**Corrects D-004 item 2**, which said E1 has no same-rule reference.
+- `reference_id` = A2_central: the effect of the within-80+ reweighting itself (the correction
+  R1.9 asks about).
+- `same_rule_reference_id` = B1: the headline ageing effect including ageing within the 80+ group.
+
+**Build rule.** Define E1's 80+ severity multiplier as the severity implied by the 2047 internal
+80+ mix (80-84, 85-89, 90+) divided by the severity implied by the 2020 internal mix, so that it
+equals 1 for the 2020 population. The fitted multipliers already reflect the 2020 mix, so B1 is
+then a valid 2020 counterpart and needs no separate E1_2020 run. Run count unchanged (35).

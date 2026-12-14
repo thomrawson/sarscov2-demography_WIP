@@ -246,3 +246,33 @@ Template:
 - Changed: scenarios.csv, E1: reference_id A1 -> A2_central; same_rule_reference_id empty -> B1. Nothing else changed (file otherwise byte-identical through the read/write).
 - Tests: none needed beyond the diff (E1 is not ready; no wrapper counts change).
 - Deviations: none. Open questions: none.
+
+## 2026-12-14: End of day
+- Commits today on revision (oldest first): dfd44c8 docs; 5afffc7 D-001 part 1; 82494e2 run.R/Fig configs; 63c1538 D-002; 144e6b0 seeds; aba0aea booster ceilings (D-003); 820eea5 booster coverage; 20d01ef per-draw summaries (03); cce7874 registry (D-004); 57cc417 Monte Carlo check scripts + BMRC guide; 594d78b dev runs spread over the posterior; f5d6f72 BMRC_submit.sh matched to Thom's job scripts; eace7b7 wrappers trim IDs; c6ba4d4 04 England per-draw outputs; 5efd137 E1 references; and this entry's docs commit (docs/decisions.md D-003, D-004 and the D-004 amendment as written by the planning chat, unchanged, plus this entry).
+- NOT PUSHED: GitHub has f5d6f72. eace7b7, c6ba4d4, 5efd137 and this docs commit are local only. Thom: `git push origin revision` next session.
+
+1. Uncommitted, and why
+- orderly.sqlite: modified before this session (July); never committed by Claude Code (CLAUDE.md rule 3).
+- Untracked and left alone (Thom's, not part of the revision): src/0S4_*, 0S5_*, 0S6_*, 0S7_*, 100_day_mission_*, alt_Fig5_*, legacy_02_parameters, summit_animations, .RDataTmp, "Claude outputs/", docs/COVID2047_revision_plan_summary.docx.
+- Nothing else: every finished change is committed. Dev drafts from today's tests stay in draft/ (gitignored); scratch scripts are in the session scratchpad only.
+
+2. BMRC jobs submitted (by Thom, 2026-12-14; status PD at last report)
+- Purpose: Monte Carlo check (change 4, D-004 item 5). Scenarios A1 (2020, observed schedule) and A2_scaled_by_age (2047 principal, observed allocation scaled by age-specific growth); 2,000 iterations; all 7 regions; seeded.
+- Submitted with `bash BMRC_submit.sh "A1,A2_scaled_by_age"`, code at f5d6f72 (BMRC cannot have eace7b7, which is unpushed). Four dependent job arrays, account mills.prj, partition himem, 2 CPUs:
+  - covid2047_02: 2 tasks, 02_parameters, one per scenario (8 GB).
+  - covid2047_03: 14 tasks, 03_simulations, scenario x region, 2,000 iterations each (64 GB). The long step: about 75 min per task locally.
+  - covid2047_04: 2 tasks, 04_combine_simulations then 06_parsed_simulations per scenario (96 GB). This is the step 04 from before c6ba4d4, so its 06 output has the daily summaries only (enough for the check); per-draw files need a later 04 + 06 re-run from the same 03 drafts.
+  - covid2047_05: 2 tasks, 05_combine_vaccinations (32 GB); not needed for the check.
+- Check for Thom: f5d6f72's wrappers silently drop a mistyped ID. Confirm the 03 array was 1-14 (`squeue -u $USER` or `sacct`), not 1-7.
+- When finished: copy the two draft/06_parsed_simulations/<id>/ folders to the laptop; paste back the two IDs, `sacct --format=JobID,State,Elapsed,MaxRSS` for the 03 and 04 jobs, and any errors (docs/BMRC_guide.md sections 7-8).
+
+3. Next three tasks, in order
+1. Monte Carlo check, once the BMRC 06 runs are copied back: `Rscript analysis/mc_check.R`; tables to handoff/; log the result against the 1% (means) and 2% (interval edges) criteria; size time and memory for production from sacct.
+2. 07_contrasts (changes 6-7): one run over all ready scenarios from the 04/06 per-draw files; contrasts against reference_id and same_rule_reference_id, labelled, with the same-rule contrast as headline (D-004 item 1); decomposition chain with B1 - A1 next to A2_central - A2_scaled_by_age (D-004 item 4); England Rt difference trajectory; differences, % changes, per-100,000 rates and ratios as mean, median, 95% interval and Pr(diff > 0), with cumulative totals formed within draw; output scenario_summaries.csv. Built and tested on dev runs while BMRC runs.
+3. Errors found, remaining code row: row 8 (cross-immunity Wildtype -> Alpha 0.96 in code vs 0.95 in SI); row 6 is done (seeds) and row 7 is retired (reallocate_same_number replaced by build_schedule()). Then the production submission plan for the 19 ready scenarios.
+
+4. Open questions for Thom
+1. Push: please push revision (four local commits; see above) and confirm the BMRC 03 array had 14 tasks.
+2. D-004 item 5 (for the planning chat): it names the 50,000-iteration runs as 06 062b6f77 and 86c526ae. 86c526ae is an April run; the submitted scaled-by-age run is 20260629-180839-9900efd8 (corrected in the "Monte Carlo check scripts" entry; analysis/mc_check.R uses it). 062b6f77 is fine (same outputs as 1a10d56c, which the script uses).
+3. Errors row 8: code uses 0.96 for Wildtype -> Alpha cross-immunity, SI says 0.95. The fit is conditioned on the code value, so the proposal is to correct the SI to 0.96 and leave the code. Agree?
+4. Production: submit all 19 ready scenarios as soon as the Monte Carlo check passes, or wait for 07_contrasts to be tested first? (The per-draw outputs are already in 03 and 04, so production runs would not need repeating for 07.)
