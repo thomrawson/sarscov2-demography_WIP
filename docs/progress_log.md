@@ -137,3 +137,26 @@ Template:
 - Outputs: none in handoff/.
 - Deviations: none. Open questions: none.
 - Next: Monte Carlo check (change 4); per-draw summaries and 07_contrasts (changes 5-7), plan sent to Thom first.
+
+## 2026-12-14: Decisions from Thom on changes 4-7 (for the planning chat to add to decisions.md)
+- Commits: none (decisions record; docs/decisions.md is read-only for Claude Code).
+- Decided by Thom, 2026-12-14:
+  1. Monte Carlo check (change 4) uses A1 and A2_scaled_by_age, not A2_central. The queue changes (D-001 part 1, D-002, booster ceilings) changed A2_central's code, so its 2,000 vs 50,000 gap would mix Monte Carlo error with those changes; A1 and A2_scaled_by_age are unchanged by them and have 50,000-iteration runs (06 20260714-124825-062b6f77 and 20260416-111519-86c526ae). Only daily means and daily 95% intervals survive from the 50k runs, so the check compares cumulative means, peak means and daily interval edges; cumulative intervals cannot be checked. Runs: 2 scenarios x 7 regions x 2,000 iterations on BMRC, submitted by Thom after change 5 is committed. Claude Code commits the scripts and a step-by-step BMRC guide, including what to copy back into the repo.
+  2. Report every 2047 queue-based scenario against B1 (2020 population, same JCVI queue) as well as against A1, so the effect of the JCVI algorithm is isolated from ageing. For the sensitivities whose 2047 run uses the queue but whose registered 2020 pair uses the observed schedule (D1, E2, E3, E4), add four 2020 queue runs (observed supply x jcvi with the sensitivity's contact or severity setting): D1_2020_jcvi, E2_2020_jcvi, E3_2020_jcvi, E4_2020_jcvi. Run count rises from 31 to 35. Younger-first 2047 scenarios (C2, C3) are also reported against C4.
+  3. Report an England-level Rt difference trajectory (paired, with interval), not only regional. Implementation: England Rt per draw is the population-weighted mean of regional Rt within each draw, as 04 already does for the published England Rt; built in 04, kept every 7 days.
+- Consequence for the planning chat: revision_plan.md run counts (31) and the D/E sections need the four extra 2020 queue runs.
+
+## 2026-12-14: Per-draw summaries in 03_simulations (change 5)
+- Commits: (pending Thom's approval) Add per-draw summaries to 03_simulations
+- Implements: revision plan codebase change 5 (regional part).
+- Changed: src/03_simulations/script.R, orderly.yml. New artefact outputs/per_draw_summary.rds, tidy: scenario_id, region, iteration, posterior_row, period (pre_delta = start to 31 May 2021, delta = 1 Jun-30 Nov 2021, omicron = 1 Dec 2021-24 Feb 2022, total), age_group (17 model bands + all), outcome, value, date (peaks only). Outcomes: infections (cum_infections_disag), admissions (diagnoses_admitted = confirmed admissions + in-hospital diagnoses, the paper's definition), hospital_entries (cum_admit_by_age, also counts never-confirmed patients), hospital_deaths (D_hosp), community_deaths (D_non_hosp), all_deaths, and regional peak_general / peak_icu with date. Age-specific states are added to the simulate index, read at the period ends inside each epoch, then dropped (their size changes between epochs), so the saved trajectories are unchanged. No random draws added.
+- Tests (dev config, south_west, 20 seeded draws; A1 03 20261214-174055-17c995b1, A2_central 03 20261214-174230-dd6bd282):
+  - model_simulations.rds, vaccine_simulations.rds, index.rds and the dose 1/2 coverage rows identical() to the seeded A1 before the change (20261214-162540-b492b598).
+  - Every draw x period: admissions = sum of daily total_hospitalisations, hospital deaths = sum of deaths_hosp_inc, community deaths = sum of deaths_comm_inc + deaths_carehomes_inc, all deaths (total) = D_tot at the end, peaks = max of the daily general/icu series, age bands sum to all ages; max |difference| 0 for all, in both scenarios. Period ends fall on saved days and days are unique.
+  - hospital_entries are 5.9% above admissions (A1 and central).
+  - A2_central vs A1, % difference in means (20 draws; counts, including population growth): admissions +56% to 31 May 2021, +40% Delta, +86% Omicron, +59% total; hospital deaths +71/+48/+65/+67%; all deaths +77/+51/+76/+73%; peak general beds +67/+107/+115%.
+  - Size: 29 KB per region for 20 draws (about 3 MB at 2,000). Run time unchanged (42-44 s).
+- Outputs: none in handoff/ yet (07_contrasts will produce scenario_summaries.csv).
+- Deviations from plan: the plan lists cum_admit_by_age as the admissions source; it counts all hospital entries, 5.9% more than the paper's admissions, so admissions use diagnoses_admitted and cum_admit_by_age is kept as hospital_entries. England peaks and the England Rt trajectory come from 04 (peaks of summed trajectories, not sums of regional peaks).
+- Open questions for Thom: none.
+- Next: 04 England per-draw summaries (peaks, weekly Rt) and per-draw files; 07_contrasts with contrasts.csv and the queue-matched rows (decision 2); Monte Carlo comparison script and BMRC guide.

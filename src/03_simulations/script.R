@@ -61,6 +61,22 @@ simulation_seed <- function(region, iteration, epoch) {
   as.integer(region_index * 1e6 + iteration * 10 + epoch)
 }
 
+## Per-draw summaries (revision plan, codebase change 5). Cumulative counts
+## by age are read from the model's age-specific states at the end of each
+## period; the total is the last saved day. Periods: to 31 May 2021; Delta
+## 1 Jun-30 Nov 2021; Omicron 1 Dec 2021 to the final date.
+## admissions = confirmed admissions + in-hospital diagnoses (the paper's
+## definition, = total_hospitalisations); hospital_entries also counts patients
+## never confirmed.
+summary_age_states <- c(infections = "cum_infections_disag",
+                        admissions = "diagnoses_admitted",
+                        hospital_entries = "cum_admit_by_age",
+                        hospital_deaths = "D_hosp",
+                        community_deaths = "D_non_hosp")
+period_ends <- c(pre_delta = sircovid_date("2021-05-31"),
+                 delta = sircovid_date("2021-11-30"))
+final_summary <- list()
+
 ## Begin the simulation process
 for(i in 1:param_iterations){
   idx <- ((i - 1) %% nrow(severity_fits_parameters)) + 1
@@ -71,6 +87,7 @@ for(i in 1:param_iterations){
   multistage_params <- transform_fun(numeric_initial)
   iteration_hosps <- NULL
   iteration_vaccs <- NULL
+  boundary_values <- list()
   # Each epoch is run separately, as they initialise differently
   for(j in 1:(length(epoch_dates)+1)){
     mod <- sircovid::lancelot$new(multistage_params[[j]]$pars, ifelse(j==1, 0, (epoch_dates[j-1]/multistage_params[[j-1]]$pars$dt)-1),
@@ -143,6 +160,14 @@ for(i in 1:param_iterations){
                  cum_vaccinated = info$index[["cum_n_vaccinated"]])
     }
     
+    ## Age-specific cumulative states for the per-draw summaries (removed
+    ## again straight after the simulation, below)
+    age_index <- unlist(lapply(summary_age_states, function(s) info$index[[s]]),
+                        use.names = FALSE)
+    names(age_index) <- unlist(lapply(summary_age_states, function(s)
+      paste0("agecum_", s, "_", seq_along(info$index[[s]]))))
+    index <- c(index, age_index)
+    
     
     ## Set the "index" vector that is used to return a subset of pars after using run(). 
     ## If this is not used then run() returns all elements in the state vector, which may be excessive and slower than necessary
@@ -153,6 +178,22 @@ for(i in 1:param_iterations){
                        to= end,
                        by = 4)
     res_sim <- mod$simulate(time_series)[,1,]
+    
+    ## Per-draw summaries: keep the age-specific cumulative states at the
+    ## period ends that fall in this epoch (and at the last saved day of the
+    ## final epoch), then drop their rows. Their size changes between epochs
+    ## (age group x vaccine class), so they are not kept as trajectories.
+    is_age_state <- startsWith(names(index), "agecum_")
+    time_epoch <- res_sim[which(names(index) == "time"), ]
+    for (b in names(period_ends)) {
+      k <- which(time_epoch == period_ends[[b]])
+      if (length(k) == 1) boundary_values[[b]] <- res_sim[is_age_state, k]
+    }
+    if (j == length(epoch_dates) + 1) {
+      boundary_values[["end"]] <- res_sim[is_age_state, ncol(res_sim)]
+    }
+    res_sim <- res_sim[!is_age_state, ]
+    index <- index[!is_age_state]
     
     # Expand to the full state space again to extract our initialisation point for the next epoch
     mod$set_index(seq(1,length(initial)))
@@ -292,6 +333,42 @@ for(i in 1:param_iterations){
                                     dose2 = cum_vaccinated[1:17, 3],
                                     dose3 = cum_vaccinated[1:17, 5])
   
+  ## Per-draw summaries: cumulative counts by age and period, and peak
+  ## occupancy by period (regional; England peaks are taken in 04 from the
+  ## summed trajectories)
+  stopifnot(all(c(names(period_ends), "end") %in% names(boundary_values)))
+  cumulative_by_age <- function(values, state) {
+    x <- values[startsWith(names(values), paste0("agecum_", state, "_"))]
+    rowSums(matrix(x, nrow = 19))[1:17] # sum over vaccine classes; CHW, CHR empty
+  }
+  cumulative <- lapply(boundary_values[c(names(period_ends), "end")], function(v)
+    vapply(summary_age_states, function(s) cumulative_by_age(v, s), numeric(17)))
+  by_period <- list(pre_delta = cumulative$pre_delta,
+                    delta = cumulative$delta - cumulative$pre_delta,
+                    omicron = cumulative$end - cumulative$delta,
+                    total = cumulative$end)
+  time_all <- iteration_hosps["time", ]
+  in_period <- list(pre_delta = time_all <= period_ends[["pre_delta"]],
+                    delta = time_all > period_ends[["pre_delta"]] &
+                      time_all <= period_ends[["delta"]],
+                    omicron = time_all > period_ends[["delta"]],
+                    total = rep(TRUE, length(time_all)))
+  final_summary[[i]] <- bind_rows(lapply(names(by_period), function(p) {
+    m <- by_period[[p]]
+    m <- cbind(m, all_deaths = m[, "hospital_deaths"] + m[, "community_deaths"])
+    counts <- data.frame(period = p,
+                         age_group = rep(c(coverage_age_groups, "all"), ncol(m)),
+                         outcome = rep(colnames(m), each = 18),
+                         value = c(rbind(m, colSums(m))),
+                         day = NA_real_)
+    peaks <- bind_rows(lapply(c(peak_general = "general", peak_icu = "icu"), function(s) {
+      y <- iteration_hosps[s, in_period[[p]]]
+      data.frame(value = max(y), day = time_all[in_period[[p]]][which.max(y)])
+    }), .id = "outcome")
+    bind_rows(counts, mutate(peaks, period = p, age_group = "all"))
+  })) %>%
+    mutate(iteration = i, posterior_row = idx)
+  
   #Make a total hospitalisations over all ages variable:
   iteration_hosps <- rbind(
     iteration_hosps,
@@ -307,6 +384,16 @@ for(i in 1:param_iterations){
 dir.create("outputs")
 saveRDS(final_hosps, "outputs/model_simulations.rds")
 saveRDS(final_vaccs, "outputs/vaccine_simulations.rds")
+
+## Per-draw summaries (tidy, one row per iteration x period x age group x
+## outcome; day is the sircovid day of a peak, NA for counts). Every outcome
+## is from the model states, before any reporting delay.
+bind_rows(final_summary) %>%
+  mutate(scenario_id = scenario_id, region = region,
+         date = as.Date("2019-12-31") + day) %>% # sircovid day 1 = 2020-01-01
+  select(scenario_id, region, iteration, posterior_row, period, age_group,
+         outcome, value, date) %>%
+  saveRDS("outputs/per_draw_summary.rds")
 
 ## Per-draw final vaccine coverage by age and dose (tidy, one row per
 ## iteration x age group x dose)
