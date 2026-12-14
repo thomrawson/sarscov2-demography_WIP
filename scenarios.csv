@@ -22,7 +22,7 @@ C4,C,rtm_baseline,2019,observed,younger_first,polymod,covid_fit,central,FALSE,B1
 D1_2020,D,rtm_baseline,2019,observed,observed,reconnect,covid_fit,central,FALSE,A1,,FALSE,Reconnect matrix not built yet
 D1_2020_jcvi,D,rtm_baseline,2019,observed,jcvi,reconnect,covid_fit,central,FALSE,B1,,FALSE,Reconnect matrix not built yet; 2020 pair under the JCVI queue (D-004)
 D1_2047,D,ONS_NHS_region_principal,2047,scaled_total,jcvi,reconnect,covid_fit,central,FALSE,D1_2020,D1_2020_jcvi,FALSE,Reconnect matrix not built yet
-E1,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,reweight_80plus,central,FALSE,A1,,FALSE,Needs 80-84/85-89/90+ split from 00 and an age-IFR gradient
+E1,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,reweight_80plus,central,FALSE,A2_central,B1,FALSE,Needs 80-84/85-89/90+ split from 00 and an age-IFR gradient
 E2_2020,E,rtm_baseline,2019,observed,observed,polymod,flu_2009,central,FALSE,A1,,FALSE,Curve and calibrated constants not built yet
 E2_2020_jcvi,E,rtm_baseline,2019,observed,jcvi,polymod,flu_2009,central,FALSE,B1,,FALSE,Curve and calibrated constants not built yet; 2020 pair under the JCVI queue (D-004)
 E2_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,flu_2009,central,FALSE,E2_2020,E2_2020_jcvi,FALSE,Curve and calibrated constants not built yet

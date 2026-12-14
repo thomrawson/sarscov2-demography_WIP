@@ -239,3 +239,10 @@ Template:
   - For scale: England A1 (20 spread draws) 482,043 admissions vs 480,492 submitted (+0.3%); 109,780 hospital deaths vs 110,463 (-0.6%).
 - Deviations: none. Open questions: none.
 - Next: 07_contrasts (contrasts against reference_id and same_rule_reference_id, labelled; decomposition with B1 - A1 next to A2_central - A2_scaled_by_age; cumulative intervals within draw).
+
+## 2026-12-14: E1 references (D-004 amendment)
+- Commits: (this entry's commit) Registry: E1 references per the D-004 amendment
+- Implements: D-004 amendment (answers the open question in the registry entry above).
+- Changed: scenarios.csv, E1: reference_id A1 -> A2_central; same_rule_reference_id empty -> B1. Nothing else changed (file otherwise byte-identical through the read/write).
+- Tests: none needed beyond the diff (E1 is not ready; no wrapper counts change).
+- Deviations: none. Open questions: none.
