@@ -29,6 +29,9 @@ artefacts:
         - combined_output_dataframe.rds
         - index_names.rds
         - parameters.txt
+        - per_draw_summary.rds
+        - per_draw_coverage.rds
+        - per_draw_rt_england.rds
 
 depends:
   - 04_combine_simulations:
@@ -36,3 +39,6 @@ depends:
       use:
         combined_output_dataframe.rds: combined_output_dataframe.rds
         index_names.rds: index_names.rds
+        per_draw_summary.rds: per_draw_summary.rds
+        per_draw_coverage.rds: per_draw_coverage.rds
+        per_draw_rt_england.rds: per_draw_rt_england.rds

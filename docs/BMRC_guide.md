@@ -99,8 +99,10 @@ reproduced exactly.
 
 ## 7. Copy back to your laptop
 
-Only the two `06_parsed_simulations` runs are needed for the Monte Carlo check (about 5 MB
-each). On BMRC, find their IDs (newest first):
+Only the `06_parsed_simulations` runs are needed. Each holds the daily summaries (about 5 MB) and,
+for runs made with the current step 04, the per-draw files `per_draw_summary.rds`,
+`per_draw_coverage.rds` and `per_draw_rt_england.rds` (roughly 40 MB in all per scenario at
+2,000 iterations). On BMRC, find their IDs (newest first):
 
 ```
 ls -t draft/06_parsed_simulations | head -4
@@ -114,9 +116,10 @@ from the laptop:
 scp -r <user>@<bmrc host>:<repo path>/draft/06_parsed_simulations/<id> draft/06_parsed_simulations/
 ```
 
-Leave everything else on BMRC, and do not delete the `03_simulations` drafts there: the
-per-draw outputs (`per_draw_summary.rds`, `per_draw_coverage.csv`) stay in them until
-04 and 07 are updated to collect them (changes 6-7).
+Leave everything else on BMRC, and do not delete the `03_simulations` drafts there. The Monte
+Carlo check jobs were submitted before step 04 collected the per-draw files, so their 06 runs do
+not contain them; 04 + 06 can be re-run later from the same 03 drafts (BMRC_04 wrapper only) to
+add them, without re-running the simulations.
 
 ## 8. Paste back to Claude Code
 

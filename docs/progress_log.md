@@ -222,3 +222,20 @@ Template:
 - Changed: BMRC_02/03/04/05 wrappers trim each ID (trimws with [\h\v], which covers non-breaking spaces), stop with an error naming any unknown or not-ready ID, and print the scenarios they matched (to stderr, so the task count on stdout is unchanged). BMRC_submit.sh cleans the IDs the same way before writing them into the job scripts.
 - Tests: plain, space-after-comma and non-breaking-space arguments all give "Scenarios: A1, A2_scaled_by_age / 14 tasks"; "A1,A3" stops with "Not in scenarios.csv, or not ready: A3"; BMRC_submit.sh with a non-breaking-space argument writes clean IDs into the job scripts (dry run with stand-in sbatch).
 - Deviations: none. Open questions: none.
+
+## 2026-12-14: England per-draw outputs in 04_combine_simulations (changes 5-6)
+- Commits: (this entry's commit) 04: England per-draw summaries, peaks, coverage and weekly Rt
+- Implements: revision plan changes 5-6 (England part); D-004 point 3 (England-level Rt per draw).
+- Changed:
+  - src/04_combine_simulations/script.R (appended; the existing combined output is untouched), orderly.yml: 04 now collects each region's per_draw_summary.rds and per_draw_coverage.csv from 03 and writes per_draw_summary.rds (7 regions + England; England counts = sum over regions within each draw; England peak general/ICU beds by period from the England trajectory of each draw, not the sum of regional peaks), per_draw_coverage.rds (regions + England) and per_draw_rt_england.rds (England eff_Rt_all and Rt_all every 7 days per draw, population-weighted over regions within the draw exactly as the published England Rt). Base R only. Stops if regions' per-draw rows do not line up (iteration, posterior row, period, age, outcome).
+  - src/06_parsed_simulations/orderly.yml: passes the three files through, so they come back from BMRC in the 06 folder.
+  - docs/BMRC_guide.md: copy-back sizes; the Monte Carlo check runs predate this (re-run 04 + 06 only to add the files).
+- Tests (dev config, A1, all 7 regions, 20 spread draws; 03 20261214-185440-58297194 ... -185856-3a84ac9c and 20261214-182701-0d41ee7c; 04 20261214-185950-422060cc; 06 20261214-190014-b80f5fc4):
+  - With 03 runs on different posterior rows (rows 1-20 vs spread), 04 stopped: "Per-draw rows differ between regions".
+  - England admissions, hospital and community deaths: mean of per-draw totals equals the sum of the published England daily means exactly (482,042.5; 109,779.9; 48,094.3). England = sum of regions in every draw.
+  - England weekly eff_Rt_all: mean over draws equals the published England mean at all 113 weekly points (max |diff| 0); no NAs.
+  - England peak general beds: mean of per-draw peaks 29,576 (14-18 Jan 2021), between the peak of the daily mean (29,525) and the sum of regional peaks (30,731). By period: 29,576 / 5,673 (Delta, median 30 Oct 2021) / 13,121 (Omicron, median 10 Jan 2022).
+  - 06 copies identical to 04. Sizes for 20 draws: 226 / 80 / 34 KB (about 22 / 8 / 3 MB at 2,000).
+  - For scale: England A1 (20 spread draws) 482,043 admissions vs 480,492 submitted (+0.3%); 109,780 hospital deaths vs 110,463 (-0.6%).
+- Deviations: none. Open questions: none.
+- Next: 07_contrasts (contrasts against reference_id and same_rule_reference_id, labelled; decomposition with B1 - A1 next to A2_central - A2_scaled_by_age; cumulative intervals within draw).

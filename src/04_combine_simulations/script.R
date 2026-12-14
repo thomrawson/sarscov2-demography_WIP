@@ -258,3 +258,108 @@ param_text <- sprintf("Parameters: \n
                       param_iterations: %s",
                       population_assumptions, population_year, vaccine_supply, vaccine_allocation, contact_assumptions, severity_assumptions, param_iterations)
 writeLines(param_text, "parameters.txt")
+
+########################################################################
+## Per-draw outputs (revision plan, codebase changes 5-7). Base R only.
+## Each iteration is one draw: the same posterior row and seeds in every
+## region, so regions are summed within a draw.
+##   per_draw_summary.rds   cumulative counts by period and age (regions from
+##                          03, England = sum over regions within each draw),
+##                          and peak general/ICU beds by period (England peaks
+##                          from the England trajectory of each draw, not the
+##                          sum of regional peaks)
+##   per_draw_coverage.rds  final dose 1, 2 and booster coverage by age
+##                          (regions and England)
+##   per_draw_rt_england.rds  England eff_Rt_all and Rt_all every 7 days,
+##                          population-weighted over regions within each draw,
+##                          as for the published England Rt above
+regions <- names(regional_simulations)
+period_ends <- c(pre_delta = sircovid::sircovid_date("2021-05-31"),
+                 delta = sircovid::sircovid_date("2021-11-30"))
+as_date <- function(day) as.Date("2019-12-31") + day # sircovid day 1 = 2020-01-01
+
+## Sum a value column over regions, within draw; every region must have the
+## same rows in the same order
+sum_regions <- function(per_region, key_cols, value_cols) {
+  keys <- per_region[[1]][, key_cols]
+  for (r in per_region[-1]) {
+    if (!identical(r[, key_cols], keys)) {
+      stop("Per-draw rows differ between regions; cannot sum within draw")
+    }
+  }
+  out <- keys
+  for (v in value_cols) {
+    out[[v]] <- Reduce(`+`, lapply(per_region, `[[`, v))
+  }
+  out
+}
+
+## 1. Cumulative counts and peaks
+summary_regions <- lapply(setNames(regions, regions), function(r)
+  readRDS(file.path("regional_simulations", paste0(r, "_per_draw_summary.rds"))))
+stopifnot(all(vapply(regions, function(r) all(summary_regions[[r]]$region == r), TRUE)),
+          length(unique(unlist(lapply(summary_regions, function(x) unique(x$scenario_id))))) == 1)
+key_cols <- c("scenario_id", "iteration", "posterior_row", "period", "age_group", "outcome")
+counts_regions <- lapply(summary_regions, function(x) x[is.na(x$date), ])
+counts_england <- sum_regions(counts_regions, key_cols, "value")
+
+england_peaks <- do.call(rbind, lapply(seq_len(param_iterations), function(i) {
+  m <- england_simulations[[i]]
+  day <- round(m[which(index_names == "time"), ])
+  in_period <- list(pre_delta = day <= period_ends[["pre_delta"]],
+                    delta = day > period_ends[["pre_delta"]] & day <= period_ends[["delta"]],
+                    omicron = day > period_ends[["delta"]],
+                    total = rep(TRUE, length(day)))
+  do.call(rbind, lapply(names(in_period), function(p) {
+    do.call(rbind, lapply(c(peak_general = "general", peak_icu = "icu"), function(s) {
+      y <- m[which(index_names == s), in_period[[p]]]
+      data.frame(iteration = i, period = p, outcome = paste0("peak_", s),
+                 value = max(y), day = day[in_period[[p]]][which.max(y)])
+    }))
+  }))
+}))
+england_peaks$scenario_id <- counts_england$scenario_id[1]
+england_peaks$posterior_row <- counts_england$posterior_row[
+  match(england_peaks$iteration, counts_england$iteration)]
+england_peaks$age_group <- "all"
+england_peaks$date <- as_date(england_peaks$day)
+
+counts_england$date <- as.Date(NA)
+counts_england$region <- "england"
+england_peaks$region <- "england"
+summary_cols <- c("scenario_id", "region", "iteration", "posterior_row", "period",
+                  "age_group", "outcome", "value", "date")
+per_draw_summary <- rbind(counts_england[, summary_cols],
+                          england_peaks[, summary_cols],
+                          do.call(rbind, lapply(summary_regions, `[`, summary_cols)))
+rownames(per_draw_summary) <- NULL
+saveRDS(per_draw_summary, "per_draw_summary.rds")
+
+## 2. Final vaccine coverage
+coverage_regions <- lapply(setNames(regions, regions), function(r)
+  read.csv(file.path("regional_simulations", paste0(r, "_per_draw_coverage.csv")),
+           stringsAsFactors = FALSE))
+coverage_england <- sum_regions(coverage_regions,
+                                c("scenario_id", "iteration", "posterior_row", "age_group", "dose"),
+                                c("population", "n_vaccinated"))
+coverage_england$region <- "england"
+coverage_england$coverage <- coverage_england$n_vaccinated / coverage_england$population
+coverage_cols <- names(coverage_regions[[1]])
+per_draw_coverage <- rbind(coverage_england[, coverage_cols],
+                           do.call(rbind, coverage_regions))
+rownames(per_draw_coverage) <- NULL
+saveRDS(per_draw_coverage, "per_draw_coverage.rds")
+
+## 3. England Rt every 7 days
+per_draw_rt_england <- do.call(rbind, lapply(seq_len(param_iterations), function(i) {
+  m <- england_simulations[[i]]
+  day <- round(m[which(index_names == "time"), ])
+  keep <- day %% 7 == 0
+  data.frame(scenario_id = counts_england$scenario_id[1], region = "england",
+             iteration = i,
+             posterior_row = counts_england$posterior_row[match(i, counts_england$iteration)],
+             day = day[keep], date = as_date(day[keep]),
+             eff_Rt_all = m[which(index_names == "eff_Rt_all"), keep],
+             Rt_all = m[which(index_names == "Rt_all"), keep])
+}))
+saveRDS(per_draw_rt_england, "per_draw_rt_england.rds")
