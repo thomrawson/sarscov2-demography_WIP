@@ -1,32 +1,36 @@
-scenario_id,module,population_assumptions,population_year,vaccine_supply,vaccine_allocation,contact_assumptions,severity_assumptions,assumptions,deterministic,reference_id,ready,notes
-A1,A,rtm_baseline,2019,observed,observed,polymod,covid_fit,central,FALSE,,TRUE,Historic baseline (2020 population; labelled 2019 in code - Errors row 10)
-A2_observed,A,ONS_NHS_region_principal,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,TRUE,Old rule 'baseline': observed schedule unchanged
-A2_scaled_by_age,A,ONS_NHS_region_principal,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,TRUE,Old rule 'baseline_scaled_up'
-A2_central,A,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,Old rule 'baseline_scaled_up_and_reallocated' (S2 x Q1)
-A3_2027,A,ONS_NHS_region_principal,2027,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,Central rule at 2027
-A3_2037,A,ONS_NHS_region_principal,2037,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,Central rule at 2037
-A4_low_observed,A,ONS_NHS_region_low_migration,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,TRUE,Low population projection
-A4_low_scaled_by_age,A,ONS_NHS_region_low_migration,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,TRUE,Low population projection
-A4_low_central,A,ONS_NHS_region_low_migration,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,Low population projection
-A4_high_observed,A,ONS_NHS_region_high_migration,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,TRUE,High population projection
-A4_high_scaled_by_age,A,ONS_NHS_region_high_migration,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,TRUE,High population projection
-A4_high_central,A,ONS_NHS_region_high_migration,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,High population projection
-B1,B,rtm_baseline,2019,observed,jcvi,polymod,covid_fit,central,FALSE,A1,TRUE,Queue validation: JCVI queue with historic supply
-B3,B,ONS_NHS_region_size_only,2047,scaled_total,observed,polymod,covid_fit,central,FALSE,A1,FALSE,Size only: population option not built yet
-B4_2020,B,rtm_baseline,2019,none,observed,polymod,covid_fit,central,FALSE,A1,TRUE,No vaccination
-B4_2047,B,ONS_NHS_region_principal,2047,none,observed,polymod,covid_fit,central,FALSE,B4_2020,TRUE,No vaccination
-C1,C,ONS_NHS_region_principal,2047,observed,jcvi,polymod,covid_fit,central,FALSE,A2_central,TRUE,S1 x Q1
-C2,C,ONS_NHS_region_principal,2047,observed,younger_first,polymod,covid_fit,central,FALSE,A2_central,TRUE,S1 x Q2
-C3,C,ONS_NHS_region_principal,2047,scaled_total,younger_first,polymod,covid_fit,central,FALSE,A2_central,TRUE,S2 x Q2
-C4,C,rtm_baseline,2019,observed,younger_first,polymod,covid_fit,central,FALSE,B1,TRUE,S1 x Q2 in 2020; reference B1 (same supply under Q1)
-D1_2020,D,rtm_baseline,2019,observed,observed,reconnect,covid_fit,central,FALSE,A1,FALSE,Reconnect matrix not built yet
-D1_2047,D,ONS_NHS_region_principal,2047,scaled_total,jcvi,reconnect,covid_fit,central,FALSE,D1_2020,FALSE,Reconnect matrix not built yet
-E1,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,reweight_80plus,central,FALSE,A1,FALSE,Needs 80-84/85-89/90+ split from 00 and an age-IFR gradient
-E2_2020,E,rtm_baseline,2019,observed,observed,polymod,flu_2009,central,FALSE,A1,FALSE,Curve and calibrated constants not built yet
-E2_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,flu_2009,central,FALSE,E2_2020,FALSE,Curve and calibrated constants not built yet
-E3_2020,E,rtm_baseline,2019,observed,observed,polymod,flu_ushape,central,FALSE,A1,FALSE,Curve and calibrated constants not built yet
-E3_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,flu_ushape,central,FALSE,E3_2020,FALSE,Curve and calibrated constants not built yet
-E4_2020,E,rtm_baseline,2019,observed,observed,flu_susceptibility,covid_fit,central,FALSE,A1,FALSE,Susceptibility profile not built yet
-E4_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,flu_susceptibility,covid_fit,central,FALSE,E4_2020,FALSE,Susceptibility profile not built yet
-G1,G,ONS_NHS_region_old_age,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,FALSE,ONS old-age structure variant not built yet
-G2,G,ONS_NHS_region_young_age,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,FALSE,ONS young-age structure variant not built yet
+scenario_id,module,population_assumptions,population_year,vaccine_supply,vaccine_allocation,contact_assumptions,severity_assumptions,assumptions,deterministic,reference_id,same_rule_reference_id,ready,notes
+A1,A,rtm_baseline,2019,observed,observed,polymod,covid_fit,central,FALSE,,,TRUE,Historic baseline (2020 population; labelled 2019 in code - Errors row 10)
+A2_observed,A,ONS_NHS_region_principal,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,Old rule 'baseline': observed schedule unchanged
+A2_scaled_by_age,A,ONS_NHS_region_principal,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,Old rule 'baseline_scaled_up'
+A2_central,A,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,Old rule 'baseline_scaled_up_and_reallocated' (S2 x Q1)
+A3_2027,A,ONS_NHS_region_principal,2027,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,Central rule at 2027
+A3_2037,A,ONS_NHS_region_principal,2037,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,Central rule at 2037
+A4_low_observed,A,ONS_NHS_region_low_migration,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,Low population projection
+A4_low_scaled_by_age,A,ONS_NHS_region_low_migration,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,Low population projection
+A4_low_central,A,ONS_NHS_region_low_migration,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,Low population projection
+A4_high_observed,A,ONS_NHS_region_high_migration,2047,observed,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,High population projection
+A4_high_scaled_by_age,A,ONS_NHS_region_high_migration,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,High population projection
+A4_high_central,A,ONS_NHS_region_high_migration,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,High population projection
+B1,B,rtm_baseline,2019,observed,jcvi,polymod,covid_fit,central,FALSE,A1,,TRUE,Queue validation: JCVI queue with historic supply
+B3,B,ONS_NHS_region_size_only,2047,scaled_total,observed,polymod,covid_fit,central,FALSE,A1,A1,FALSE,Size only: population option not built yet
+B4_2020,B,rtm_baseline,2019,none,observed,polymod,covid_fit,central,FALSE,A1,,TRUE,No vaccination
+B4_2047,B,ONS_NHS_region_principal,2047,none,observed,polymod,covid_fit,central,FALSE,B4_2020,B4_2020,TRUE,No vaccination
+C1,C,ONS_NHS_region_principal,2047,observed,jcvi,polymod,covid_fit,central,FALSE,A2_central,B1,TRUE,S1 x Q1
+C2,C,ONS_NHS_region_principal,2047,observed,younger_first,polymod,covid_fit,central,FALSE,A2_central,C4,TRUE,S1 x Q2
+C3,C,ONS_NHS_region_principal,2047,scaled_total,younger_first,polymod,covid_fit,central,FALSE,A2_central,C4,TRUE,S2 x Q2
+C4,C,rtm_baseline,2019,observed,younger_first,polymod,covid_fit,central,FALSE,B1,,TRUE,S1 x Q2 in 2020; reference B1 (same supply under Q1)
+D1_2020,D,rtm_baseline,2019,observed,observed,reconnect,covid_fit,central,FALSE,A1,,FALSE,Reconnect matrix not built yet
+D1_2020_jcvi,D,rtm_baseline,2019,observed,jcvi,reconnect,covid_fit,central,FALSE,B1,,FALSE,Reconnect matrix not built yet; 2020 pair under the JCVI queue (D-004)
+D1_2047,D,ONS_NHS_region_principal,2047,scaled_total,jcvi,reconnect,covid_fit,central,FALSE,D1_2020,D1_2020_jcvi,FALSE,Reconnect matrix not built yet
+E1,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,reweight_80plus,central,FALSE,A1,,FALSE,Needs 80-84/85-89/90+ split from 00 and an age-IFR gradient
+E2_2020,E,rtm_baseline,2019,observed,observed,polymod,flu_2009,central,FALSE,A1,,FALSE,Curve and calibrated constants not built yet
+E2_2020_jcvi,E,rtm_baseline,2019,observed,jcvi,polymod,flu_2009,central,FALSE,B1,,FALSE,Curve and calibrated constants not built yet; 2020 pair under the JCVI queue (D-004)
+E2_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,flu_2009,central,FALSE,E2_2020,E2_2020_jcvi,FALSE,Curve and calibrated constants not built yet
+E3_2020,E,rtm_baseline,2019,observed,observed,polymod,flu_ushape,central,FALSE,A1,,FALSE,Curve and calibrated constants not built yet
+E3_2020_jcvi,E,rtm_baseline,2019,observed,jcvi,polymod,flu_ushape,central,FALSE,B1,,FALSE,Curve and calibrated constants not built yet; 2020 pair under the JCVI queue (D-004)
+E3_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,polymod,flu_ushape,central,FALSE,E3_2020,E3_2020_jcvi,FALSE,Curve and calibrated constants not built yet
+E4_2020,E,rtm_baseline,2019,observed,observed,flu_susceptibility,covid_fit,central,FALSE,A1,,FALSE,Susceptibility profile not built yet
+E4_2020_jcvi,E,rtm_baseline,2019,observed,jcvi,flu_susceptibility,covid_fit,central,FALSE,B1,,FALSE,Susceptibility profile not built yet; 2020 pair under the JCVI queue (D-004)
+E4_2047,E,ONS_NHS_region_principal,2047,scaled_total,jcvi,flu_susceptibility,covid_fit,central,FALSE,E4_2020,E4_2020_jcvi,FALSE,Susceptibility profile not built yet
+G1,G,ONS_NHS_region_old_age,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,FALSE,ONS old-age structure variant not built yet
+G2,G,ONS_NHS_region_young_age,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,FALSE,ONS young-age structure variant not built yet

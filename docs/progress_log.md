@@ -160,3 +160,15 @@ Template:
 - Deviations from plan: the plan lists cum_admit_by_age as the admissions source; it counts all hospital entries, 5.9% more than the paper's admissions, so admissions use diagnoses_admitted and cum_admit_by_age is kept as hospital_entries. England peaks and the England Rt trajectory come from 04 (peaks of summed trajectories, not sums of regional peaks).
 - Open questions for Thom: none.
 - Next: 04 England per-draw summaries (peaks, weekly Rt) and per-draw files; 07_contrasts with contrasts.csv and the queue-matched rows (decision 2); Monte Carlo comparison script and BMRC guide.
+
+## 2026-12-14: Registry: 2020 queue pairs and same_rule_reference_id (D-004)
+- Commits: (this entry's commit) Registry: 2020 JCVI-queue pairs and same-rule references
+- Implements: D-004 (Thom's decisions 1-3 above, to be recorded by the planning chat), point 2.
+- Changed: scenarios.csv (35 rows, 19 ready).
+  - New rows, ready = FALSE: D1_2020_jcvi, E2_2020_jcvi, E3_2020_jcvi, E4_2020_jcvi (rtm_baseline 2019, observed supply x jcvi, each with its sensitivity's contact or severity setting), each after its observed-schedule 2020 row, which is kept.
+  - New column same_rule_reference_id (after reference_id): B1 for A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central, C1, G1, G2; C4 for C2, C3; the _jcvi pair for D1_2047, E2_2047, E3_2047, E4_2047; equal to reference_id for A2_observed, A2_scaled_by_age, A4_*_observed, A4_*_scaled_by_age, B3 and B4_2047; empty for E1 and the 2020 rows.
+  - reference_id of the four _jcvi rows set to B1 (the same queue in the 2020 population with default contacts and severity), as D1_2020/E*_2020 use A1.
+- Tests: the file round-trips byte-identically through the read/write used (checked before editing); every same_rule_reference_id is a scenario in the file; BMRC wrappers still count 19/133/19/19 tasks.
+- Deviations: none.
+- Open question for Thom: Thom's note says E1's reference is A2_central only, but its reference_id in the registry is A1 (unchanged here). Should E1's reference_id be A2_central?
+- Next: change 4 scripts (next entry); 07_contrasts (contrasts against both reference columns, labelled; decomposition output with B1 - A1 next to A2_central - A2_scaled_by_age).
