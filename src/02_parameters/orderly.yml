@@ -13,6 +13,8 @@ parameters:
     default: "observed"
   vaccine_allocation:
     default: "observed"
+  contact_assumptions:
+    default: "polymod"
 
 artefacts:
   - data:
@@ -45,6 +47,7 @@ sources:
   - R/transform.R
   - R/vaccine.R
   - R/schedule.R
+  - R/contacts.R
 
 resources:
   - pars

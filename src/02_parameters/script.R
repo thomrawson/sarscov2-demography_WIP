@@ -29,7 +29,8 @@ baseline <- lapply(regions, create_baseline,
                    population_assumptions = population_assumptions,
                    population_year = population_year,
                    vaccine_supply = vaccine_supply,
-                   vaccine_allocation = vaccine_allocation)
+                   vaccine_allocation = vaccine_allocation,
+                   contact_assumptions = contact_assumptions)
 names(baseline) <- regions
 
 message("Writing parameters_info.csv")

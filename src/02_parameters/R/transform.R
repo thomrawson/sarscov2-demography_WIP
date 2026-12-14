@@ -262,7 +262,11 @@ make_transform <- function(baseline) {
                 "vacc_skip_weight",
                 "n_doses",
                 "strain_seed_size",
-                "strain_seed_pattern")
+                "strain_seed_pattern",
+                
+                ## Overrides (NULL when not used)
+                "contact_matrix",
+                "contact_scale")
   stopifnot(setequal(expected, names(baseline)))
 
   epoch_dates <- baseline$epoch_dates
@@ -459,7 +463,7 @@ make_transform <- function(baseline) {
         stop("vaccine_doses must be 0, 2 or 3")
       }
       
-      sircovid::lancelot_parameters(
+      p <- sircovid::lancelot_parameters(
         start_date = pars$start_date,
         region = baseline$region,
         beta_date = baseline$beta_date,
@@ -514,6 +518,14 @@ make_transform <- function(baseline) {
         waning_rate = baseline$natural_waning_rate,
         cross_immunity = cross_immunity)
       
+      ## Contact-matrix override hook (codebase change 8; matrix built in
+      ## R/contacts.R). Replaces the POLYMOD matrix sircovid built above.
+      if (!is.null(baseline$contact_matrix)) {
+        stopifnot(identical(dim(baseline$contact_matrix), dim(p$m)))
+        p$m <- baseline$contact_matrix
+      }
+      
+      p
     }
     
     p1 <- stage_parameters("Wildtype", 0)
