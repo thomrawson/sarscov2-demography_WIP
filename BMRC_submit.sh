@@ -32,8 +32,9 @@ MEM_05="32G"; TIME_05=""
 mkdir -p "$LOGDIR"
 eval "$R_SETUP"
 
-## Stop if any scenario ID is unknown or not ready
-Rscript -e 'ids <- strsplit(commandArgs(TRUE)[1], ",")[[1]]; s <- read.csv("scenarios.csv"); bad <- setdiff(ids, s$scenario_id[s$ready]); if (length(bad)) { message("Not in scenarios.csv, or not ready: ", paste(bad, collapse = ", ")); quit(status = 1) }' "$SCENARIOS"
+## Clean the IDs (strip spaces, including non-breaking ones from copy-paste)
+## and stop if any is unknown or not ready
+SCENARIOS=$(Rscript -e 'ids <- trimws(strsplit(commandArgs(TRUE)[1], ",")[[1]], whitespace = "[\\h\\v]"); ids <- ids[ids != ""]; s <- read.csv("scenarios.csv"); bad <- setdiff(ids, s$scenario_id[s$ready]); if (length(bad)) { message("Not in scenarios.csv, or not ready: ", paste(bad, collapse = ", ")); quit(status = 1) }; cat(paste(ids, collapse = ","))' "$SCENARIOS")
 
 count_tasks() {
   Rscript "$1" NA "$SCENARIOS" | awk '{print $1}'

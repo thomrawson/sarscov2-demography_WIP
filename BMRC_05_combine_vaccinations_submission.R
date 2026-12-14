@@ -13,7 +13,14 @@ param_iterations <- 2000L
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE)
 scenarios <- scenarios[scenarios$ready, ]
 if (length(args) > 1) {
-  scenarios <- scenarios[scenarios$scenario_id %in% strsplit(args[2], ",")[[1]], ]
+  ## IDs are trimmed of spaces (including non-breaking spaces from copy-paste);
+  ## an unknown or not-ready ID stops the run instead of being dropped
+  ids <- trimws(strsplit(args[2], ",")[[1]], whitespace = "[\\h\\v]")
+  ids <- ids[ids != ""]
+  unknown <- setdiff(ids, scenarios$scenario_id)
+  if (length(unknown)) stop("Not in scenarios.csv, or not ready: ", paste(unknown, collapse = ", "))
+  scenarios <- scenarios[scenarios$scenario_id %in% ids, ]
+  message("Scenarios: ", paste(scenarios$scenario_id, collapse = ", "))
 }
 
 pars_02 <- c("assumptions", "deterministic", "population_assumptions",

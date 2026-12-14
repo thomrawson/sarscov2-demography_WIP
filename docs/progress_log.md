@@ -215,3 +215,10 @@ Template:
 - Changed: BMRC_submit.sh writes one #!/bin/bash job script per step in the same form as Thom's (#SBATCH -A/-J/-o/-c/--mem/-p/--array, module load R, Rscript wrapper $SLURM_ARRAY_TASK_ID <ids>) to slurm_outputs/covid2047_<step>.sh and submits it with sbatch --dependency=afterok (avoids --wrap, which runs under /bin/sh where module may be undefined). Memory: 02 8G, 03 64G, 04+06 96G, 05 32G; time limits optional, empty by default. docs/BMRC_guide.md sections 3-6 updated; .gitignore slurm_logs -> slurm_outputs.
 - Tests: dry run with stand-in sbatch and module: task counts 2/14/2/2, four sbatch calls with the right dependencies, generated job scripts as above; misspelt ID still rejected. Not tested on BMRC itself.
 - Deviations: none. Open questions: none.
+
+## 2026-12-14: BMRC wrappers: clean scenario IDs, stop on unknown ones
+- Commits: (this entry's commit) BMRC wrappers: trim scenario IDs and stop on unknown ones
+- Prompted by Thom: on BMRC, `Rscript BMRC_03_simulations_submission.R NA A1,A2_scaled_by_age` printed 7 tasks instead of 14. GitHub had the latest commit and both scenarios. Locally the same command gives 14, and adding one space after the comma gives 7: the wrappers silently dropped any ID that did not match exactly, so a stray (probably non-breaking) space from copy-paste dropped A2_scaled_by_age.
+- Changed: BMRC_02/03/04/05 wrappers trim each ID (trimws with [\h\v], which covers non-breaking spaces), stop with an error naming any unknown or not-ready ID, and print the scenarios they matched (to stderr, so the task count on stdout is unchanged). BMRC_submit.sh cleans the IDs the same way before writing them into the job scripts.
+- Tests: plain, space-after-comma and non-breaking-space arguments all give "Scenarios: A1, A2_scaled_by_age / 14 tasks"; "A1,A3" stops with "Not in scenarios.csv, or not ready: A3"; BMRC_submit.sh with a non-breaking-space argument writes clean IDs into the job scripts (dry run with stand-in sbatch).
+- Deviations: none. Open questions: none.
