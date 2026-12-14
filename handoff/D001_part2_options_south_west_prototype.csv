@@ -1,0 +1,137 @@
+"option","description","region","dose","age_band","population_2020","doses","coverage"
+"observed","observed schedule (A1)","south_west",1,"0-4",285026,0,0
+"observed","observed schedule (A1)","south_west",1,"5-9",326416,1794,0.0055
+"observed","observed schedule (A1)","south_west",1,"10-14",323789,133550,0.4125
+"observed","observed schedule (A1)","south_west",1,"15-19",302978,274319,0.9054
+"observed","observed schedule (A1)","south_west",1,"20-24",335943,289085,0.8605
+"observed","observed schedule (A1)","south_west",1,"25-29",331375,293390,0.8854
+"observed","observed schedule (A1)","south_west",1,"30-34",336297,320364,0.9526
+"observed","observed schedule (A1)","south_west",1,"35-39",330721,316668,0.9575
+"observed","observed schedule (A1)","south_west",1,"40-44",316135,309628,0.9794
+"observed","observed schedule (A1)","south_west",1,"45-49",354004,332504,0.9393
+"observed","observed schedule (A1)","south_west",1,"50-54",396614,385987,0.9732
+"observed","observed schedule (A1)","south_west",1,"55-59",400677,396970,0.9907
+"observed","observed schedule (A1)","south_west",1,"60-64",354426,354418,1
+"observed","observed schedule (A1)","south_west",1,"65-69",326585,317903,0.9734
+"observed","observed schedule (A1)","south_west",1,"70-74",344192,337071,0.9793
+"observed","observed schedule (A1)","south_west",1,"75-79",249576,250807,1.0049
+"observed","observed schedule (A1)","south_west",1,"80+",351045,344048,0.9801
+"observed","observed schedule (A1)","south_west",2,"0-4",285026,0,0
+"observed","observed schedule (A1)","south_west",2,"5-9",326416,0,0
+"observed","observed schedule (A1)","south_west",2,"10-14",323789,47163,0.1457
+"observed","observed schedule (A1)","south_west",2,"15-19",302978,206475,0.6815
+"observed","observed schedule (A1)","south_west",2,"20-24",335943,265658,0.7908
+"observed","observed schedule (A1)","south_west",2,"25-29",331375,272252,0.8216
+"observed","observed schedule (A1)","south_west",2,"30-34",336297,302952,0.9008
+"observed","observed schedule (A1)","south_west",2,"35-39",330721,303177,0.9167
+"observed","observed schedule (A1)","south_west",2,"40-44",316135,301153,0.9526
+"observed","observed schedule (A1)","south_west",2,"45-49",354004,321616,0.9085
+"observed","observed schedule (A1)","south_west",2,"50-54",396614,378841,0.9552
+"observed","observed schedule (A1)","south_west",2,"55-59",400677,391744,0.9777
+"observed","observed schedule (A1)","south_west",2,"60-64",354426,352229,0.9938
+"observed","observed schedule (A1)","south_west",2,"65-69",326585,315825,0.9671
+"observed","observed schedule (A1)","south_west",2,"70-74",344192,335533,0.9748
+"observed","observed schedule (A1)","south_west",2,"75-79",249576,253210,1.0146
+"observed","observed schedule (A1)","south_west",2,"80+",351045,343160,0.9775
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"0-4",285026,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"5-9",326416,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"10-14",323789,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"15-19",302978,242382,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"20-24",335943,268754,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"25-29",331375,265101,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"30-34",336297,269038,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"35-39",330721,264577,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"40-44",316135,284520,0.9
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"45-49",354004,318603,0.9
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"50-54",396614,376782,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"55-59",400677,380643,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"60-64",354426,336703,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"65-69",326585,310256,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"70-74",344192,326982,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"75-79",249576,237097,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",1,"80+",351045,333493,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"0-4",285026,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"5-9",326416,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"10-14",323789,0,0
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"15-19",302978,242382,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"20-24",335943,268754,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"25-29",331375,265101,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"30-34",336297,269038,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"35-39",330721,264577,0.8
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"40-44",316135,284520,0.9
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"45-49",354004,318603,0.9
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"50-54",396614,376782,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"55-59",400677,380643,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"60-64",354426,336703,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"65-69",326585,310256,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"70-74",344192,326982,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"75-79",249576,237097,0.95
+"part1_only","queue, D-001 part 1 only (fixed 80/90/95% ceilings)","south_west",2,"80+",351045,333493,0.95
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"0-4",285026,0,0
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"5-9",326416,1525,0.0047
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"10-14",323789,113519,0.3506
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"15-19",302978,233172,0.7696
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"20-24",335943,253964,0.756
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"25-29",331375,257745,0.7778
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"30-34",336297,320363,0.9526
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"35-39",330721,316668,0.9575
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"40-44",316135,309628,0.9794
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"45-49",354004,332503,0.9393
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"50-54",396614,385988,0.9732
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"55-59",400677,396969,0.9907
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"60-64",354426,354419,1
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"65-69",326585,317902,0.9734
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"70-74",344192,337071,0.9793
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"75-79",249576,249576,1
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",1,"80+",351045,344048,0.9801
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"0-4",285026,0,0
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"5-9",326416,1521,0.0047
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"10-14",323789,113425,0.3503
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"15-19",302978,232980,0.769
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"20-24",335943,253795,0.7555
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"25-29",331375,257573,0.7773
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"30-34",336297,320363,0.9526
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"35-39",330721,316668,0.9575
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"40-44",316135,309628,0.9794
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"45-49",354004,332503,0.9393
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"50-54",396614,385988,0.9732
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"55-59",400677,396969,0.9907
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"60-64",354426,354419,1
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"65-69",326585,317902,0.9734
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"70-74",344192,337071,0.9793
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"75-79",249576,249576,1
+"a_dose1_ceiling","PROTOTYPE (a): dose-1 ceilings = observed dose-1 coverage; dose 2 follows dose 1 (sircovid as is)","south_west",2,"80+",351045,344048,0.9801
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"0-4",285026,0,0
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"5-9",326416,1525,0.0047
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"10-14",323789,113519,0.3506
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"15-19",302978,233172,0.7696
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"20-24",335943,253964,0.756
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"25-29",331375,257745,0.7778
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"30-34",336297,320363,0.9526
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"35-39",330721,316668,0.9575
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"40-44",316135,309628,0.9794
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"45-49",354004,332503,0.9393
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"50-54",396614,385988,0.9732
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"55-59",400677,396969,0.9907
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"60-64",354426,354419,1
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"65-69",326585,317902,0.9734
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"70-74",344192,337071,0.9793
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"75-79",249576,249576,1
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",1,"80+",351045,344048,0.9801
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"0-4",285026,0,0
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"5-9",326416,0,0
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"10-14",323789,47163,0.1457
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"15-19",302978,206475,0.6815
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"20-24",335943,265659,0.7908
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"25-29",331375,272251,0.8216
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"30-34",336297,302952,0.9008
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"35-39",330721,303177,0.9167
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"40-44",316135,301153,0.9526
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"45-49",354004,321616,0.9085
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"50-54",396614,378842,0.9552
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"55-59",400677,391744,0.9777
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"60-64",354426,352230,0.9938
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"65-69",326585,315824,0.967
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"70-74",344192,335533,0.9748
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"75-79",249576,249576,1
+"b_dose1_dose2","PROTOTYPE (b): separate dose-1 and dose-2 ceilings (needs a copy of vaccine_schedule_future)","south_west",2,"80+",351045,343160,0.9775

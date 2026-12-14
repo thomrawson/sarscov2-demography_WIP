@@ -41,3 +41,20 @@ Template:
 - Not done: run.R and the Fig1/Fig4/Fig5 configs still use vaccine_assumptions.
 - Next: D-001 (two commits), then run.R/Fig configs, then explicit seeds (change 3) before
   any production submission. Do not submit the wrappers until seeds are in.
+
+## 2026-12-14: D-001 part 1, 2020 queue target without care-home groups
+- Commits: (this entry's commit) D-001 part 1: build the 2020 queue target as c(population, 0, 0); dfd44c8 Docs: decisions log, progress log, submission orderly IDs (docs only)
+- Implements: D-001 part 1 (scenario B1, C4).
+- Changed: src/02_parameters/R/schedule.R, build_schedule(): the queue target is round(vaccine_priority_proportion(uptake) * c(population, 0, 0)) for every population; rtm_baseline uses sircovid_population(region). vaccine_priority_population(region) is no longer used.
+- Tests (dev config: south_west, 20 iterations, stochastic):
+  - Unaffected scenarios, whole parameters_base.rds for all 7 regions identical(): A1 (2020 observed schedule) and A2_central vs old code; C2 (2047 S1 x Q2) vs before this change. Only 2020 x queue scenarios (B1, C4) change.
+  - B1 (thousands of doses, observed / queue before / queue after part 1): dose 1 4,658.5 / 4,213.7 / 4,214.9; dose 2 4,391.0 / 4,213.7 / 4,214.9; booster 3,609.6 / 3,609.6 / 3,609.6. Care-home groups now get 0 doses (were 73k per dose type), so about 74k more of each dose reach modelled people; 80+ queue coverage 87% -> 95%. Remaining gap -443.6k dose 1, -176.1k dose 2: every band sits at the fixed 80/90/95% ceilings, below observed coverage of 86-100% (dose 1). That gap is D-001 part 2.
+  - C4 (2020, S1 x Q2) builds and simulates; totals as B1; 0 care-home doses; 18-49 reach half their first doses on days 74-106 vs 105-198 under B1, 50-69 on days 161-204 vs 68-99. Model dose-1 coverage 81% (15-39), 91% (40-49), 95-96% (50+).
+- Outputs: handoff/B1_queue_vs_observed_south_west_D001_part1.csv (by dose x 19 groups: observed, queue before, queue after part 1, coverage, mean model coverage over 20 draws). Sources: 02 20261214-155133-85511192 (observed), 20261214-140220-2a42c0c9 (queue before), 20261214-155046-041f7a5d (queue after); 03 B1 20261214-155245-b91473b5, C4 20261214-155334-dd14db3c.
+  - handoff/D001_part2_options_south_west_prototype.csv and _prototype_script.R: scratch prototype of part 2 (not in the pipeline), see open questions.
+- Deviations from plan/decision: D-001 part 2 not implemented; stopped as instructed (see below).
+- Open questions for Thom (D-001 part 2):
+  1. Dose-2 ceilings cannot be set inside sircovid's queue. vaccine_schedule_future() uses one target per priority group for doses 1 and 2 (population_left = rep(priority_population, n_doses)); everyone given dose 1 is queued for dose 2 after 77 days. Separate dose-2 ceilings need a local copy of vaccine_schedule_future() that calls the internal sircovid:::vaccination_schedule_exec() with its own dose-2 target.
+  2. Prototype (south_west, B1 supply, thousands, dose 1 / dose 2 / booster): observed 4,658.5 / 4,391.0 / 3,609.6; (a) dose-1 ceilings only = observed dose-1 coverage, dose 2 follows: 4,525.1 / 4,524.4 / 3,609.6; (b) separate dose-1 and dose-2 ceilings: 4,525.1 / 4,387.4 / 3,609.6. Only 75-79 needed capping (observed coverage > 1, both doses).
+  3. Neither option closes the dose-1 gap: about 133k first doses (15-29: 76-78% vs observed 86-91%) are still missing, and in (b) 137k doses of supply go unused in the final ~6 weeks (from about day 400 of 444). The queue gets to 15-29 last, and in the final weeks it leaves supply unused while their targets are still unmet. Totals would not be "close to zero" as D-001 expects. Under (a), dose 2 overshoots the observed total by 133k because everyone given dose 1 gets dose 2.
+- Next: D-001 part 2 after a decision on the above; run.R and Fig1/Fig4/Fig5 configs (separate commit, done next); then explicit seeds (change 3).

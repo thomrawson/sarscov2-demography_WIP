@@ -72,14 +72,13 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
 
   vaccine_eligibility <- sircovid::vaccine_eligibility(vaccine_eligibility_min_age)
   uptake <- vaccine_uptake[, 1] * vaccine_eligibility
-  if (is.null(population)) {
-    priority_population <-
-      sircovid::vaccine_priority_population(region = region, uptake = uptake)
-  } else {
-    priority_population <-
-      round(sircovid::vaccine_priority_proportion(uptake = uptake) *
-              c(population, 0, 0))
-  }
+  ## Same target for every population, including 2020 (D-001 part 1): the
+  ## model has no care-home population (carehome_beds = 0), so CHW and CHR
+  ## get 0. sircovid::vaccine_priority_population(region) would send doses
+  ## to the empty care-home groups and take residents out of the 80+ target.
+  priority_population <-
+    round(sircovid::vaccine_priority_proportion(uptake = uptake) *
+            c(population_scenario, 0, 0))
   stopifnot(ncol(priority_population) == length(priority_order_younger_first))
 
   if (allocation == "younger_first") {
