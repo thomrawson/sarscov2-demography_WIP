@@ -546,6 +546,7 @@ create_baseline <- function(region, date, restart_date,
     region = region,
     population = population_SET,
     queue_uptake = queue_uptake$uptake,
+    queue_booster_proportion = queue_uptake$booster_proportion,
     vaccine_eligibility_min_age = vaccine_eligibility_min_age,
     mean_days_between_doses = mean_days_between_doses)
   

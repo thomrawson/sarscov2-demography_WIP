@@ -1,0 +1,10 @@
+"contrast","outcome","reference_mean","mean_diff","lower_95","upper_95","pct_of_reference","prob_diff_gt_0","region","n_draws"
+"B1_tied - A1","admissions",30645,-2094,-3797,180,-6.83,0.05,"south_west",20
+"B1_tied - A1","hospital_deaths",6088,-366,-728,-77,-6.01,0,"south_west",20
+"B1_tied - A1","all_deaths",9259,-507,-942,-61,-5.47,0.05,"south_west",20
+"B1_separate - A1","admissions",30645,-2165,-3955,-3,-7.06,0.05,"south_west",20
+"B1_separate - A1","hospital_deaths",6088,-382,-776,-78,-6.28,0,"south_west",20
+"B1_separate - A1","all_deaths",9259,-534,-1023,-116,-5.77,0,"south_west",20
+"B1_separate - B1_tied","admissions",28551,-71,-1067,1104,-0.25,0.35,"south_west",20
+"B1_separate - B1_tied","hospital_deaths",5722,-16,-106,77,-0.28,0.4,"south_west",20
+"B1_separate - B1_tied","all_deaths",8752,-27,-155,113,-0.31,0.35,"south_west",20

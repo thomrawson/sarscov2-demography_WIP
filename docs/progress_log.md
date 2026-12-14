@@ -103,3 +103,28 @@ Template:
 - Deviations from plan/decision: none.
 - Open questions for Thom: none. BMRC production runs are unblocked from the seeds side; the outstanding D-002 questions (booster age mix) are in the previous entry.
 - Next: Monte Carlo check (change 4) and per-draw summaries / 07_contrasts (changes 5-7).
+
+## 2026-12-14: Booster ceilings test (uncommitted, for decision)
+- Commits: 144e6b0 Explicit dust seeds (entry above). The booster change below is NOT committed: working-tree edits to src/02_parameters/R/schedule.R and R/baseline.R.
+- Implements: test requested by Thom after D-002 (booster age mix); no decision yet.
+- Changed (uncommitted): observed_dose1_uptake() also returns booster_proportion = observed third doses to 2022-02-24 / 2020 population / D-002 dose-1 ceiling, by region x 17 bands, capped at 1 (capped bands messaged). build_schedule() passes it as sircovid's existing booster_proportion argument (CHW/CHR 0). No sircovid internals copied. Same proportions for every population.
+- Tests (dev config, south_west, 20 iterations, seeded; "tied" = D-002 as committed, "separate" = this test):
+  - Capping: booster ratio > 1 only in 75-79, in 6 of 7 regions (1.009-1.043; London not capped).
+  - Dose 1 and dose 2 schedules identical between tied and separate (only boosters move).
+  - (1) Booster coverage %, bands 10-14 .. 80+: observed 0 21 48 52 62 69 78 76 85 90 94 93 93 104 96; tied 0 0 16 17 70 71 98 94 97 99 100 97 98 100 98; separate 0 21 48 52 62 69 78 76 85 90 94 93 93 100 96. Separate matches observed in every band except 75-79 (capped, 100 vs 104).
+  - (2) Booster totals, thousands: supply 3,609.6; tied 3,609.6; separate 3,599.2. Separate leaves 10.4k boosters unused (0.29% of supply), all from 2022-02-19 (backlog > 1k on the last 6 days only): every target is full by then, and the shortfall equals the capped 75-79 excess. Tied: no unused supply (max daily backlog 8 doses).
+  - (3) Paired over 20 seeded draws (mean [95% interval], % of A1; A1 = 30,645 admissions, 6,088 hospital deaths, 9,259 all deaths): B1_tied - A1: admissions -2,094 [-3,797, 180] (-6.8%), hospital deaths -366 [-728, -77] (-6.0%), all deaths -507 [-942, -61] (-5.5%). B1_separate - A1: -2,165 [-3,955, -3] (-7.1%), -382 [-776, -78] (-6.3%), -534 [-1,023, -116] (-5.8%). Separate - tied: -71 [-1,067, 1,104], -16 [-106, 77], -27 [-155, 113]; Pr(diff > 0) 0.35-0.40, i.e. no detectable difference.
+  - Note: seeded B1_tied - A1 (this entry) differs slightly from the unseeded D-002 numbers (-6.7/-5.3/-5.1%); new seeds, new realisations.
+- Outputs (handoff/): D002_booster_test_B1_booster_by_age_south_west.csv, D002_booster_test_daily_supply_south_west.csv, D002_booster_test_B1_minus_A1_south_west.csv, D002_booster_test_queue_ceilings_by_region_age.csv. Sources: 02 tied 20261214-161745-aa0bdb2a, separate 20261214-170347-7fd33429, A1 20261214-161817-8ae347e0; 03 (seeded) A1 20261214-162540-b492b598, B1_tied 20261214-162708-9f74a2ea, B1_separate 20261214-170424-c00dc581.
+- Deviations: per_draw_coverage.csv records doses 1 and 2 only, so booster coverage above is from the schedule, not the model's delivered boosters.
+- Open question for Thom: adopt separate booster ceilings or keep them tied? Separate reproduces observed booster coverage by age with no measurable effect on B1 - A1, at the cost of 10.4k boosters (0.3%) left unused in the last 6 days. Tied uses all supply but over-boosts 40-69 and under-boosts under-30s.
+
+## 2026-12-14: Separate booster ceilings adopted
+- Commits: (this entry's commit) Queue booster ceilings from observed booster coverage
+- Implements: Thom's booster decision (2026-12-14, after the test in the previous entry); follows D-002.
+- Changed: src/02_parameters/R/schedule.R, R/baseline.R as tested in the previous entry (booster_proportion = observed third-dose coverage on 2022-02-24 / D-002 dose-1 ceiling, region x 17 bands, capped at 1, via sircovid's booster_proportion argument), plus comment updates only.
+- Tests: results as in the previous entry (02 20261214-170347-7fd33429, 03 20261214-170424-c00dc581). After the comment edits, A1 (02 20261214-171424-735e7420) is still identical() to the pre-revision code for all 7 regions.
+- Known artefact, no fix needed (Thom): the queue leaves 10.4k boosters unused in the South West (0.3% of booster supply), all in the last six days (from 2022-02-19). It equals the 75-79 excess removed by the cap (observed booster coverage 104% > dose-1 ceiling 100%). Booster capping applies to 75-79 in 6 of 7 regions.
+- Deviations: none.
+- Open questions: none.
+- Next: per-draw booster coverage; Monte Carlo check (change 4); per-draw summaries and 07_contrasts (changes 5-7).

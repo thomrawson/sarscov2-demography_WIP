@@ -33,9 +33,8 @@ priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9)
 ## Queue uptake ceilings (D-002): observed first-dose coverage by the end
 ## date, by region and the 17 model age bands, as a share of the model's 2020
 ## population, capped at 1. The same proportions are used for every
-## population. They are dose-1 targets only: sircovid's scheduler gives
-## dose 2 to everyone who had dose 1, and its booster target is the same
-## priority population (booster_proportion = 1 for all groups).
+## population. sircovid's scheduler gives dose 2 to everyone who had dose 1;
+## boosters get their own proportion of the dose-1 target (see below).
 ## Returns one row per age band.
 observed_dose1_uptake <- function(data_vaccination, region, date) {
   age_bands <- seq(0, 80, by = 5)
@@ -46,6 +45,9 @@ observed_dose1_uptake <- function(data_vaccination, region, date) {
   first_doses <- tapply(d$first_dose, factor(d$age_band_min, age_bands), sum,
                         na.rm = TRUE)
   first_doses[is.na(first_doses)] <- 0
+  boosters <- tapply(d$third_dose, factor(d$age_band_min, age_bands), sum,
+                     na.rm = TRUE)
+  boosters[is.na(boosters)] <- 0
   population_2020 <- sircovid:::sircovid_population(region)
   coverage <- as.numeric(first_doses) / population_2020
   ret <- data.frame(region = region,
@@ -55,6 +57,20 @@ observed_dose1_uptake <- function(data_vaccination, region, date) {
                     coverage_observed = coverage,
                     uptake = pmin(coverage, 1),
                     capped = coverage > 1)
+  ## Booster ceilings: observed booster (third-dose) coverage as a share of
+  ## the dose-1 ceiling, passed to sircovid as booster_proportion (its booster
+  ## target is the dose-1 target x this). Where observed booster coverage
+  ## exceeds the dose-1 ceiling (75-79 in most regions) the cap leaves a few
+  ## boosters unused at the end of the run (South West: 10.4k, 0.3%).
+  ret$boosters <- as.numeric(boosters)
+  ret$booster_coverage_observed <- ret$boosters / population_2020
+  ratio <- ifelse(ret$uptake > 0, ret$booster_coverage_observed / ret$uptake, 0)
+  ret$booster_proportion <- pmin(ratio, 1)
+  ret$booster_capped <- ratio > 1
+  for (i in which(ret$booster_capped)) {
+    message(sprintf("  - queue booster proportion capped at 1: %s, age band %d+ (ratio %.4f)",
+                    region, ret$age_band[i], ratio[i]))
+  }
   for (i in which(ret$capped)) {
     message(sprintf("  - queue uptake capped at 1: %s, age band %d+ (observed %.4f)",
                     region, ret$age_band[i], ret$coverage_observed[i]))
@@ -65,6 +81,7 @@ observed_dose1_uptake <- function(data_vaccination, region, date) {
 
 build_schedule <- function(schedule_observed, supply, allocation, region,
                            population, queue_uptake,
+                           queue_booster_proportion = rep(1, 17),
                            vaccine_eligibility_min_age,
                            mean_days_between_doses) {
   stopifnot(supply %in% vaccine_supply_options,
@@ -105,6 +122,8 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
 
   vaccine_eligibility <- sircovid::vaccine_eligibility(vaccine_eligibility_min_age)
   stopifnot(length(queue_uptake) == 17, all(queue_uptake >= 0 & queue_uptake <= 1))
+  stopifnot(length(queue_booster_proportion) == 17,
+            all(queue_booster_proportion >= 0 & queue_booster_proportion <= 1))
   uptake <- c(queue_uptake, 0, 0) * vaccine_eligibility # CHW and CHR: none
   ## Same target for every population, including 2020 (D-001 part 1): the
   ## model has no care-home population (carehome_beds = 0), so CHW and CHR
@@ -125,6 +144,7 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
     daily_doses_value,
     mean_days_between_doses,
     priority_population,
-    booster_daily_doses_value = booster_daily_doses_value
+    booster_daily_doses_value = booster_daily_doses_value,
+    booster_proportion = c(queue_booster_proportion, 0, 0)
   )
 }
