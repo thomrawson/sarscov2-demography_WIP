@@ -172,3 +172,17 @@ Template:
 - Deviations: none.
 - Open question for Thom: Thom's note says E1's reference is A2_central only, but its reference_id in the registry is A1 (unchanged here). Should E1's reference_id be A2_central?
 - Next: change 4 scripts (next entry); 07_contrasts (contrasts against both reference columns, labelled; decomposition output with B1 - A1 next to A2_central - A2_scaled_by_age).
+
+## 2026-12-14: Monte Carlo check scripts and BMRC guide (change 4)
+- Commits: (this entry's commit) Monte Carlo check: BMRC submit script, comparison script, guide
+- Implements: revision plan codebase change 4; D-004 point 1.
+- Changed:
+  - BMRC_submit.sh (new): submits 02 -> 03 -> 04+06 and 05 as SLURM arrays with afterok dependencies for a comma-separated list of scenario IDs; stops if an ID is unknown or not ready. Partition, R module, time and memory are in a block marked EDIT for Thom to fill from his usual set-up.
+  - analysis/mc_check.R (new): compares the newest 2,000-iteration 06 runs of A1 and A2_scaled_by_age with the submitted 50,000-iteration 06 runs; writes handoff/mc_check_summary.csv (cumulative means: admissions, hospital, community and all deaths, symptomatic cases; peak means of general beds, ICU beds and daily admissions; interval edges on the peak day; England and each region; pass = within 1% for means, 2% for edges) and handoff/mc_check_daily_edges.csv (spread of daily edge differences on days with mean >= 10% of peak).
+  - docs/BMRC_guide.md (new): step-by-step procedure, including what to copy back (the two 06 run folders) and what to paste back (06 IDs, sacct time and memory, errors).
+  - .gitignore: slurm_logs.
+- Correction to the decisions entry above: the submitted 50,000-iteration runs used are 06 20260630-043809-1a10d56c (A1) and 20260629-180839-9900efd8 (scaled by age, principal 2047), the inputs to the submitted Fig 4 grid; not 20260416-111519-86c526ae (an April run). 062b6f77 and 1a10d56c are the same A1 outputs parsed twice.
+- Tests: wrapper task counts for A1,A2_scaled_by_age: 2 / 14 / 2 / 2; ID check rejects a misspelt and a not-ready ID; bash -n passes (sbatch itself not testable locally). mc_check.R run end to end against a local 20-iteration A1 (03 for 7 regions, 04 20261214-180634-0d3f05ad, 06 20261214-180659-94efe1b4): runs, no NAs; test outputs not kept in handoff/. Two problems found and fixed in that test: England times in 04 are population-weighted means (e.g. 4.9999999), so times are rounded before matching; days with a 0 interval edge are skipped in the daily-edge spread.
+- Note: the 50,000-iteration runs come from an earlier code version (outputs include sero_pos, lack the weighted-protection rows); model dynamics should be unchanged, and this check tests that as well as Monte Carlo error.
+- Deviations: none. Open questions: none.
+- Next: Thom pushes revision and submits on BMRC (docs/BMRC_guide.md). Meanwhile: 04 England per-draw outputs (peaks, weekly Rt) and 07_contrasts.
