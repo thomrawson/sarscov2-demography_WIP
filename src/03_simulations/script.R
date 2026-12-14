@@ -38,6 +38,17 @@ severity_fits_parameters <- severity_fits_parameters[[region]]
 
 final_hosps <- list()
 final_vaccs <- list()
+final_coverage <- list()
+
+## Population for coverage denominators (rtm_baseline has no stored population)
+if(population_assumptions == "rtm_baseline"){
+  coverage_population <- sircovid:::sircovid_population(region)
+}else{
+  coverage_population <- baseline$population
+}
+coverage_age_groups <- c("0-4", "5-9", "10-14", "15-19", "20-24", "25-29",
+                         "30-34", "35-39", "40-44", "45-49", "50-54", "55-59",
+                         "60-64", "65-69", "70-74", "75-79", "80+")
 
 ## Begin the simulation process
 for(i in 1:param_iterations){
@@ -251,6 +262,20 @@ for(i in 1:param_iterations){
     old_info <- info
   }
   
+  ## Final first- and second-dose coverage by age, read from the end state
+  ## (no random draws). cum_n_vaccinated[i, j] counts vaccinations out of
+  ## vaccine class j, so class 1 = dose 1 and class 3 = dose 2. Doses are
+  ## counted when they take effect (dose 2 seven days after it is given).
+  n_vacc_classes <- multistage_params[[length(epoch_dates) + 1]]$pars$n_vacc_classes
+  cum_vaccinated <- matrix(where_we_left_off[info$index[["cum_n_vaccinated"]]],
+                           ncol = n_vacc_classes)
+  final_coverage[[i]] <- data.frame(iteration = i,
+                                    posterior_row = idx,
+                                    age_group = coverage_age_groups,
+                                    population = coverage_population,
+                                    dose1 = cum_vaccinated[1:17, 1],
+                                    dose2 = cum_vaccinated[1:17, 3])
+  
   #Make a total hospitalisations over all ages variable:
   iteration_hosps <- rbind(
     iteration_hosps,
@@ -266,6 +291,19 @@ for(i in 1:param_iterations){
 dir.create("outputs")
 saveRDS(final_hosps, "outputs/model_simulations.rds")
 saveRDS(final_vaccs, "outputs/vaccine_simulations.rds")
+
+## Per-draw final vaccine coverage by age and dose (tidy, one row per
+## iteration x age group x dose)
+bind_rows(final_coverage) %>%
+  pivot_longer(c(dose1, dose2), names_to = "dose", names_prefix = "dose",
+               values_to = "n_vaccinated") %>%
+  mutate(scenario_id = scenario_id,
+         region = region,
+         dose = as.integer(dose),
+         coverage = n_vaccinated / population) %>%
+  select(scenario_id, region, iteration, posterior_row, age_group, dose,
+         population, n_vaccinated, coverage) %>%
+  write.csv("outputs/per_draw_coverage.csv", row.names = FALSE)
 index["total_hospitalisations"] <- 0L
 saveRDS(index, "outputs/index.rds")
 

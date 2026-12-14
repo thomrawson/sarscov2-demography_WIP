@@ -7,6 +7,7 @@ artefacts:
           - "outputs/model_simulations.rds"
           - "outputs/vaccine_simulations.rds"
           - "outputs/index.rds"
+          - "outputs/per_draw_coverage.csv"
           - "contact_matrix.rds"
           - "parameters.txt"
     - staticgraph:
