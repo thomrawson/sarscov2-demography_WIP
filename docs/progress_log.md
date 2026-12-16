@@ -276,3 +276,30 @@ Template:
 2. D-004 item 5 (for the planning chat): it names the 50,000-iteration runs as 06 062b6f77 and 86c526ae. 86c526ae is an April run; the submitted scaled-by-age run is 20260629-180839-9900efd8 (corrected in the "Monte Carlo check scripts" entry; analysis/mc_check.R uses it). 062b6f77 is fine (same outputs as 1a10d56c, which the script uses).
 3. Errors row 8: code uses 0.96 for Wildtype -> Alpha cross-immunity, SI says 0.95. The fit is conditioned on the code value, so the proposal is to correct the SI to 0.96 and leave the code. Agree?
 4. Production: submit all 19 ready scenarios as soon as the Monte Carlo check passes, or wait for 07_contrasts to be tested first? (The per-draw outputs are already in 03 and 04, so production runs would not need repeating for 07.)
+
+## 2026-12-16: Monte Carlo check result, England interval widths, readiness of the 19 scenarios
+- Commits: none yet (this entry and handoff/mc_check_*.csv to go in the next docs commit).
+- Implements: revision plan codebase change 4; D-004 item 5 and amendment 2.
+- Runs: BMRC, 2,000 iterations, 7 regions, code f5d6f72: A1 06 20261215-000802-93544f16; A2_scaled_by_age 06 20261215-001022-32754259. Compared with 1a10d56c and 9900efd8 (50,000). BMRC timings from Thom: 03 about 52 min per task (TotalCPU 53:37 on one), 04 2-3 min, 06 1 min. MaxRSS not reported.
+- Result, means: all 128 comparisons pass the 1% criterion (cumulative and peak means, England and regions). England: A1 admissions 480,346 vs 480,492 (-0.03%), hospital deaths 110,405 vs 110,463 (-0.05%); A2_scaled_by_age 625,980 vs 625,859 (+0.02%), 160,428 vs 160,433 (0.00%).
+- Result, interval edges on the peak day: 78 of 96 pass the 2% criterion, so it is NOT met as written. Two separate reasons:
+  1. Regions (17 misses of 84): consistent with sampling noise. The normal-approximation standard error of a 2.5% quantile from 2,000 draws is itself a median 2.25% of the lower edge (upper edge 0.91%). Lower edge: 13 misses, 16.2 expected from noise. Upper edge: 4 misses, 1.3 expected. Largest miss -5.3% (A1 London general beds, lower). No consistent bias in regional interval width (ratio new/submitted 0.99-1.02 on average).
+  2. England (1 miss: A2_scaled_by_age ICU lower edge +4.1%, peak day 9 Apr 2020): not noise. Daily general-bed interval widths are 14-19% narrower than submitted in the first wave, and 11-17% narrower in autumn/winter 2020; about equal from 2021 onwards apart from spring 2021 (7-10% narrower). Both scenarios show it.
+- Cause of 2: seeding in the submission. Each region's job ran set.seed(42) with seed = NULL, so all seven regions had the same dust random-number state (confirmed) and their random fluctuations were positively correlated, which widens the England total. The explicit seeds (codebase change 3) differ by region. Test: first wave, 7 regions, 200 posterior rows, only the seeding changed: day 117 England general beds sd 984 (shared) vs 783 (by region), ratio 0.80 (BMRC vs submission 0.81); means 9,912 vs 9,928. England width relative to independent regions: submission 1.2-1.3 in the first wave, new runs about 1.0.
+- Consequence: regional seeds are right (regions are fitted and simulated independently). Submitted England intervals were somewhat too wide in 2020; means and regional intervals unaffected. Pairing between scenarios is unaffected (same seed for the same region, iteration and epoch). Methods/response (R1.16): mention that intervals changed for this reason.
+- Readiness: 14 ready scenarios had not been through 03 locally on the revision code (8 of them not through 02). All 14 now run through 02 and 03 (South West, 20 iterations; 03 ids 20261216-174714 to -175132): no errors, no NAs in per_draw_summary, each 03 used its own scenario's 02 run. With unchanged rules, South West admissions match the submission: A2_observed 114,175 vs 114,732; A2_scaled_by_age 43,217 vs 43,218; A4_low_observed 99,629 vs 99,717; A4_low_scaled_by_age 42,248 vs 42,513; A4_high_observed 129,929 vs 130,424; A4_high_scaled_by_age 43,724 vs 44,050. Queue scenarios are lower than submitted, as D-001 to D-003 expect (A4_low_central 47,454 vs 49,887; A4_high_central 47,474 vs 52,244; A3_2037 41,378 vs 45,908; A3_2027 33,984 vs 41,480).
+- Not yet tested: the new 04 (c6ba4d4) at 2,000 iterations (memory).
+- Decision from Thom, Errors row 8: the SI will be changed to 0.96 for Wildtype -> Alpha cross-immunity, matching the code; code unchanged. Thom makes the SI edit.
+- Decision from Thom: production runs do not wait for the editor's reply.
+- Outputs: handoff/mc_check_summary.csv, handoff/mc_check_daily_edges.csv.
+- Deviations: interval-edge criterion not met as written (above).
+- Open questions for Thom: accept 2,000 iterations on this evidence?
+- Next: push; re-run 04 + 06 for A1 and A2_scaled_by_age on BMRC with the new 04; then the other 17 ready scenarios; 07_contrasts.
+
+## 2026-12-16: 2,000 iterations accepted; new 04 works at production size
+- Commits: (this entry's commit) Docs: Monte Carlo check result, D-004 amendment 2
+- Implements: revision plan codebase change 4 (closed); D-004 item 5.
+- Decision from Thom: production runs use 2,000 iterations, accepted on the evidence in the previous entry (means pass; interval-edge misses explained by sampling noise and by the submission's shared regional seeds).
+- Test: Thom reports that the new 04 + 06 (c6ba4d4) ran without errors on BMRC for A1 and A2_scaled_by_age at 2,000 iterations. Outputs not yet copied back or checked here.
+- Deviations: none. Open questions: none.
+- Next: Thom launches the other 17 ready scenarios; 07_contrasts.

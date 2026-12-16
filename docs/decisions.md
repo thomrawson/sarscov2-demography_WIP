@@ -224,3 +224,13 @@ measured by B1 against the historic baseline. This answers R1.2, R3.1 and R3.4 t
 80+ mix (80-84, 85-89, 90+) divided by the severity implied by the 2020 internal mix, so that it
 equals 1 for the 2020 population. The fitted multipliers already reflect the 2020 mix, so B1 is
 then a valid 2020 counterpart and needs no separate E1_2020 run. Run count unchanged (35).
+
+---
+
+## D-004 amendment 2: Monte Carlo check comparison run (2026-12-16, approved)
+
+**Corrects D-004 item 5.** The submitted 50,000-iteration scaled-by-age run (principal 2047) is
+06 `20260629-180839-9900efd8`, not `20260416-111519-86c526ae` (an April run). 9900efd8 is the
+run listed for the "scaled by age" vaccine scenario in submission_orderly_ids.txt (Fig 4 grid and
+SI). `analysis/mc_check.R` already uses it, so no code change is needed. The A1 comparison run is
+06 `20260630-043809-1a10d56c` (identical outputs to the 14 July re-parse 20260714-124825-062b6f77).
