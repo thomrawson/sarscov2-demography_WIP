@@ -13,6 +13,20 @@
 ## same_rule_reference_id, the headline comparison. One row can be both.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
+## Runs on projected populations made before D-005 used infection seeding from
+## the 2020 population and are superseded: refuse them. The cut-off is on the
+## 06 run's ID (a timestamp); no valid run was parsed before it.
+seeding_cutoff <- "20261216-203000"
+used <- orderly1::orderly_run_info()$depends
+used$scenario_id <- basename(dirname(used$as))
+projected <- scenarios$scenario_id[scenarios$population_assumptions != "rtm_baseline"]
+superseded <- unique(used[used$scenario_id %in% projected & used$id < seeding_cutoff,
+                          c("scenario_id", "id")])
+if (nrow(superseded) > 0) {
+  stop("Superseded by D-005 (infection seeding not scaled); copy back the new runs: ",
+       paste(superseded$scenario_id, superseded$id, collapse = "; "))
+}
+
 runs <- lapply(setNames(scenarios$scenario_id, scenarios$scenario_id),
                function(id) read_scenario(id, file.path("runs", id)))
 stopifnot(all(vapply(runs, function(s) nrow(s$draws), 1L) == param_iterations))

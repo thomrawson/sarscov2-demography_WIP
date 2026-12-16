@@ -285,7 +285,15 @@ create_baseline <- function(region, date, restart_date,
   }
   
   
-  strain_seed_size <- 7 * 2e-6 * sum(sircovid:::sircovid_population(region))
+  ## Infection seeding is per million of the population being simulated (D-005);
+  ## population_SET is NULL for rtm_baseline (the model's own 2020 population)
+  population_seeded <- if (is.null(population_SET)) {
+    sum(sircovid:::sircovid_population(region))
+  } else {
+    sum(population_SET)
+  }
+  ## Variants: 2 per million per day over 7 days
+  strain_seed_size <- 7 * 2e-6 * population_seeded
   strain_seed_pattern <- rep(1, 7 * 4)
   
   
@@ -579,7 +587,7 @@ create_baseline <- function(region, date, restart_date,
     build_severity_multipliers(severity_assumptions, region, population_SET)
   
   ## Initial seeding: seed 10 per million over 1 day (4 steps)
-  initial_seed_size <- 10e-6 * sum(sircovid:::sircovid_population(region))
+  initial_seed_size <- 10e-6 * population_seeded
   initial_seed_pattern <- c(1, 1, 1, 1)
   
   

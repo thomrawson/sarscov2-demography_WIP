@@ -4,7 +4,7 @@ File names end with the 07_contrasts orderly ID. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
-| 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | Real production runs; first two of 19. The central scenario is not in it yet |
+| 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | **SUPERSEDED by D-005 (do not use the A2_scaled_by_age or contrast rows).** A2_scaled_by_age was run before infection seeding was scaled with population. A1 values remain valid |
 
 Files:
 - `07_headline_contrasts_*`: England, all ages, whole period. Start here.

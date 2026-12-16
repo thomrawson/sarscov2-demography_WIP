@@ -234,3 +234,53 @@ then a valid 2020 counterpart and needs no separate E1_2020 run. Run count uncha
 run listed for the "scaled by age" vaccine scenario in submission_orderly_ids.txt (Fig 4 grid and
 SI). `analysis/mc_check.R` already uses it, so no code change is needed. The A1 comparison run is
 06 `20260630-043809-1a10d56c` (identical outputs to the 14 July re-parse 20260714-124825-062b6f77).
+
+---
+
+## D-005 Infection seeding scales with the scenario's own population (2026-12-16, approved)
+
+**Decision.** The seeding rate for each variant is computed from the population of the scenario
+being run, not from the 2020 population. The SI already defines it this way: the wildtype is
+seeded at 10 per million of total regional population per day (phi = (1/100,000) * sum_i N^i) and
+each variant at 2 per million per day over seven days. In a 2047 run, N^i is the 2047 regional
+population. Seeding dates, age group (15-19) and vaccine class are unchanged.
+
+**Why.** The current code uses the 2020 population in every scenario, so a 13.9% larger 2047
+population starts from a 12% lower initial prevalence. Three consequences:
+1. The model is frequency-dependent: the SI derives the contact matrix as a person-to-person rate
+   by dividing by population, and the next-generation matrix carries N as a separate factor, so
+   per-capita dynamics are invariant to population size. A size-only scenario must therefore
+   reproduce the 2020 per-capita result exactly. B3 did not.
+2. Claude Code's B3 test (200 draws, handoff/B3_infection_seeding_test_200_draws.csv) measured the
+   artefact and showed scaling removes it:
+   - South West admissions: -3.6% (-4.6, -2.5) as now, vs -0.6% (-1.6, 0.4) scaled
+   - South West all deaths: -7.5% (-9.4, -5.6) as now, vs -1.3% (-3.2, 0.6) scaled
+   - Midlands admissions: -2.1% (-2.7, -1.6) vs +0.2% (-0.4, 0.8)
+   - Midlands all deaths: -4.0% (-4.7, -3.2) vs +0.5% (-0.4, 1.3)
+   The mechanism is a delay: lower starting prevalence reaches any given level later, and the
+   lockdown dates are fixed, so each wave is caught at a smaller size. The effect compounds over
+   four seedings and is largest in the first wave, where severity was highest.
+3. The artefact lands inside the "population size" term of the decomposition that Referee 3's
+   major comment 1 asks for, and it runs against the paper: the submitted and current results
+   understate the ageing effect on deaths by several percent.
+
+**Rejected: keeping the unscaled production runs as a sensitivity.** No referee raised importation
+scaling, the unscaled version contradicts the SI's own equation (so it is a correction, not an
+alternative assumption), and presenting it as a scenario would invite the question of why it was
+considered. The magnitude is already documented by the B3 test above if it is ever asked.
+
+**Consequences.**
+- Unaffected (2020 population): A1, B1, B4_2020, C4. Of the 17 scenarios in flight, B1, B4_2020
+  and C4 can be kept.
+- To run again: the 14 in-flight scenarios on projected populations, plus A2_scaled_by_age (whose
+  2,000-iteration run is already complete but now invalid), plus B3. 16 scenarios, 112 simulation
+  tasks.
+- Invalid outputs must not be left where they can be mistaken for valid ones later: remove or
+  clearly mark the superseded 06 runs, and record the superseded IDs in the progress log.
+- The not-yet-ready scenarios (D1, E1-E4, G1, G2) are unaffected, as they have not been run.
+- Response letter and SI: this changes results relative to the submission. State plainly that
+  seeding is proportional to the population of the scenario being simulated, as the SI specifies,
+  and that correcting it increases the estimated effect of ageing on deaths.
+
+**B3 itself.** The B3 code is correct either way; commit it with its log entry and test table
+independently of this decision.

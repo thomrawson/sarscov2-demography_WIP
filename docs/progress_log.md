@@ -338,3 +338,16 @@ Template:
 - Deviations: none (no seeding change made in the repo; the scaled version was run in a scratch copy).
 - Open question for Thom and the planning chat: scale both seed sizes with the scenario population? Claude Code recommends yes: the code defines them per million people, and the size-only scenario then behaves as expected per capita. It would mean re-running A2_scaled_by_age and the 14 launched scenarios with a projected population, plus B3 (16 scenarios, 112 tasks of 03). If no: state it as an assumption and limitation.
 - Next: decision on seeding before any more production runs with projected populations.
+
+## 2026-12-16: Infection seeding scaled with the scenario population (D-005)
+- Commits: 8f8722f B3: size-only population; (this entry's commit) Scale infection seeding with the scenario population (D-005)
+- Implements: D-005.
+- Changed:
+  - src/02_parameters/R/baseline.R: initial_seed_size and strain_seed_size use the population being simulated (the model's 2020 population for rtm_baseline). Seeding dates, age group and vaccine class unchanged.
+  - src/07_contrasts/script.R: stops if a projected-population scenario uses a 06 run with an ID before 20261216-203000 (made before D-005).
+  - handoff/README_07_contrasts.md: first 07 result marked as superseded.
+- Tests (South West, 20 spread draws; 02 in all 7 regions): A1 parameters identical to before, and A1 and B4_2020 per-draw results identical. For A2_scaled_by_age and B3 only the two seed sizes change, by exactly the region's population growth. B3 equals the earlier scaled-seeding test run exactly. 07 refuses the old A2_scaled_by_age run and accepts A1.
+- Superseded runs, not to be used (nothing deleted): A2_scaled_by_age 06 20261215-001022-32754259 and 20261216-181803-046584dc; 07 20261216-183927-21862f7f; every BMRC run of the 14 launched projected-population scenarios made with the code before this commit; today's earlier dev 03 runs on projected populations. The Monte Carlo check stays valid (both sides used the old seeding); to repeat it, pass the two 06 IDs to analysis/mc_check.R explicitly.
+- To check: in 20 South West draws of A2_scaled_by_age the change is small (admissions -0.7%, hospital deaths -0.3%, all deaths 0.0%), unlike B3. A 200-draw test in two regions is running; until it reports, do not assume that D-005 raises the ageing effect on deaths.
+- Deviations: none. Open questions: none.
+- Next: Thom cancels the superseded BMRC jobs and relaunches; B5.
