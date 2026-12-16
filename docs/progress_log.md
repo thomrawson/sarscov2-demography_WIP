@@ -303,3 +303,20 @@ Template:
 - Test: Thom reports that the new 04 + 06 (c6ba4d4) ran without errors on BMRC for A1 and A2_scaled_by_age at 2,000 iterations. Outputs not yet copied back or checked here.
 - Deviations: none. Open questions: none.
 - Next: Thom launches the other 17 ready scenarios; 07_contrasts.
+
+## 2026-12-16: 07_contrasts built; 17 production scenarios launched
+- Commits: (this entry's commit) 07_contrasts: paired contrasts between scenarios
+- Implements: revision plan codebase changes 6-7; D-004 items 1, 2, 4 and 6.
+- BMRC: Thom launched the other 17 ready scenarios (tasks 02 = 17, 03 = 119, 04+06 = 17, 05 = 17). The A1 and A2_scaled_by_age 06 runs made with the new 04 are copied back (20261216-181621-91f791be, 20261216-181803-046584dc) and correct: daily summaries identical to the first parse, per-draw means equal the published totals in every region, no NAs, 2,000 draws.
+- Changed:
+  - src/07_contrasts (new; base R only): reads the three per-draw files of every ready scenario from 06, checks that draws are paired (iteration and posterior row), and contrasts each scenario with reference_id and same_rule_reference_id. Columns is_reference and is_same_rule label the comparison; is_same_rule = TRUE is the headline one.
+  - Outputs: scenario_summaries.csv (values and per-100,000 rates; difference, % change, ratio and per-100,000 versions; mean, median, 95% interval, probability above the reference; England by age and period, regions for all ages); headline_contrasts.csv (England, all ages, whole period); decomposition.csv (by period and age, with B1 - A1 next to the supply/timing link); rt_england.csv (weekly Rt and paired differences); coverage_summary.csv (final coverage by age and dose).
+  - analysis/prepare_07_contrasts.R (new): generates the task's orderly.yml and scenarios.csv from the registry. Re-run it when scenarios.csv changes. Currently prepared for all 19 ready scenarios.
+  - run.R: calls 07_contrasts.
+- Tests: production runs of A1 and A2_scaled_by_age (07 20261216-183927-21862f7f, 15 s). Independent recalculation of 12 contrasts agrees to 4e-15; a scenario against itself gives 0; ages sum to all ages, periods to the total and regions to England exactly; decomposition links add to the total; unpaired draws and mislabelled runs stop the task. All 19 scenarios rehearsed with synthetic data (relabelled, rescaled A1 draws): references match scenarios.csv. The real 19-scenario run waits for BMRC.
+- First real contrast, A2_scaled_by_age vs A1, England, whole period, % change (95% interval): admissions +30.4 (24.7, 36.2); hospital deaths +45.4 (35.5, 56.2); all deaths +49.4 (38.8, 60.8); infections +6.4 (4.3, 8.6); peak general beds +27.8 (2.4, 57.8); peak ICU beds +18.6 (-10.0, 52.3). Ratio per 100,000: admissions 1.15 (1.10, 1.20); all deaths 1.31 (1.22, 1.41).
+- Notes: ratios are left blank where any draw of the reference is zero (deaths in the youngest groups); ratio_of_means is given there instead where defined. Until B3 exists, size and age composition are reported as one link. Not included: region by age, B5 and the dynamic share.
+- Deviations: scenario_summaries.csv is about 17 MB for 19 scenarios, over the 5 MB handoff limit, so headline_contrasts.csv, decomposition.csv and coverage_summary.csv will go to handoff/ instead.
+- Open questions for Thom: none.
+- Next: run 07 on all 19 when BMRC finishes; B3 (size only); B5.
+- Outputs (07 20261216-183927-21862f7f, A1 and A2_scaled_by_age only): handoff/07_headline_contrasts_*.csv, 07_decomposition_*.csv, 07_coverage_summary_*.csv, 07_rt_england_*.csv; columns explained in handoff/README_07_contrasts.md. These will be replaced by the 19-scenario versions.
