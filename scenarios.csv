@@ -12,7 +12,7 @@ A4_high_observed,A,ONS_NHS_region_high_migration,2047,observed,observed,polymod,
 A4_high_scaled_by_age,A,ONS_NHS_region_high_migration,2047,scaled_by_age,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,High population projection
 A4_high_central,A,ONS_NHS_region_high_migration,2047,scaled_total,jcvi,polymod,covid_fit,central,FALSE,A1,B1,TRUE,High population projection
 B1,B,rtm_baseline,2019,observed,jcvi,polymod,covid_fit,central,FALSE,A1,,TRUE,Queue validation: JCVI queue with historic supply
-B3,B,ONS_NHS_region_size_only,2047,scaled_total,observed,polymod,covid_fit,central,FALSE,A1,A1,FALSE,Size only: population option not built yet
+B3,B,ONS_NHS_region_size_only,2047,scaled_total,observed,polymod,covid_fit,central,FALSE,A1,A1,TRUE,Size only: 2020 age structure scaled to the 2047 regional totals
 B4_2020,B,rtm_baseline,2019,none,observed,polymod,covid_fit,central,FALSE,A1,,TRUE,No vaccination
 B4_2047,B,ONS_NHS_region_principal,2047,none,observed,polymod,covid_fit,central,FALSE,B4_2020,B4_2020,TRUE,No vaccination
 C1,C,ONS_NHS_region_principal,2047,observed,jcvi,polymod,covid_fit,central,FALSE,A2_central,B1,TRUE,S1 x Q1

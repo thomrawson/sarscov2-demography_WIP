@@ -320,3 +320,21 @@ Template:
 - Open questions for Thom: none.
 - Next: run 07 on all 19 when BMRC finishes; B3 (size only); B5.
 - Outputs (07 20261216-183927-21862f7f, A1 and A2_scaled_by_age only): handoff/07_headline_contrasts_*.csv, 07_decomposition_*.csv, 07_coverage_summary_*.csv, 07_rt_england_*.csv; columns explained in handoff/README_07_contrasts.md. These will be replaced by the 19-scenario versions.
+
+## 2026-12-16: B3 (size only) built; infection seeding does not scale with population (decision needed)
+- Commits: b951409 07_contrasts (previous entry). B3 and this entry: not committed yet.
+- Implements: scenario B3.
+- Changed:
+  - src/02_parameters/R/baseline.R: population_assumptions = "ONS_NHS_region_size_only" = 2020 population x the region's total growth in the principal projection.
+  - scenarios.csv: B3 ready (20 ready scenarios). src/07_contrasts/orderly.yml and scenarios.csv regenerated. run.R: comment only.
+- Tests: 02 for A1, A2_scaled_by_age, A4_low_central and A4_high_central identical to before. B3 regional totals within 2 people of the 2047 projection; 2020 age shares kept; South West coverage within 0.22 points of A1 (20 draws). 02 20261216-190810-18fc0c12, 03 20261216-190857-ffe3fa4c.
+- Finding: baseline.R sets initial_seed_size (10 per million) and strain_seed_size (2 per million per day) from the 2020 population in every scenario. This was also so in the submission. Larger populations therefore start each epidemic and variant with fewer infections per capita, so waves start later relative to the fixed policy calendar.
+- Size of the effect (200 draws, posterior rows spread; same draws and random seeds; bootstrap 95% interval for the mean over draws). B3 vs A1, per capita, whole period:
+  - South West (growth 17.7%): admissions -3.6% (-4.6, -2.5); hospital deaths -6.9% (-8.6, -5.2); all deaths -7.5% (-9.4, -5.6). With seeding scaled by the same growth: -0.6%, -1.2%, -1.3%, all intervals including 0.
+  - Midlands (growth 15.4%): -2.1% (-2.7, -1.6); -3.4% (-4.2, -2.7); -4.0% (-4.7, -3.2). With scaled seeding: +0.2%, +0.4%, +0.5%, all intervals including 0.
+  - By period: lower before June 2021 and in Omicron, slightly higher in Delta.
+- Consequence: the 2027, 2037 and 2047 runs, submitted and current, probably understate the effect relative to 2020, and the B3 size link would mix population size with diluted seeding. Tested only in B3, not in an aged population. 2020-population runs (A1, B1, B4_2020, C4) are not affected.
+- Outputs: handoff/B3_infection_seeding_test_200_draws.csv.
+- Deviations: none (no seeding change made in the repo; the scaled version was run in a scratch copy).
+- Open question for Thom and the planning chat: scale both seed sizes with the scenario population? Claude Code recommends yes: the code defines them per million people, and the size-only scenario then behaves as expected per capita. It would mean re-running A2_scaled_by_age and the 14 launched scenarios with a projected population, plus B3 (16 scenarios, 112 tasks of 03). If no: state it as an assumption and limitation.
+- Next: decision on seeding before any more production runs with projected populations.

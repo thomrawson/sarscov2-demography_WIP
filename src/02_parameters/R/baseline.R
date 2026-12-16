@@ -263,6 +263,21 @@ create_baseline <- function(region, date, restart_date,
     stopifnot(nrow(population_SET) == 1)
     population_SET <- as.integer(round(population_SET))
     
+  } else if(population_assumptions == "ONS_NHS_region_size_only"){
+    ## B3: the 2020 age structure scaled to the region's total in the
+    ## principal projection, so only population size changes
+    population_SET <- readRDS("ONS_population_projections.rds")
+    population_SET %>% 
+      filter(scenario == "ONS_NHS_region_principal") %>%
+      filter(AREA == region) %>%
+      filter(year == population_year) %>%
+      select(-c("AREA", "CODE", "scenario", "year"))-> population_SET
+    stopifnot(names(population_SET) == expected_age_cols)
+    stopifnot(nrow(population_SET) == 1)
+    population_2020 <- sircovid:::sircovid_population(region)
+    growth_total <- sum(as.integer(round(population_SET))) / sum(population_2020)
+    population_SET <- as.integer(round(population_2020 * growth_total))
+    
   } else if(population_assumptions == "rtm_baseline"){
     population_SET <- NULL
   } else{
