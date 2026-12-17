@@ -397,3 +397,25 @@ Template:
 - BMRC results are unchanged by this and need no re-run.
 - Deviations: none. Open questions: none new.
 - Next: as in the previous entry.
+
+## 2026-12-17: C2 vs C1 in 07_contrasts; B5 static benchmark built (08_static_benchmark)
+- Commits: 2c9f788 03_simulations cache fix (previous entry); not committed yet: 07 change, 08 task and this entry.
+- Implements: plan Module C (factorial), B5 and estimand 2 (dynamic share).
+- Changed:
+  - src/07_contrasts: extra contrast C2 vs C1; new output module_c_factorial.csv (order effect under each supply, supply effect under each order, interaction).
+  - src/08_static_benchmark (new; base R only): for every contrast in which the population changes, applies the reference's counts per person by region and age to the scenario's population, draw by draw; splits the simulated excess into static and dynamic. Also A2_scaled_by_age vs B3 (the age composition link). Counts only, not peaks.
+  - analysis/prepare_07_contrasts.R now writes orderly.yml and scenarios.csv for both tasks. run.R calls 08.
+- Runs: 07 20261217-144222-2310f075; 08 20261217-144600-f28e2f6a (5.5 min).
+- Tests: 07: all earlier rows unchanged; C2 vs C1 equals the scratch calculation. 08: simulated excess and % change equal 07 for all 12,600 rows; static + dynamic = total; ages and periods add up; B3's static change equals each region's population growth; totals match the scratch preview in the first entry of today.
+- B5, England, whole period, % change simulated vs static, and dynamic share of the excess (from the mean excesses):
+  - A2_central vs B1: admissions +47.3 vs +36.4, 23%; hospital deaths +59.1 vs +54.4, 8%; all deaths +63.9 vs +59.0, 7%.
+  - A2_central vs A1: admissions +43.6 vs +36.2, 17%; hospital deaths +54.8 vs +54.3, 1%; all deaths +59.9 vs +58.9, 1%.
+  - Vs B1 by period: admissions 3% before Delta, 55% in Delta, 36% in Omicron; all deaths 2%, 34%, 16%.
+  - No vaccination (B4_2047 vs B4_2020): simulated is below static (all deaths +57.3 vs +61.7; share -8%).
+  - Historic supply, vs the same rule in 2020: all deaths C1 23%, C2 38%. Unchanged observed schedule (A2_observed vs A1): 68%.
+- For A2_central the interval of the dynamic share includes 0 for both deaths outcomes against both references, but not for admissions (vs B1 11 to 32%; vs A1 3 to 27%).
+- Module C interaction, England (how much more younger-first adds under historic than scaled supply): admissions +88,092 (71,082, 105,615); all deaths +24,658 (20,301, 29,130).
+- Deviations: the dynamic share is reported from mean excesses as well as per draw, because the per-draw share is unstable when the excess is small (A3_2027 all deaths vs B1: -205% to 38%).
+- Open questions: as in the first entry of today (reference for the by-period results; interval wording); question 2 there is done.
+- Outputs (handoff/): 07_headline_contrasts_*, 07_module_c_factorial_*, 07_rt_england_* (20261217-144222-2310f075), 08_headline_static_benchmark_* (20261217-144600-f28e2f6a); README updated. The full static_benchmark.csv (14 MB) stays in draft/.
+- Next: occupancy at intervention dates; B2 (booster roll-over); storyline checkpoint; inputs for D1, E1-E4, G1, G2.

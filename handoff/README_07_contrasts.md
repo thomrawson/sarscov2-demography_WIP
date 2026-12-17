@@ -1,22 +1,26 @@
-# Files from 07_contrasts
+# Files from 07_contrasts and 08_static_benchmark
 
-File names end with the 07_contrasts orderly ID. Use the newest ID.
+File names end with the orderly ID of the task. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
-| 20261217-135702-ce4674e0 | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding) | **Current** |
+| 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | **Current** |
+| 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | **Current** |
+| 20261217-135702-ce4674e0 (07) | As 144222, without C2 vs C1 and the factorial | Still valid; replaced by 144222. Its decomposition and coverage files are identical to the new ones and were not copied again |
 | 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | **SUPERSEDED by D-005 (do not use the A2_scaled_by_age or contrast rows).** A2_scaled_by_age was run before infection seeding was scaled with population. A1 values remain valid |
 
 Files:
 - `07_headline_contrasts_*`: England, all ages, whole period. Start here.
 - `07_decomposition_*`: links of the A2_central - A1 chain, by region, period and age (England) or all ages (regions).
 - `07_coverage_summary_*`: final vaccine coverage by region, age and dose (dose 3 = booster).
+- `07_module_c_factorial_*`: supply x allocation in the 2047 population: effect of the order under each supply, of supply under each order, and the interaction (counts and peak beds; England by age, regions for all ages).
+- `08_headline_static_benchmark_*`: B5, England, all ages, by period. `static_pct_change` is what the reference's rates per person by region and age predict for the scenario's population; `simulated_pct_change` is the model. `simulated_excess` = `static_excess` + `dynamic_excess`. `dynamic_share` is the dynamic part in % of the simulated excess, blank where the interval of the excess includes 0. For the share use `ratio_of_means`: the per-draw share is unstable when the excess is small (e.g. 2027).
 - `07_rt_england_*`: England Rt every 7 days, values and paired differences.
 - The full `scenario_summaries.csv` (all ages, periods and regions) stays in `draft/07_contrasts/<ID>/`, because it passes 5 MB with all scenarios.
 
 Columns:
 - `scenario_id`, `reference_id`: the comparison is scenario vs reference, draw by draw. IDs are in `scenarios.csv`.
-- `is_same_rule`: TRUE marks the headline comparison (same vaccine allocation rule, D-004 item 1). `is_reference`: TRUE marks the registry's `reference_id`. A row can be both.
+- `is_same_rule`: TRUE marks the headline comparison (same vaccine allocation rule, D-004 item 1). `is_reference`: TRUE marks the registry's `reference_id`. A row can be both; C2 vs C1 and, in 08, A2_scaled_by_age vs B3 are neither.
 - `period`: pre_delta (to 31 May 2021), delta (1 Jun-30 Nov 2021), omicron (1 Dec 2021-24 Feb 2022), total.
 - `measure`: difference, pct_change, ratio, and the per-100,000 versions.
 - `mean`, `median`, `cri_lower`, `cri_upper`: over 2,000 draws; the interval is 95%.

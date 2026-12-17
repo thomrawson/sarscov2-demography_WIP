@@ -96,8 +96,12 @@ for(task_id in 1:nrow(configs)){
 # Paired contrasts between scenarios
 # Compares every ready scenario with its reference(s) in scenarios.csv, draw by
 # draw. Run analysis/prepare_07_contrasts.R first whenever scenarios.csv changes:
-# it writes the task's orderly.yml and its copy of the registry.
+# it writes the orderly.yml and registry copy of 07 and 08.
 orderly_run("07_contrasts",
+            parameters = list(param_iterations = n_iterations),
+            use_draft = "newer")
+# B5: how much of each excess a static age-standardised calculation predicts
+orderly_run("08_static_benchmark",
             parameters = list(param_iterations = n_iterations),
             use_draft = "newer")
 
