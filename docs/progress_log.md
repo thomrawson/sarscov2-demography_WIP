@@ -388,3 +388,12 @@ Template:
   3. How to describe the intervals: as run-to-run variation of one epidemic plus parameter uncertainty (as now)?
 - Outputs: handoff/07_headline_contrasts_*, 07_decomposition_*, 07_coverage_summary_*, 07_rt_england_* (20261217-135702-ce4674e0); README updated. scenario_summaries.csv (17 MB) stays in draft/07_contrasts/.
 - Next: B5 as a task; cache fix; occupancy at intervention dates; storyline checkpoint; then inputs for D1, E1-E4, G1, G2.
+
+## 2026-12-17: 03_simulations clears the sircovid cache at the start
+- Commits: fa05e71 Docs: 19 production scenarios checked; (this entry's commit) the cache fix.
+- Closes the "Cache hazard" item in the previous entry.
+- Changed: src/03_simulations/script.R calls sircovid:::clear_cache() before anything is built (it already did so at the end).
+- Tests (A2_central, South West, 20 iterations): 02 then 03 in one R session, which doubled deaths before, now gives identical outputs to 03 in a fresh process (03 20261217-143558-cd54bc88 vs 20261217-142406-cd0bb0b4). 02 is not affected by an earlier scenario in the same session: all 93 output files identical (A1 then A2_central, 02 20261217-143736-0cc5199e vs 20261217-143524-e4087538).
+- BMRC results are unchanged by this and need no re-run.
+- Deviations: none. Open questions: none new.
+- Next: as in the previous entry.

@@ -1,6 +1,10 @@
 
 set.seed(42L)
 source("global_util.R")
+## sircovid caches transmission matrices by region name only, ignoring the
+## population. Clear it before anything is built, so that a matrix left by an
+## earlier task in this R session (e.g. 02_parameters) is not reused.
+sircovid:::clear_cache()
 # 1) load the baseline (from severity_parameters)
 baseline_list <- readRDS("parameters/base.rds")
 if (!region %in% names(baseline_list)) stop("Region not found in parameters_base.rds; names: ", paste(names(baseline_list), collapse = ", "))
