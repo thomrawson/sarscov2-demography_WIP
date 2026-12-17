@@ -7,10 +7,12 @@
 ##                           England by age group and period, regions for all ages
 ##   headline_contrasts.csv  contrasts for England, all ages, whole period
 ##   decomposition.csv       the A2_central - A1 chain, by period
+##   module_c_factorial.csv  supply x allocation in the 2047 population
 ##   rt_england.csv          England Rt every 7 days: values and differences
 ##   coverage_summary.csv    final vaccine coverage by age and dose
 ## is_reference marks the registry's reference_id; is_same_rule marks
-## same_rule_reference_id, the headline comparison. One row can be both.
+## same_rule_reference_id, the headline comparison. One row can be both; extra
+## comparisons that are not in the registry (C2 vs C1) have both FALSE.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
 ## Runs on projected populations made before D-005 used infection seeding from
@@ -42,6 +44,11 @@ pairs$is_reference <- !is.na(scenarios$reference_id[k]) &
   scenarios$reference_id[k] == pairs$ref
 pairs$is_same_rule <- !is.na(scenarios$same_rule_reference_id[k]) &
   scenarios$same_rule_reference_id[k] == pairs$ref
+## Allocation order under historic supply; C1 and C2 both have other references
+## in the registry. The same contrast under scaled supply is C3 vs A2_central.
+if (all(c("C1", "C2") %in% scenarios$scenario_id)) {
+  pairs <- rbind(pairs, data.frame(id = "C2", ref = "C1", is_reference = FALSE, is_same_rule = FALSE))
+}
 missing <- !pairs$ref %in% names(runs)
 if (any(missing)) {
   message("Skipped, reference not available: ",
@@ -65,6 +72,10 @@ write.csv(headline, "headline_contrasts.csv", row.names = FALSE, na = "")
 decomposition <- decompose(runs)
 if (is.null(decomposition)) decomposition <- data.frame(link = character())
 write.csv(decomposition, "decomposition.csv", row.names = FALSE, na = "")
+
+factorial <- module_c_factorial(runs)
+if (is.null(factorial)) factorial <- data.frame(effect = character())
+write.csv(factorial, "module_c_factorial.csv", row.names = FALSE, na = "")
 
 write.csv(rbind(do.call(rbind, lapply(runs, summarise_rt)), over_pairs(summarise_rt)),
           "rt_england.csv", row.names = FALSE, na = "")

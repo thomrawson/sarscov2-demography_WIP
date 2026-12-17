@@ -18,6 +18,7 @@ artefacts:
         - scenario_summaries.csv
         - headline_contrasts.csv
         - decomposition.csv
+        - module_c_factorial.csv
         - rt_england.csv
         - coverage_summary.csv
 

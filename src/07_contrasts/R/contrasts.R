@@ -151,6 +151,28 @@ decompose <- function(runs) {
   }))
 }
 
+## Module C in the 2047 population: supply (historic S1, scaled S2) x allocation
+## (JCVI queue Q1, younger adults first Q2). Paired differences; the interaction
+## is how much larger the effect of the order is under historic than scaled supply.
+module_c_factorial <- function(runs) {
+  cells <- c(S1Q1 = "C1", S1Q2 = "C2", S2Q1 = "A2_central", S2Q2 = "C3")
+  if (!all(cells %in% names(runs))) return(NULL)
+  for (id in cells[-1]) check_paired(runs[[id]], runs[[cells[1]]])
+  v <- lapply(cells, function(id) runs[[id]]$values)
+  effects <- list(
+    order_under_historic_supply = v$S1Q2 - v$S1Q1,
+    order_under_scaled_supply = v$S2Q2 - v$S2Q1,
+    historic_supply_under_jcvi = v$S1Q1 - v$S2Q1,
+    historic_supply_under_younger_first = v$S1Q2 - v$S2Q2,
+    interaction = (v$S1Q2 - v$S1Q1) - (v$S2Q2 - v$S2Q1))
+  labels <- c("C2 - C1", "C3 - A2_central", "C1 - A2_central", "C2 - C3",
+              "(C2 - C1) - (C3 - A2_central)")
+  do.call(rbind, lapply(seq_along(effects), function(i) {
+    cbind(effect = names(effects)[i], scenarios = labels[i], runs[[cells[1]]]$keys,
+          summarise_draws(effects[[i]], 0))
+  }))
+}
+
 summarise_rt <- function(a, b = NULL, is_reference = NA, is_same_rule = NA) {
   m <- a$rt
   if (!is.null(b)) {
