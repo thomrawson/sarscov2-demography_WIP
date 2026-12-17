@@ -22,6 +22,17 @@ if (nrow(superseded) > 0) {
   stop("Superseded by D-005 (infection seeding not scaled); copy back the new runs: ",
        paste(superseded$scenario_id, superseded$id, collapse = "; "))
 }
+## Likewise queue-built schedules made before D-006 (booster eligibility). C1 is
+## exempt: its schedule is identical under the new rule.
+booster_cutoff <- "20261217-163000"
+queue_built <- scenarios$scenario_id[scenarios$vaccine_allocation != "observed" &
+                                       scenarios$scenario_id != "C1"]
+superseded <- unique(used[used$scenario_id %in% queue_built & used$id < booster_cutoff,
+                          c("scenario_id", "id")])
+if (nrow(superseded) > 0) {
+  stop("Superseded by D-006 (booster eligibility); copy back the new runs: ",
+       paste(superseded$scenario_id, superseded$id, collapse = "; "))
+}
 
 pairs <- unique(rbind(
   data.frame(id = scenarios$scenario_id, ref = scenarios$reference_id),

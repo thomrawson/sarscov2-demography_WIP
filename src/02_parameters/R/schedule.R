@@ -79,6 +79,90 @@ observed_dose1_uptake <- function(data_vaccination, region, date) {
 }
 
 
+## Minimum time between dose 2 and a booster (D-006): six months, reduced to
+## three months by the JCVI advice published on 29 November 2021. Source:
+## https://www.gov.uk/government/news/all-adults-to-be-offered-covid-19-boosters-by-end-of-january
+booster_interval_days <- c(182, 91)
+booster_interval_change <- as.Date("2021-11-29")
+
+
+## Booster allocation for every priority queue, JCVI and younger-first (D-006). sircovid's scheduler
+## fills each group up to its booster ceiling without looking at second doses,
+## and the model then holds back boosters for people who are not eligible. Here
+## eligibility is checked when the schedule is planned:
+##  - an age band gets boosters only up to the number of its people who had
+##    dose 2 at least the minimum interval earlier and are not yet boosted;
+##  - what a group cannot use that day passes to the next group in the queue;
+##  - no group exceeds its booster ceiling (D-003), given by `target`;
+##  - doses that no group can use that day stay in stock for the next day. What
+##    is left at the end is supply beyond willing, eligible demand.
+## Within a priority group doses are shared between age bands in proportion to
+## the people still to be boosted, as in sircovid.
+##   dose2          age band x day, dose 2 given
+##   daily_boosters supply on each day
+##   target         age band x priority group, people to boost, in queue order
+##   interval_days  minimum interval before and from booster_interval_change
+allocate_boosters <- function(dose2, daily_boosters, target, dates,
+                              interval_days = booster_interval_days) {
+  n_days <- length(daily_boosters)
+  stopifnot(ncol(dose2) == n_days, length(dates) == n_days,
+            nrow(target) == nrow(dose2))
+  cumulative_dose2 <- t(apply(dose2, 1, cumsum))
+  interval <- ifelse(dates < booster_interval_change,
+                     interval_days[1], interval_days[2])
+  boosters <- array(0, dim(dose2))
+  boosted <- numeric(nrow(dose2))
+  stock <- 0
+  for (t in seq_len(n_days)) {
+    supply <- daily_boosters[t] + stock
+    stock <- 0
+    if (supply <= 0) next
+    eligible <- if (t > interval[t]) {
+      pmax(cumulative_dose2[, t - interval[t]] - boosted, 0)
+    } else {
+      numeric(nrow(dose2))
+    }
+    for (i in seq_len(ncol(target))) {
+      available <- pmin(target[, i], eligible)
+      if (supply >= sum(available)) {
+        given <- available
+        supply <- supply - sum(given)
+      } else {
+        given <- share_doses(supply, target[, i], available)
+        supply <- 0
+      }
+      target[, i] <- target[, i] - given
+      eligible <- eligible - given
+      boosted <- boosted + given
+      boosters[, t] <- boosters[, t] + given
+      if (supply <= 0) break
+    }
+    stock <- supply
+  }
+  boosters
+}
+
+
+## Share n doses in proportion to `weight`, with at most `available` per age
+## band; what a band cannot take is shared between the others
+share_doses <- function(n, weight, available) {
+  given <- numeric(length(weight))
+  open <- available > 0
+  repeat {
+    share <- numeric(length(weight))
+    share[open] <- round(n * weight[open] / sum(weight[open]))
+    over <- open & share > available
+    if (!any(over)) break
+    given[over] <- available[over]
+    n <- n - sum(available[over])
+    open <- open & !over
+    if (n <= 0 || !any(open)) return(given)
+  }
+  given[open] <- share[open]
+  given
+}
+
+
 build_schedule <- function(schedule_observed, supply, allocation, region,
                            population, queue_uptake,
                            queue_booster_proportion = rep(1, 17),
@@ -139,7 +223,7 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
       priority_population[, priority_order_younger_first, drop = FALSE]
   }
 
-  sircovid::vaccine_schedule_future(
+  schedule <- sircovid::vaccine_schedule_future(
     schedule_observed$date,
     daily_doses_value,
     mean_days_between_doses,
@@ -147,4 +231,21 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
     booster_daily_doses_value = booster_daily_doses_value,
     booster_proportion = c(queue_booster_proportion, 0, 0)
   )
+
+  ## 3. Boosters: replace sircovid's allocation by one that checks eligibility
+  boosters <- function(...) {
+    allocate_boosters(
+      dose2 = schedule$doses[, 2, ],
+      daily_boosters = booster_daily_doses_value,
+      target = round(priority_population * c(queue_booster_proportion, 0, 0)),
+      dates = as.Date("2019-12-31") + schedule$date + seq_along(booster_daily_doses_value) - 1,
+      ...)
+  }
+  ## Totals for 10_booster_feasibility, with the number that could have been
+  ## allocated if no minimum interval applied (dose 2 still required)
+  booster_allocation <- c(supplied = sum(booster_daily_doses_value),
+                          allocated_without_interval = sum(boosters(interval_days = c(0, 0))))
+  schedule$doses[, 3, ] <- boosters()
+  attr(schedule, "booster_allocation") <- booster_allocation
+  schedule
 }

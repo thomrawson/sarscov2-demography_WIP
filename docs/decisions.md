@@ -284,3 +284,153 @@ considered. The magnitude is already documented by the B3 test above if it is ev
 
 **B3 itself.** The B3 code is correct either way; commit it with its log entry and test table
 independently of this decision.
+
+---
+
+## D-006 Booster eligibility checked when the schedule is planned, with a minimum dose interval (2026-12-17, approved)
+
+**The problem.** The rule "no booster without a second dose" is enforced when the model delivers
+doses, but not when the schedule is planned. sircovid's scheduler fills each age group up to its
+booster uptake target without checking how many people in that group have completed the primary
+course. At simulation time the model boosts only people in V3/V4, so the surplus waits for that
+same age group and is never offered to anyone else. Nobody is wrongly boosted; doses get stuck
+with a group that cannot use them.
+
+With the JCVI order this never arises, because older groups complete the primary course long
+before boosters begin. It bites hard under the younger-adults-first order.
+
+**Evidence** (handoff/10_booster_feasibility_20261217-152954-3dcf4eea.csv, England, task 10):
+
+| Scenario | Boosters never given | Worst age bands | Boosters under 91 days after dose 2 | 5th pct interval |
+|---|---|---|---|---|
+| C2 | 7.2% (1.82M) | 65-69: 63%, 60-64: 25% | 9.0% | -21 days |
+| C3 | 2.7% (0.71M) | - | 17.7% | +13 days |
+| C4 | 5.9% (1.33M) | 50-54: 59% | 19.9% | -7 days |
+| JCVI order (A2_central, A3_*, A4_*_central, B1, C1) | 0.00% | - | <=1.2% | 113-139 days |
+| Observed order (A1, A2_observed, B3, *_scaled_by_age) | 0.12-0.15% | - | <=0.2% | 155-161 days |
+
+Worked example (C2, South West, 65-69): 261,000 boosters planned, 117,000 people with a second
+dose, about 144,000 doses that can never be given.
+
+Two points make this decisive. First, the waste is concentrated in the ages that drive hospital
+burden, so the finding that younger-first produces more admissions and deaths is partly an
+artefact. Second, C2 and C4 waste doses in *different* age bands (65-69 vs 50-54), so the
+artefact does not cancel in the C2 - C4 same-rule contrast that D-004 makes the headline; it
+mixes two distortions.
+
+A negative 5th-percentile interval means the schedule asks for boosters in people who have not yet
+had a second dose at all.
+
+**Principle.** If younger adults are vaccinated first, 65-69-year-olds genuinely are not eligible
+when boosters begin. That is a real consequence of the policy and must stay. What is not real is
+that their doses then evaporate: no programme discards vaccine because the intended recipient is
+ineligible, it offers it to the next eligible person. The fix keeps the consequence and removes
+the accounting artefact.
+
+**Decision 1: move the eligibility check into planning.** In `build_schedule()`, a group may be
+allocated boosters on a given day only up to the number of its people who have completed the
+primary course at least the minimum interval earlier (per decision 3) and have not yet been
+boosted, derived from the schedule's own dose-1 and dose-2 timing. Any surplus that day passes to
+the next group in the queue that has eligible people.
+
+**Decision 2: uptake ceilings still apply to groups receiving passed-on doses.** No group exceeds
+its observed booster uptake (D-003). Exceeding it would assume people who declined in reality
+accept in the counterfactual, which is an invented behavioural change, not a demographic effect,
+and the paper's premise is the same behaviour and policy in a different population. Boosters may
+therefore still go undelivered, but for a different and interpretable reason: supply exceeded
+willing, eligible demand. Task 10 must report that residual separately from doses stuck with an
+ineligible group, so the two can be distinguished in the SI.
+
+**Decision 3: enforce a minimum dose-2-to-booster interval in planning.** 182 days (six months)
+up to and including 28 November 2021, and 91 days (three months) from 29 November 2021. Source:
+gov.uk, "All adults to be offered COVID-19 boosters by end of January" (JCVI advice published
+Monday 29 November 2021; the dosing gap reduced from six months to three after the second dose),
+https://www.gov.uk/government/news/all-adults-to-be-offered-covid-19-boosters-by-end-of-january.
+This replaces the unsourced "8 December 2021" used in Claude Code's first check.
+
+Without this, fixing the waste alone would swap one bias for another: the waste penalises
+younger-first, while boosting 9-20% of people within 91 days of their second dose flatters it.
+A single eligibility constraint handles both.
+
+**Compatible with D-003.** That rule was about not duplicating logic sircovid already performs
+correctly. Here the scheduler cannot express the constraint at all, and the fix lives in
+`build_schedule()`, which we own and rewrote in codebase change 2, using the schedule's own dose-2
+timing. No sircovid internals are copied.
+
+**Corrects D-005.** C4 was listed there as unaffected (2020 population) and keepable. It is
+affected by this decision and must be re-run.
+
+**Tests.**
+1. Every scenario that does not use the younger-first order produces a byte-identical schedule to
+   the current code, C1 included. Regression, not assumption.
+2. Re-run task 10: stuck doses fall to about zero in C2-C4, and any residual is reported as
+   supply exceeding willing eligible demand.
+3. Realised dose-2-to-booster intervals in C2-C4 respect the policy minimum; no negative values.
+4. South West prototype before committing BMRC jobs.
+
+**Scope.** C2, C3 and C4 re-run: 3 scenarios x 7 regions = 21 simulation jobs, then 07, 08, 09 and
+10 again. The submitted paper is unaffected (observed and JCVI orders waste 0-0.15%), so nothing
+needs disclosing about the submission on this point.
+
+**Write-up.** The SI must state the booster eligibility rule (primary course complete, minimum
+interval elapsed, surplus passed down the queue, uptake ceilings respected) and cite the gov.uk
+source for the six-to-three-month change. This strengthens the answer to R1.3, R1.19, R1.20,
+R3.4 and R3.5.
+
+**Note.** The decision to fix is not conditional on what it does to the results. The prototype
+exists to catch bugs cheaply and to learn the magnitude for the write-up.
+
+---
+
+## D-006 amendment: the rules apply to every queue-built schedule (2026-12-17, approved)
+
+Answers Claude Code's test report of 2026-12-17 (handoff/D006_schedule_regression.csv,
+D006_south_west_100_draws.csv, 10_booster_feasibility_20261217-160857-9cc2b8f2.csv).
+
+**Decision: apply both D-006 rules to all queue-built schedules, not only the younger-first ones.**
+
+D-006's test 1 ("every non-younger-first schedule byte-identical") fails for six scenarios: B1,
+A2_central, A3_2027, A3_2037, A4_low_central and A4_high_central. That is not a bug. The minimum
+interval also binds slightly in the JCVI-built schedules, which contain a few boosters given
+sooner than three months after the second dose (0.5% of boosters in B1, 0.15% or less in the
+others; South West B1 admissions move 0.02%). Applying the rules everywhere is right because:
+- Every scenario that changes is built by our own queue algorithm. The schedules that reconstruct
+  the real rollout (A1 and the other observed-order runs) already comply and do not move, so no
+  historical fidelity is lost. C1 is unchanged too.
+- B1 is the reference for the D-004 headline contrast. Leaving it on the old rule while
+  A2_central uses the new one would build the two sides of the headline number differently.
+- C1 vs C2 is the central prioritisation comparison (R1.19, R1.20, R3.5). Applying a feasibility
+  fix to one arm only is the confound D-004 exists to prevent, and since the fix helps C2 it would
+  also invite the charge of special pleading.
+
+**Test 1 is replaced.** Observed-order schedules (A1 and the rest) must stay byte-identical, which
+they already do. Queue-built schedules are expected to change; report by how much.
+
+**Leftover doses carry over in stock**, as implemented. Real supply is not destroyed at the end of
+each day, and sircovid's `vaccine_catchup_fraction = 1` already works that way. Discarding them
+would waste a further 0.1-0.6M doses and is a different, worse assumption.
+
+**Correction to D-006's evidence table.** It conflated two quantities. "Had to wait at some point"
+and "never given" are different:
+
+| Scenario | Boosters delayed | Never given | Never given as % of supply |
+|---|---|---|---|
+| C2 | 7.2% | 1.82M | 5.8% |
+| C3 | 2.7% | 0.71M | 2.0% |
+| C4 | 5.9% | 1.33M | 4.2% |
+
+**Measured effect of the fix** (South West, 100 paired draws): C2 admissions -0.2% (-0.7, 0.3),
+C3 +1.6% (0.7, 2.4), C4 +2.3% (1.3, 3.4); all deaths -0.1%, +0.5%, +0.6%. D-006 expected the
+wasted boosters to be inflating the harm from younger-first. They were not. C2 still shows 19%
+more admissions and 13% more deaths than C1 in this region, so the younger-first finding holds and
+now rests on a clean comparison. The C2 - C4 contrast still shifts by about 2.5 percentage points,
+because C4 rises while C2 barely moves.
+
+**Unused boosters rise** even though none are stuck: C2 2.3M, C3 3.2M, C4 3.5M, against 1.5M, 0.5M
+and 1.4M without the interval rule. Ages 15-49 are at their uptake ceilings and many people aged
+50-69 have had no second dose or too recent a one. The SI must name the minimum interval as the
+main cause, and task 10 must keep reporting "stuck with an ineligible group" separately from
+"supply exceeded willing, eligible demand".
+
+**Scope.** Nine scenarios re-run: C2, C3, C4 plus the six above. 63 simulation jobs, then 07, 08,
+09 and 10 again.

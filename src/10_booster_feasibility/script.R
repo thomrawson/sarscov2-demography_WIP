@@ -1,13 +1,27 @@
 ## B2: are the scheduled boosters feasible? (revision plan, Module B; R1.3;
-## Errors row 14). sircovid allocates boosters without looking at second doses.
-## Two checks on the schedules built by 02_parameters, by region and age band:
+## Errors row 14; D-006). Checks on the schedules built by 02_parameters, by
+## region and age band:
 ##  1. Roll-over. The model gives a booster only to people who have had dose 2;
 ##     a booster scheduled when nobody in the age band is eligible waits.
 ##     Columns rolled_over_*.
 ##  2. Interval. Real policy also asked for a minimum time since dose 2, which
-##     neither the schedule nor the model enforces. Columns early_* and
+##     the model itself does not enforce. Columns early_* and
 ##     delay_*: boosters given earlier than policy allowed, and the delay if the
 ##     interval were enforced within each age band.
+##  3. Boosters supplied but never given, by 24 February 2022 (all ages only):
+##       undelivered_stuck        (a) scheduled for an age band in which nobody
+##                                eligible is left (= rolled_over_at_end)
+##       undelivered_no_demand    (b) supplied but never scheduled, because no
+##                                group had willing, eligible people left
+##                                (differences of a few tens are rounding)
+##     (b) is split by cause. The minimum interval is the main reason why the
+##     younger-first totals are higher than under the rules before D-006:
+##       no_demand_due_to_interval   would have been given without the interval
+##       no_demand_without_interval  unused in any case: the people left had no
+##                                   dose 2, or their group was at its ceiling
+##     and the dose-2 recipients without a booster at the end, by whether the
+##     minimum interval had passed (unboosted_interval_passed: their group is at
+##     its uptake ceiling) or not (unboosted_too_recent).
 ## People are boosted in the order in which they had dose 2, the most
 ## favourable assumption: early_* is therefore a lower bound.
 ## Output: booster_feasibility.csv
@@ -17,9 +31,11 @@ scenarios <- scenarios[scenarios$vaccine_supply != "none", ]
 age_bands <- c(paste0(seq(0, 75, 5), "-", seq(4, 79, 5)), "80+")
 
 ## Minimum days between dose 2 and booster in England: 6 months from the start
-## of the programme, 3 months from 8 December 2021
+## of the programme, 3 months from 29 November 2021 (JCVI advice; D-006).
+## https://www.gov.uk/government/news/all-adults-to-be-offered-covid-19-boosters-by-end-of-january
+## Same values as in 02_parameters/R/schedule.R
 interval_days <- c(182, 91)
-interval_change <- as.Date("2021-12-08")
+interval_change <- as.Date("2021-11-29")
 
 ## Give `wanted` doses per day to a pool with cumulative size `eligible`;
 ## doses that find nobody eligible wait and go out as soon as possible
@@ -68,7 +84,11 @@ one_band <- function(dose2, booster, date) {
                   early_doses = sum(interval < minimum),
                   early_under_91_days = sum(interval < 91),
                   delay_dose_days = sum(policy$waiting),
-                  delay_at_end = tail(policy$waiting, 1)),
+                  delay_at_end = tail(policy$waiting, 1),
+                  unboosted_interval_passed =
+                    max(0, tail(eligible, 1) - sum(booster)),
+                  unboosted_too_recent =
+                    sum(dose2) - max(tail(eligible, 1), min(sum(booster), sum(dose2)))),
        interval = interval)
 }
 
@@ -77,6 +97,9 @@ for (id in scenarios$scenario_id) {
   base <- readRDS(file.path("runs", id, "parameters_base.rds"))
   regions <- names(base)
   stopifnot(length(regions) == 7)
+  ## Booster totals by region, written by 02_parameters
+  totals <- read.csv(file.path("runs", id, "booster_allocation.csv"), row.names = "region")
+  totals <- t(totals[regions, c("supplied", "allocated_without_interval")])
   bands <- list()
   for (r in regions) {
     s <- base[[r]]$vaccine_schedule
@@ -90,7 +113,15 @@ for (id in scenarios$scenario_id) {
     b <- bands[keys]
     counts <- Reduce(`+`, lapply(b, `[[`, "counts"))
     interval <- unlist(lapply(b, `[[`, "interval"), use.names = FALSE)
-    data.frame(scenario_id = id, region = region, age_group = age_group, t(counts),
+    total <- if (age_group != "all") c(NA_real_, NA_real_) else
+      rowSums(totals[, if (region == "england") regions else region, drop = FALSE])
+    data.frame(scenario_id = id, region = region, age_group = age_group,
+               boosters_supplied = total[[1]],
+               undelivered_stuck = counts[["rolled_over_at_end"]],
+               undelivered_no_demand = total[[1]] - counts[["boosters"]],
+               no_demand_without_interval = total[[1]] - total[[2]],
+               no_demand_due_to_interval = total[[2]] - counts[["boosters"]],
+               t(counts),
                rolled_over_pct = 100 * counts[["rolled_over_doses"]] / counts[["boosters"]],
                early_pct = 100 * counts[["early_doses"]] / counts[["boosters"]],
                early_under_91_days_pct = 100 * counts[["early_under_91_days"]] / counts[["boosters"]],

@@ -4,10 +4,13 @@ File names end with the orderly ID of the task. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
+| **All 07, 08 and 09 files below** | | **Provisional since D-006:** B1, A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central, C2, C3 and C4 are being re-run, so every row that uses one of them will change (South West test: B1 by 0.02%, C2-C4 by up to 2.3% of admissions) |
 | 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | **Current** |
 | 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | **Current** |
 | 20261217-150535-6913fd9d (09) | Hospital occupancy at intervention dates, same 20 scenarios | **Current** |
-| 20261217-152954-3dcf4eea (10) | Booster feasibility (B2), the 18 vaccinated scenarios | **Current** |
+| 20261217-163531-f6036b71 (10) | Booster feasibility under the D-006 rules, the 18 vaccinated scenarios | **Current** |
+| 20261217-160857-9cc2b8f2 (10) | Same schedules as 163531, without the split by cause | Replaced by 163531 |
+| 20261217-152954-3dcf4eea (10) | Schedules before D-006 | Superseded by D-006; kept as the "before" table |
 | 20261217-135702-ce4674e0 (07) | As 144222, without C2 vs C1 and the factorial | Still valid; replaced by 144222. Its decomposition and coverage files are identical to the new ones and were not copied again |
 | 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | **SUPERSEDED by D-005 (do not use the A2_scaled_by_age or contrast rows).** A2_scaled_by_age was run before infection seeding was scaled with population. A1 values remain valid |
 
@@ -19,7 +22,8 @@ Files:
 - `08_headline_static_benchmark_*`: B5, England, all ages, by period. `static_pct_change` is what the reference's rates per person by region and age predict for the scenario's population; `simulated_pct_change` is the model. `simulated_excess` = `static_excess` + `dynamic_excess`. `dynamic_share` is the dynamic part in % of the simulated excess, blank where the interval of the excess includes 0. For the share use `ratio_of_means`: the per-draw share is unstable when the excess is small (e.g. 2027).
 - `09_occupancy_values_*`: England beds occupied on each intervention date (general, ICU, and their sum `all_beds`), total and per 100,000; mean and 95% interval (no interval for `all_beds`).
 - `09_occupancy_contrasts_*`: each scenario against its references on those dates. Ratios are ratios of means, without intervals, because daily draws are not kept. `days_earlier_per_100k` (tightening measures only): days before the date at which the scenario reaches the reference's occupancy per 100,000; negative = later; blank = not within 60 days.
-- `10_booster_feasibility_*`: boosters in the schedule, by England age band and by region. `rolled_over_doses`: boosters that had to wait because nobody in the age band had had dose 2 and no booster; `rolled_over_at_end`: still waiting on 24 February 2022, so never given. `early_doses`: boosters given sooner after dose 2 than policy allowed (182 days, 91 days from 8 December 2021), assuming people are boosted in the order of their second doses (a lower bound). `delay_*`: the waiting that enforcing the interval within each age band would cause. `interval_*`: days from dose 2 to booster; negative = scheduled before dose 2.
+- `10_booster_feasibility_*`: boosters in the schedule, by England age band and by region. `rolled_over_doses`: boosters that had to wait because nobody in the age band had had dose 2 and no booster; `rolled_over_at_end`: still waiting on 24 February 2022, so never given. `early_doses`: boosters given sooner after dose 2 than policy allowed (182 days, 91 days from 29 November 2021; 8 December in 152954), assuming people are boosted in the order of their second doses (a lower bound). `delay_*`: the waiting that enforcing the interval within each age band would cause. `interval_*`: days from dose 2 to booster; negative = scheduled before dose 2. Boosters never given (all ages only): `undelivered_stuck` = scheduled for an age band with nobody eligible left; `undelivered_no_demand` = supply beyond willing, eligible demand, split into `no_demand_due_to_interval` (would have been given without the minimum interval) and `no_demand_without_interval` (unused in any case). Differences of a few tens are rounding.
+- `D006_schedule_regression.csv`: boosters moved by D-006, by scenario. `D006_south_west_100_draws.csv`: effect on outcomes, South West, 100 paired draws; `_old` and `_new` are before and after D-006.
 - `07_rt_england_*`: England Rt every 7 days, values and paired differences.
 - The full `scenario_summaries.csv` (all ages, periods and regions) stays in `draft/07_contrasts/<ID>/`, because it passes 5 MB with all scenarios.
 

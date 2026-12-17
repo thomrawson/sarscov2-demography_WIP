@@ -34,6 +34,25 @@ baseline <- lapply(regions, create_baseline,
                    severity_assumptions = severity_assumptions)
 names(baseline) <- regions
 
+## Booster supply and allocation by region, read by 10_booster_feasibility. With
+## the observed allocation everything supplied is scheduled and no interval
+## rule applies.
+booster_allocation <- do.call(rbind, lapply(regions, function(r) {
+  allocated <- sum(baseline[[r]]$vaccine_schedule$doses[, 3, ])
+  totals <- attr(baseline[[r]], "booster_allocation")
+  if (is.null(totals)) {
+    totals <- c(supplied = allocated, allocated_without_interval = allocated)
+  }
+  data.frame(region = r, supplied = totals[["supplied"]], allocated = allocated,
+             allocated_without_interval = totals[["allocated_without_interval"]])
+}))
+baseline <- lapply(baseline, function(b) {
+  attr(b, "booster_allocation") <- NULL
+  b
+})
+message("Writing booster_allocation.csv")
+write_csv(booster_allocation, "booster_allocation.csv")
+
 message("Writing parameters_info.csv")
 write_csv(pars$info, "parameters_info.csv")
 message("Writing parameters_proposal.csv")

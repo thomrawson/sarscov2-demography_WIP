@@ -453,3 +453,28 @@ Template:
 - Open question for Thom and the planning chat: the plan says to run a constrained version if roll-over is material. Proposal: for the queue, schedule boosters only for people who have had dose 2, and pass the rest to the next band in the queue. JCVI scenarios should be unchanged (no roll-over); C2, C3 and C4 would be re-run (21 tasks of 03). This needs a decision (D-006): sircovid's scheduler cannot do it, so it needs a small booster allocation of our own in build_schedule(), and D-003 says not to copy sircovid internals. Until then, treat the Module C younger-first results as provisional.
 - Outputs: handoff/10_booster_feasibility_20261217-152954-3dcf4eea.csv; README updated.
 - Next: decision on D-006; storyline checkpoint; inputs for D1, E1-E4, G1, G2.
+
+## 2026-12-17: Booster eligibility and minimum interval in the queue schedules (D-006 and amendment)
+- Commits: db1e04c 10_booster_feasibility (previous entry); (this entry's commit) D-006.
+- Implements: D-006 and its amendment, for every queue-built schedule.
+- Correction to D-005 and to the D-005 entry of 2026-12-16: C4 was listed as unaffected and its run as valid. D-006 supersedes that: C4 must be re-run. B1 was also kept under D-005 and must now be re-run too.
+- Changed:
+  - src/02_parameters/R/schedule.R: after sircovid has scheduled doses 1 and 2, build_schedule() allocates the boosters itself (allocate_boosters()). An age band gets boosters only up to the number of its people whose dose 2 was at least 182 days earlier (91 days from 29 November 2021, gov.uk source in the code) and who are not yet boosted; the rest passes down the queue; D-003 ceilings hold; doses nobody can use stay in stock. No sircovid internals copied.
+  - src/02_parameters: new output booster_allocation.csv (supplied, allocated, allocated without the interval, by region). parameters_base.rds keeps its format.
+  - src/10_booster_feasibility: interval change dated 29 November 2021; boosters never given split into "stuck with an ineligible group" and "supply beyond willing, eligible demand", the latter split by cause.
+  - 07, 08 and 09 stop if given a run of one of the nine changed scenarios made before D-006.
+- Tests (02 for all 20 scenarios, 7 regions, before vs after; 10 20261217-163531-f6036b71):
+  - Observed-order and no-vaccine scenarios and C1: schedules and all other parameters identical.
+  - Boosters moved to another day or age band: B1 0.51%, A3_2027 0.15%, A4_high_central 0.09%, A3_2037 0.05%, A2_central 0.02%, A4_low_central 0.005%; C2 5.6%, C3 13.5%, C4 15.0%. Doses 1 and 2 identical everywhere.
+  - Stuck doses: 0 in all queue scenarios (before: C2 1.82M, C3 0.71M, C4 1.33M). No booster before the minimum interval; shortest 91 days.
+  - A test harness reproduced all 70 old queue schedules exactly with the old code. The final code gives the same schedules as the South West prototype.
+- Boosters never given, England, all "supply beyond willing, eligible demand":
+  - C2 2.29M, of which 0.81M (35%) because of the minimum interval; C3 3.19M, 2.64M (83%); C4 3.52M, 2.14M (61%); B1 0.09M, 0.04M (44%); 0 in the others.
+  - The interval is why the totals are higher than before D-006. It is the main cause of the total in C3 and C4, but not in C2, where 1.48M would be unused in any case (no dose 2 at ages 50-69, ceilings at 15-49).
+- Effect on outcomes (South West, 100 paired draws): admissions C2 -0.2% (-0.7, 0.3), C3 +1.6% (0.7, 2.4), C4 +2.3% (1.3, 3.4), B1 0.0% (-0.6, 0.8); all deaths -0.1%, +0.5%, +0.6%, 0.0%. C2 vs C1: admissions +19%, all deaths +13%, as before the fix. C2 vs C4: admissions +179% before, +172% after.
+- Limits: the interval holds in the plan, counting people in the order of their second doses. Within an age band the model itself picks people at random among those with two doses.
+- Superseded runs, not to be used (nothing deleted): the 06 runs of 2026-12-17 for B1, A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central, C2, C3 and C4. 07, 08 and 09 results that use them are provisional.
+- Deviations: none.
+- For the planning chat: (1) the amendment and the SI plan call the interval "the main cause" of unused boosters; for C2 that is true of the increase, not of the total. (2) The amendment says the C2 - C4 contrast shifts by about 2.5 percentage points; in the South West it is 7 points (+179% to +172%), or 2.5% of the ratio.
+- Outputs (handoff/): 10_booster_feasibility_20261217-163531-f6036b71.csv and -160857-9cc2b8f2.csv, D006_schedule_regression.csv, D006_south_west_100_draws.csv; README updated.
+- Next: Thom pushes and runs the nine scenarios on BMRC (63 tasks of 03); then 07, 08, 09 and 10 again.

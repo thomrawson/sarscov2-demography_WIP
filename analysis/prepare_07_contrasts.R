@@ -81,5 +81,5 @@ write_task("09_occupancy_at_interventions",
 write_task("10_booster_feasibility",
            description = "Boosters scheduled before people are eligible (B2)",
            artefacts = "booster_feasibility.csv",
-           files = "parameters_base.rds",
+           files = c("parameters_base.rds", "booster_allocation.csv"),
            from = "02_parameters")

@@ -572,6 +572,10 @@ create_baseline <- function(region, date, restart_date,
     queue_booster_proportion = queue_uptake$booster_proportion,
     vaccine_eligibility_min_age = vaccine_eligibility_min_age,
     mean_days_between_doses = mean_days_between_doses)
+  ## Booster totals, for queue schedules only (NULL otherwise); reporting only.
+  ## Returned as an attribute, because make_transform() checks the list's names
+  booster_allocation <- attr(vaccine_schedule_real, "booster_allocation")
+  attr(vaccine_schedule_real, "booster_allocation") <- NULL
   
   ## shift doses to account for time between dose and effect of dose
   vaccine_schedule_effect <- shift_doses(vaccine_schedule_real,
@@ -694,6 +698,7 @@ create_baseline <- function(region, date, restart_date,
     m <- sircovid::lancelot$new(p[[i]]$pars, 0, 1)
   }
   
+  attr(ret, "booster_allocation") <- booster_allocation
   ret
 }
 
