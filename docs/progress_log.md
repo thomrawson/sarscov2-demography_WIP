@@ -419,3 +419,20 @@ Template:
 - Open questions: as in the first entry of today (reference for the by-period results; interval wording); question 2 there is done.
 - Outputs (handoff/): 07_headline_contrasts_*, 07_module_c_factorial_*, 07_rt_england_* (20261217-144222-2310f075), 08_headline_static_benchmark_* (20261217-144600-f28e2f6a); README updated. The full static_benchmark.csv (14 MB) stays in draft/.
 - Next: occupancy at intervention dates; B2 (booster roll-over); storyline checkpoint; inputs for D1, E1-E4, G1, G2.
+
+## 2026-12-17: Hospital occupancy at intervention dates (09_occupancy_at_interventions)
+- Commits: 2a1c1ea 07 (C2 vs C1, factorial); baf05a7 08_static_benchmark. Not committed yet: 09 and this entry.
+- Implements: plan Phase 2 occupancy table (R3.2, R1.25).
+- Changed: src/09_occupancy_at_interventions (new; base R only): general, ICU and total beds in England on 15 intervention dates, per scenario and against its references; for tightening measures, days earlier that the scenario reaches the reference's occupancy per 100,000. Dates are the model's transmission change points (interventions.csv). analysis/prepare_07_contrasts.R now also prepares 09 (07 and 08 configs unchanged). run.R calls 09.
+- Run: 09 20261217-150535-6913fd9d.
+- Tests: B3 (size only) per 100,000 is 0.99-1.01 times A1 on all 15 dates; B1 equals A1 on every date before vaccination.
+- General beds per 100,000, A2_central / 2020 ratio (A1 and B1 identical before vaccination):
+  - Lockdown 1 (25 Mar 2020) 1.33; lockdown 2 (5 Nov 2020) 1.09; lockdown 3 (5 Jan 2021) 1.22 vs both. The 2047 population reaches the 2020 level 1, 3 and 3-4 days earlier.
+  - Step 4 (19 Jul 2021): 2.60 vs A1 (14.9 vs 5.7 per 100,000), 1.96 vs B1.
+  - Plan B (8 Dec 2021): 0.52 vs A1, 0.69 vs B1; the 2047 population reaches the 2020 level 13 or 10 days later. End of Plan B (27 Jan 2022): 1.71 and 1.61.
+- FINDING, conflicts with revision_plan.md (R3.2 row of "Where we push back", and the editor email text): most of the excess does not accrue after July 2021. Share of the A2_central excess after 19 July 2021: admissions 36% vs A1, 41% vs B1; hospital deaths 16%, 20%; all deaths 16%, 19%. The submitted runs gave the same picture (admissions 39%, hospital deaths 20%). Before June 2021: 51-53% of the admissions and 79-82% of the all-deaths excess.
+- What the results do support: the excess before June 2021 is almost all static (B5: 2-3% dynamic); occupancy pressure reaches the historical lockdown levels only 1-4 days earlier; the dynamic, vaccine-related part falls in Delta and Omicron. Few days still matter when occupancy is doubling fast, so this does not show that earlier lockdowns would change little.
+- Deviations: ratios have no interval, because only daily means and intervals leave BMRC. Paired intervals would need a small extra output from 03/04 on BMRC.
+- Open questions for Thom and the planning chat: (1) rewrite the R3.2 argument. The letter in "Claude outputs/Letter_to_editor_revision_plan.docx" does not contain the claim (the email draft in the plan does); check that this is the version sent. It promises "how much sooner comparable pressure would have been reached", which this table gives; (2) are paired intervals needed for this table?
+- Outputs: handoff/09_occupancy_values_*, 09_occupancy_contrasts_* (20261217-150535-6913fd9d); README updated.
+- Next: B2 (booster roll-over); storyline checkpoint.
