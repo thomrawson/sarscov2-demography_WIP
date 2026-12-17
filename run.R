@@ -96,7 +96,7 @@ for(task_id in 1:nrow(configs)){
 # Paired contrasts between scenarios
 # Compares every ready scenario with its reference(s) in scenarios.csv, draw by
 # draw. Run analysis/prepare_07_contrasts.R first whenever scenarios.csv changes:
-# it writes the orderly.yml and registry copy of 07, 08 and 09.
+# it writes the orderly.yml and registry copy of 07 to 10.
 orderly_run("07_contrasts",
             parameters = list(param_iterations = n_iterations),
             use_draft = "newer")
@@ -108,6 +108,8 @@ orderly_run("08_static_benchmark",
 orderly_run("09_occupancy_at_interventions",
             parameters = list(param_iterations = n_iterations),
             use_draft = "newer")
+# B2: boosters scheduled before people are eligible (reads 02, not 06)
+orderly_run("10_booster_feasibility", use_draft = "newer")
 
 ##################################################
 # Plotting

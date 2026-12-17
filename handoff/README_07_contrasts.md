@@ -1,4 +1,4 @@
-# Files from 07_contrasts, 08_static_benchmark and 09_occupancy_at_interventions
+# Files from 07_contrasts, 08_static_benchmark, 09_occupancy_at_interventions and 10_booster_feasibility
 
 File names end with the orderly ID of the task. Use the newest ID.
 
@@ -7,6 +7,7 @@ File names end with the orderly ID of the task. Use the newest ID.
 | 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | **Current** |
 | 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | **Current** |
 | 20261217-150535-6913fd9d (09) | Hospital occupancy at intervention dates, same 20 scenarios | **Current** |
+| 20261217-152954-3dcf4eea (10) | Booster feasibility (B2), the 18 vaccinated scenarios | **Current** |
 | 20261217-135702-ce4674e0 (07) | As 144222, without C2 vs C1 and the factorial | Still valid; replaced by 144222. Its decomposition and coverage files are identical to the new ones and were not copied again |
 | 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | **SUPERSEDED by D-005 (do not use the A2_scaled_by_age or contrast rows).** A2_scaled_by_age was run before infection seeding was scaled with population. A1 values remain valid |
 
@@ -18,6 +19,7 @@ Files:
 - `08_headline_static_benchmark_*`: B5, England, all ages, by period. `static_pct_change` is what the reference's rates per person by region and age predict for the scenario's population; `simulated_pct_change` is the model. `simulated_excess` = `static_excess` + `dynamic_excess`. `dynamic_share` is the dynamic part in % of the simulated excess, blank where the interval of the excess includes 0. For the share use `ratio_of_means`: the per-draw share is unstable when the excess is small (e.g. 2027).
 - `09_occupancy_values_*`: England beds occupied on each intervention date (general, ICU, and their sum `all_beds`), total and per 100,000; mean and 95% interval (no interval for `all_beds`).
 - `09_occupancy_contrasts_*`: each scenario against its references on those dates. Ratios are ratios of means, without intervals, because daily draws are not kept. `days_earlier_per_100k` (tightening measures only): days before the date at which the scenario reaches the reference's occupancy per 100,000; negative = later; blank = not within 60 days.
+- `10_booster_feasibility_*`: boosters in the schedule, by England age band and by region. `rolled_over_doses`: boosters that had to wait because nobody in the age band had had dose 2 and no booster; `rolled_over_at_end`: still waiting on 24 February 2022, so never given. `early_doses`: boosters given sooner after dose 2 than policy allowed (182 days, 91 days from 8 December 2021), assuming people are boosted in the order of their second doses (a lower bound). `delay_*`: the waiting that enforcing the interval within each age band would cause. `interval_*`: days from dose 2 to booster; negative = scheduled before dose 2.
 - `07_rt_england_*`: England Rt every 7 days, values and paired differences.
 - The full `scenario_summaries.csv` (all ages, periods and regions) stays in `draft/07_contrasts/<ID>/`, because it passes 5 MB with all scenarios.
 

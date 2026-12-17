@@ -436,3 +436,20 @@ Template:
 - Open questions for Thom and the planning chat: (1) rewrite the R3.2 argument. The letter in "Claude outputs/Letter_to_editor_revision_plan.docx" does not contain the claim (the email draft in the plan does); check that this is the version sent. It promises "how much sooner comparable pressure would have been reached", which this table gives; (2) are paired intervals needed for this table?
 - Outputs: handoff/09_occupancy_values_*, 09_occupancy_contrasts_* (20261217-150535-6913fd9d); README updated.
 - Next: B2 (booster roll-over); storyline checkpoint.
+
+## 2026-12-17: B2, booster feasibility (10_booster_feasibility)
+- Commits: 1f0cca3 09_occupancy_at_interventions (previous entry). Not committed yet: 10 and this entry.
+- Implements: B2; R1.3; Errors row 14.
+- Changed: src/10_booster_feasibility (new; base R only) checks the schedules from 02 for the 18 vaccinated scenarios, by region and age band: (1) boosters scheduled when nobody eligible is left in the band (they roll over); (2) boosters sooner after dose 2 than policy allowed (182 days, 91 days from 8 December 2021). analysis/prepare_07_contrasts.R also prepares 10 (07-09 configs unchanged). run.R calls 10.
+- Run: 10 20261217-152954-3dcf4eea, on 02 runs made today with the current code (20261217-152522-e26a7cf5 to -152858-6c351545).
+- Result, England:
+  - JCVI queue (A2_central, A3, A4 central, B1, C1): no roll-over at all. Too early: 0.00-0.64% of boosters in the 2027-2047 runs, 1.2% in B1.
+  - Observed allocation (A1, A2_observed, A2_scaled_by_age, A4 equivalents, B3): 0.12-0.15% roll over (37-55k), all in 75-79-year-olds, where observed boosters slightly exceed second doses.
+  - Younger first (C2, C3, C4): MATERIAL. Roll over: C2 2.26M (7.2%), C3 0.97M (2.7%), C4 1.86M (5.9%). Never given by 24 February 2022: C2 1.82M, C3 0.71M, C4 1.33M. Too early: 9%, 18%, 20%. In C2 it is at ages 60-69 (65-69: 1.89M of 3.00M roll over).
+- Cause: the booster queue uses each band's booster ceiling, whether or not the band has had second doses. Under Q2, people aged 50-69 get second doses late or never, but boosters are still set aside for them.
+- Tests: an independent count of intervals gives the same numbers. Model output agrees: C2 delivers 94.6% of scheduled boosters in England (49% at 65-69), A2_central 100.1%, A1 100.5%; in the South West C2 follows the predicted limit (65-69 on 15 January 2022: feasible 73,218, model 71,789).
+- Consequence: C2, C3 and C4 waste 2-6% of the booster supply, which A2_central and C1 do not. Younger-first is therefore handicapped in C2 vs C1 and C3 vs A2_central; some of its extra admissions and deaths may come from this. Size not yet known. Nothing else in the results is affected.
+- Deviations: the interval rule is from general knowledge of UK policy (6 months from September 2021, 3 months from 8 December 2021) and needs a source before it is cited.
+- Open question for Thom and the planning chat: the plan says to run a constrained version if roll-over is material. Proposal: for the queue, schedule boosters only for people who have had dose 2, and pass the rest to the next band in the queue. JCVI scenarios should be unchanged (no roll-over); C2, C3 and C4 would be re-run (21 tasks of 03). This needs a decision (D-006): sircovid's scheduler cannot do it, so it needs a small booster allocation of our own in build_schedule(), and D-003 says not to copy sircovid internals. Until then, treat the Module C younger-first results as provisional.
+- Outputs: handoff/10_booster_feasibility_20261217-152954-3dcf4eea.csv; README updated.
+- Next: decision on D-006; storyline checkpoint; inputs for D1, E1-E4, G1, G2.
