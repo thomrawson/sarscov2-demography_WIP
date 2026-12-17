@@ -14,3 +14,6 @@ draft
 
 # SLURM job scripts and logs from BMRC_submit.sh
 slurm_outputs
+
+# Source PDFs of published papers (copyright, size)
+papers/

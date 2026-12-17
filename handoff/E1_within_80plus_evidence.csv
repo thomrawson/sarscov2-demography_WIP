@@ -1,4 +1,4 @@
-"band","population_mid2020","share_2020_pct","population_2047","share_2047_pct","cocin_admissions","cocin_deaths_28d","cocin_HFR","ons_covid_deaths_2020","gradient_admissions_per_capita","gradient_HFR","gradient_deaths_per_capita","gradient_p_G_D_derived","gradient_p_ICU","levin_IFR_pct","brazeau_IFR_pct"
-"80-84",1433493,51.12,2563090,48.11,5916,1491,0.252,13242,1,1,1,1,1,10.64,5.71
-"85-89",869375,31,1681177,31.56,5215,1445,0.2771,14253,1.453,1.099,1.775,1.372,0.686,19.44,8.9
-"90+",501541,17.88,1082971,20.33,3852,1249,0.3242,15155,1.861,1.287,3.271,2.396,0.471,40.11,17.36
+"band","population_mid2020","share_2020_pct","population_2047","share_2047_pct","ons_covid_deaths_2020","nonhospital_share","community_deaths","hospital_deaths","hospital_fatality_cocin","implied_admissions","implied_severe","severe_per_head_rel","p_G_D_among_severe","p_ICU_rel","cocin_admissions","cocin_adm_per_head_rel","implied_adm_per_head_rel"
+"80-84",1433493,51.12,2563090,48.11,13242,0.3297,4365,8877,0.252,35221,39586,1,0.1103,1,5916,1,1
+"85-89",869375,31,1681176,31.56,14253,0.4041,5760,8493,0.2771,30650,36410,1.5166,0.1582,0.686,5215,1.453,1.435
+"90+",501541,17.88,1082971,20.33,15155,0.4994,7568,7587,0.3242,23398,30966,2.2358,0.2444,0.471,3852,1.861,1.899

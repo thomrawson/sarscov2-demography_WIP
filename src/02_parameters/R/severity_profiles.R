@@ -25,42 +25,63 @@ severity_death_rows <- c("p_H_D", "p_ICU_D", "p_W_D", "p_G_D")
 severity_icu_rows <- "p_ICU"
 
 
-## E1: how severity rises with age inside the 80+ group, relative to 80-84.
-## Sources and arithmetic are set out in handoff/E1_verification_guide.md.
-##   p_H     hospital admissions per head, England: CO-CIN/ISARIC4C (SAGE paper
-##           S1087, Table 1, both sexes) over ONS mid-2020 population
-##   p_*_D   death within 28 days of admission, same table (25.2, 27.7, 32.4%)
-##   p_G_D   death outside hospital: the only derived gradient. Chosen so that
-##           p_H x [p_G_D + (1 - p_G_D) x hospital fatality] reproduces the
-##           observed gradient in all registered COVID-19 deaths per head
-##           (ONS 2020, U07.1 + U07.2: 1.00 / 1.78 / 3.27). Varying the assumed
-##           2020 level of p_G_D from 0.2 to 0.6 moves the multiplier only
-##           between 1.032 and 1.024.
-##   p_ICU   triage to intensive care FALLS with age: the fitted multiplier
-##           drops from 0.402 at 75-79 to 0.107 at 80+. No within-80+ data, so
-##           the log slope fitted over 65-69 to 75-79 is continued. Its effect
-##           on deaths is small, because people not triaged to intensive care
-##           enter the general ward, where the fitted death probability is
-##           similar.
-## Cross-check (not used as inputs): the 90+ / 80-84 death ratio is 3.27 in
-## these English data, 3.04 in Brazeau et al. (2022) and 3.77 in Levin et al.
-## (2020). O Driscoll et al. (2021) and Knock et al. (2021) both treat 80+ as
-## one group and so cannot inform the split.
+## E1: severity within the 80+ group, by five-year band. Sources and the
+## arithmetic are set out in handoff/E1_verification_guide.md.
+##
+## The model has one 80+ group. Its parameters sit in a pathway: a severe case
+## either dies in the community (p_G_D) or is admitted (1 - p_G_D), and an
+## admitted case dies with the pathway probability (p_H_D etc.) or is triaged
+## to intensive care (p_ICU). So the band-level quantities below are the ones
+## the model actually needs, and each multiplier is a weighted mean over the
+## bands using THAT parameter's own denominator: population for p_H, severe
+## cases for p_G_D, admissions for the death and ICU rows. With this weighting
+## the aggregate admission and death risks of the 80+ group shift by exactly
+## the amount measured in the data.
+##
+## severity_80plus_severe   severe disease per head, relative to 80-84.
+##   Severe = admissions + community deaths. Community deaths are ONS deaths
+##   involving COVID-19 (England, 2020) times the share occurring outside
+##   hospital; admissions are the remaining deaths divided by the hospital
+##   fatality below. Cross-check: this implies admissions per head of
+##   1.00/1.44/1.90, against 1.00/1.45/1.86 observed in CO-CIN. The CO-CIN
+##   admission counts are not used as inputs, so that is an independent check.
+## severity_80plus_p_G_D    share of severe cases dying outside hospital, from
+##   the ONS place-of-occurrence table. That table has only 65-74, 75-84 and
+##   85+ (33.0, 40.4 and 49.9% non-hospital at ages 82, 87 and 93), so the
+##   three values are read off a logit-linear fit through those points; the
+##   CO-CIN cross-check above is what validates the interpolation.
+## severity_80plus_hosp_fatality  death within 28 days of admission, CO-CIN
+##   (SAGE paper S1087, Table 1, both sexes): 25.2, 27.7 and 32.4%.
+## severity_80plus_icu      triage to intensive care FALLS with age: the fitted
+##   multiplier drops from 0.402 at 75-79 to 0.107 at 80+. There are no
+##   within-80+ data, so the log slope fitted over 65-69 to 75-79 is continued.
+##   Its effect on deaths is small, because people not triaged to intensive
+##   care enter the general ward, where the fitted death probability is similar.
+##
+## Cross-check, not used as inputs: the 90+ / 80-84 ratio in deaths per head is
+## 3.27 in these English data, 3.04 in Brazeau et al. (2022) and 3.77 in Levin
+## et al. (2020). O Driscoll et al. (2021) and Knock et al. (2021) both treat
+## 80+ as one group and so cannot inform the split.
+##
+## Exactness: the construction reproduces the measured shifts exactly when the
+## model's own fitted p_G_D for 80+ matches the data (0.15). The fitted value
+## is about 0.16 from July 2020 onwards, where the delivered shifts are
+## admissions 1.019 and deaths 1.036 against targets of 1.019 and 1.036, but
+## about 0.36 before May 2020, where they are 1.009 and 1.039. The first wave
+## therefore gets somewhat less than the full admissions effect. Fixed
+## multipliers cannot avoid this, because the fitted probability is
+## time-varying.
 severity_80plus_bands <- c("80-84", "85-89", "90+")
-severity_80plus_gradient <- rbind(
-  p_H     = c(1, 1.453, 1.861),
-  p_G_D   = c(1, 1.372, 2.396),
-  p_H_D   = c(1, 1.099, 1.287),
-  p_ICU_D = c(1, 1.099, 1.287),
-  p_W_D   = c(1, 1.099, 1.287),
-  p_ICU   = c(1, 0.686, 0.471))
-colnames(severity_80plus_gradient) <- severity_80plus_bands
+severity_80plus_severe <- c(1, 1.5166, 2.2358)
+severity_80plus_p_G_D <- c(0.1103, 0.1582, 0.2444)
+severity_80plus_hosp_fatality <- c(0.2520, 0.2771, 0.3242)
+severity_80plus_icu <- c(1, 0.686, 0.471)
 
 
-## The 80+ multiplier is the severity implied by the scenario population mix
-## within 80+, divided by the severity implied by the 2020 mix, so it is
-## exactly 1 for the 2020 population (D-004 amendment): B1 is then a valid 2020
-## counterpart and no separate E1_2020 run is needed.
+## The multipliers are the severity implied by the scenario mix within 80+
+## divided by the severity implied by the 2020 mix, so they are exactly 1 for
+## the 2020 population (D-004 amendment): B1 is then a valid 2020 counterpart
+## and no separate E1_2020 run is needed.
 severity_multipliers_80plus <- function(region, population_assumptions,
                                         population_year) {
   split <- readRDS("ONS_population_80plus.rds")
@@ -83,8 +104,21 @@ severity_multipliers_80plus <- function(region, population_assumptions,
     mix(population_assumptions, population_year)
   }
 
-  m <- apply(severity_80plus_gradient, 1,
-             function(g) sum(mix_scenario * g) / sum(mix_2020 * g))
+  severe <- severity_80plus_severe
+  admitted <- severe * (1 - severity_80plus_p_G_D)
+  ## weighted mean of a band-level quantity, using its own denominator
+  ratio <- function(value, denominator) {
+    f <- function(w) sum(w * denominator * value) / sum(w * denominator)
+    f(mix_scenario) / f(mix_2020)
+  }
+  m <- list(
+    p_H = sum(mix_scenario * severe) / sum(mix_2020 * severe),
+    p_G_D = ratio(severity_80plus_p_G_D, severe),
+    p_H_D = ratio(severity_80plus_hosp_fatality, admitted),
+    p_ICU_D = ratio(severity_80plus_hosp_fatality, admitted),
+    p_W_D = ratio(severity_80plus_hosp_fatality, admitted),
+    p_ICU = ratio(severity_80plus_icu, admitted))
+
   message(sprintf("  - 80+ severity reweighted for its age mix (90+ share %s)",
                   paste(sprintf("%.1f%%", 100 * c(mix_2020[3], mix_scenario[3])),
                         collapse = " -> ")))
