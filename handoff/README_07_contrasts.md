@@ -4,6 +4,7 @@ File names end with the 07_contrasts orderly ID. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
+| 20261217-135702-ce4674e0 | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding) | **Current** |
 | 20261216-183927-21862f7f | A1, A2_scaled_by_age (2,000 iterations, 7 regions) | **SUPERSEDED by D-005 (do not use the A2_scaled_by_age or contrast rows).** A2_scaled_by_age was run before infection seeding was scaled with population. A1 values remain valid |
 
 Files:
@@ -21,6 +22,6 @@ Columns:
 - `mean`, `median`, `cri_lower`, `cri_upper`: over 2,000 draws; the interval is 95%.
 - `pr_above_null`: share of draws in which the scenario is above the reference.
 - `ratio_of_means`: use where ratio is blank (some reference draws are zero, e.g. deaths in children).
-- `link` in the decomposition: until B3 has run, size and age composition are one link (`size_and_composition`). `pct_of_total` needs A2_central and is blank until then.
+- `link` in the decomposition: `size` + `age_composition` = `size_and_composition`; adding `vaccine_supply_and_timing` gives `total_vs_observed_2020`. `pct_of_total` is the share of that total.
 
 `mc_check_summary.csv` and `mc_check_daily_edges.csv`: the 2,000 vs 50,000 iteration check; read them with the 2026-12-16 entries in `docs/progress_log.md`.

@@ -351,3 +351,40 @@ Template:
 - To check: in 20 South West draws of A2_scaled_by_age the change is small (admissions -0.7%, hospital deaths -0.3%, all deaths 0.0%), unlike B3. A 200-draw test in two regions is running; until it reports, do not assume that D-005 raises the ageing effect on deaths.
 - Deviations: none. Open questions: none.
 - Next: Thom cancels the superseded BMRC jobs and relaunches; B5.
+
+## 2026-12-16: D-005 effect confirmed in the aged population (200 draws)
+- Commits: none yet (this entry and the table to go in the next docs commit).
+- Closes the "To check" item in the previous entry: the near-zero change in 20 South West draws was noise.
+- Test: A2_scaled_by_age with scaled vs 2020-based seeding; 200 draws, same posterior rows and random seeds; bootstrap 95% interval for the mean over draws. Whole period:
+  - South West: admissions +3.3% (2.3, 4.4); hospital deaths +6.5% (4.7, 8.2); all deaths +7.2% (5.4, 9.1). Excess over A1 in all deaths: +57.6% before, +69.0% after.
+  - Midlands: admissions +2.5% (2.0, 3.1); hospital deaths +3.9% (3.0, 4.8); all deaths +4.7% (3.8, 5.6). Excess over A1 in all deaths: +51.1% before, +58.2% after.
+- By period: higher before June 2021 and in Omicron, but 3-5% lower in Delta (admissions and deaths). The by-period decomposition will shift, not only the totals.
+- D-005's statement that the correction increases the estimated ageing effect on deaths is supported for A2_scaled_by_age in these two regions. England and the central scenario await the production runs.
+- Note: 20-draw dev runs are too noisy for differences of a few percent; use at least 200 draws for those.
+- Outputs: handoff/D005_seeding_A2_scaled_by_age_200_draws.csv.
+- Deviations: none. Open questions: none.
+
+## 2026-12-17: 19 production scenarios checked; first full 07_contrasts (20 scenarios)
+- Commits: none yet (this entry, the previous one and the handoff files to go in the next docs commit).
+- Implements: plan Module A, B1, B3, B4, Module C (runs complete); D-004 items 1, 2, 4, 6; D-005.
+- Runs: 19 06 runs from BMRC, 20261217-111704-3f4dce3e to 20261217-112016-fd7477c0; A1 is 20261216-181621-91f791be. 07 20261217-135702-ce4674e0.
+- Checks, all passed:
+  - 2,000 draws, 1,000 posterior rows, 7 regions + England in each run; no missing or negative values; parameters match scenarios.csv; per-draw England = sum of regions.
+  - D-005 seeding: local runs of the current code (South West) reproduce BMRC iteration 1 exactly (all 440 values) for A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central and C2. Scenarios sharing a population are identical up to 25 Nov 2020, before vaccination, which covers the rest of the principal, low and high groups.
+  - B3 (size only) per 100,000 vs A1: 1.00 for admissions (0.96, 1.05) and all deaths (0.93, 1.08).
+- Central scenario, England: 689,419 admissions, 170,806 hospital deaths, 254,598 all deaths. Submission: 674,004 and 164,977. D-001 and D-002 expected a fall; the net change is a rise of 2.3% and 3.5%.
+- Headline, A2_central, % change (95% interval). vs B1 (same rule): admissions +47.3 (40.7, 53.8), hospital deaths +59.1 (47.6, 71.5), all deaths +63.9 (51.5, 77.1). vs A1: +43.6 (37.4, 49.9), +54.8 (43.9, 66.5), +59.9 (48.0, 72.7). Per 100,000 vs B1: ratio 1.29 admissions, 1.44 all deaths.
+- Decomposition of A2_central - A1 (share of total): admissions size 32%, age composition 45%, supply and timing 23%; all deaths 24%, 70%, 6%. Supply and timing is 44% of the Omicron admissions excess, and 71% and 60% of the excess in peak general beds in Delta and Omicron.
+- Rule error, B1 - A1, England: admissions -2.5% (-3.7, -1.3), all deaths -2.5% (-3.6, -1.4). South West is the largest region (-6.8%, -5.3%). By period it is not small: Delta admissions -18.9%, all deaths -23.3%; Omicron admissions +6.1%. So the Delta ageing effect on all deaths is +42% vs A1 but +85% vs B1.
+- Module C, England. Younger first (Q2) vs JCVI (Q1): under historic supply (C2 vs C1) infections -15.4%, peak general beds -20.9%, admissions +16.7%, all deaths +10.9%; under scaled supply (C3 vs A2_central) infections -4.4%, admissions +7.4%, all deaths +2.1%. Historic supply vs scaled, JCVI order (C1 vs A2_central): admissions +20.8%, all deaths +7.7%. Final dose-1 coverage under historic supply: C1 0-20% at ages 10-29; C2 27-28% at 50-59 and 35% at 60-64.
+- No vaccination (B4_2047 vs B4_2020): all deaths +57.3%, per 100,000 ratio 1.38, close to the 1.37 of A2_scaled_by_age vs A1.
+- B5 preview (scratch calculation, not yet a task): A1 regional age-specific rates x 2047 population give admissions +36.2%, hospital deaths +54.3%, all deaths +58.9%. Dynamic share of the A2_central excess: vs A1 17%, 1%, 1%; the same calculation vs B1 23%, 8%, 7%.
+- Interval widths: about 95% of the variance of the A2_central/B1 and B3/A1 ratios comes from the stochastic replicate, not the posterior row. This is why the size link is +14.2% (5.7, 23.1) for all deaths although growth is fixed at 13.9%.
+- Deviations: C2 vs C1 is not a registry contrast, so it is not in the 07 outputs.
+- Cache hazard: running 02 and then 03 in one R process makes 03 reuse the 2020-population contact matrix left by 02 (deaths roughly doubled in the aged population). 03 clears the cache only at its end. BMRC is not affected (separate jobs). Local dev 03 runs 20261217-140823-27b9d6f6, -141007-75eb7441, -141147-3b80db49, -141342-374db731, -141558-fa01e67b and -141728-d26c0eb2 were made this way and are INVALID; newer correct runs exist for the same parameters.
+- Open questions for Thom and the planning chat:
+  1. D-003's response text ("[6-7]% lower", "about one eighth the size of the ageing effect") came from the South West. England: 2.5%, about 1/17 of the effect on admissions and 1/24 on all deaths. By period the two references disagree, most in Delta. Which one leads in the by-period decomposition?
+  2. Add C2 vs C1 and the supply x allocation interaction to 07_contrasts?
+  3. How to describe the intervals: as run-to-run variation of one epidemic plus parameter uncertainty (as now)?
+- Outputs: handoff/07_headline_contrasts_*, 07_decomposition_*, 07_coverage_summary_*, 07_rt_england_* (20261217-135702-ce4674e0); README updated. scenario_summaries.csv (17 MB) stays in draft/07_contrasts/.
+- Next: B5 as a task; cache fix; occupancy at intervention dates; storyline checkpoint; then inputs for D1, E1-E4, G1, G2.
