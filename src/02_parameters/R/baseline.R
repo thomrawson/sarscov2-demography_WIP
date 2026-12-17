@@ -263,6 +263,19 @@ create_baseline <- function(region, date, restart_date,
     stopifnot(nrow(population_SET) == 1)
     population_SET <- as.integer(round(population_SET))
     
+  } else if(population_assumptions %in% c("ONS_NHS_region_old_age",
+                                          "ONS_NHS_region_young_age")){
+    ## G1, G2: ONS age-structure variants, built in 00_population_projections
+    population_SET <- readRDS("ONS_population_projections.rds")
+    population_SET %>% 
+      filter(scenario == population_assumptions) %>%
+      filter(AREA == region) %>%
+      filter(year == population_year) %>%
+      select(-c("AREA", "CODE", "scenario", "year"))-> population_SET
+    stopifnot(names(population_SET) == expected_age_cols)
+    stopifnot(nrow(population_SET) == 1)
+    population_SET <- as.integer(round(population_SET))
+    
   } else if(population_assumptions == "ONS_NHS_region_size_only"){
     ## B3: the 2020 age structure scaled to the region's total in the
     ## principal projection, so only population size changes

@@ -10,3 +10,10 @@ https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/popul
 There's lots of sensitivities, and the "migration category variant edition" is the principle estimate, as discussed here:
 https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/methodologies/methodologyusedtoproducethe2022basedsubnationalpopulationsprojectionsforengland#variant-subnational-population-projections
 
+Old- and young-age-structure variants (scenarios G1, G2), added 2026-12-17:
+en_lhl (old age structure), en_hlh (young age structure) and en_ppu (migration category variant) machine-readable files,
+from en.zip, 2022-based edition (a 2024-based edition also exists; not used, to match the regional data):
+https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/datasets/z3zippedpopulationprojectionsdatafilesengland
+Variant definitions:
+https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/methodologies/nationalpopulationprojectionsvariantprojections2022based
+These exist for England only. script.R applies the national ratio (variant / migration category variant) by age band to each NHS region.

@@ -19,3 +19,6 @@ resources:
   - ONS_data_sheets/popprojla5yrlow22based.xls
   - ONS_data_sheets/popprojla5yrzeronet22based.xls
   - ONS_data_sheets/LTLA_to_Region.csv
+  - ONS_data_sheets/en_ppu_machine_readable.xlsx
+  - ONS_data_sheets/en_lhl_machine_readable.xlsx
+  - ONS_data_sheets/en_hlh_machine_readable.xlsx

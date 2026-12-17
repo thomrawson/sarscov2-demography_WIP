@@ -240,6 +240,53 @@ population_wide <- population_wide %>%
 ONS_forecasts <- rbind(ONS_forecasts, population_wide)
 
 
+######################################################
+# Old- and young-age-structure variants (G1, G2)
+## ONS publishes these for England only, not by region (the regional variants
+## differ only in migration). The national ratio variant / migration category
+## variant, by age band and year, is applied to every NHS region. The migration
+## category variant is the denominator because it is what our regional central
+## projection is ("ONS_NHS_region_principal"): the regions then sum to the
+## published England variants.
+##   ppu  migration category variant
+##   lhl  old age structure: low fertility, high life expectancy, low migration
+##   hlh  young age structure: high fertility, low life expectancy, high migration
+age_cols <- c(paste0(seq(0, 75, 5), "-", seq(4, 79, 5)), "80+")
+projection_years <- c(2027, 2032, 2037, 2042, 2047)
+
+read_england_variant <- function(code) {
+  x <- read_excel(sprintf("ONS_data_sheets/en_%s_machine_readable.xlsx", code),
+                  sheet = "Population")
+  ## single years of age, then "105 - 109" and "110 and over"
+  age <- as.integer(sub("\\D.*$", "", trimws(x$Age)))
+  stopifnot(!anyNA(age), setequal(x$Sex, c("Females", "Males")))
+  band <- factor(age_cols[pmin(age %/% 5, 16) + 1], levels = age_cols)
+  ## age band x year, both sexes
+  sapply(setNames(projection_years, projection_years),
+         function(y) tapply(as.numeric(x[[as.character(y)]]), band, sum))
+}
+
+england_central <- read_england_variant("ppu")
+central <- filter(ONS_forecasts, scenario == "ONS_NHS_region_principal")
+stopifnot(nrow(central) == 7 * length(projection_years))
+
+## The regional central projection must be the same projection as "ppu"
+for (y in projection_years) {
+  regional_sum <- colSums(central[central$year == y, age_cols])
+  stopifnot(all(abs(regional_sum / england_central[, as.character(y)] - 1) < 1e-4))
+}
+
+variants <- c(ONS_NHS_region_old_age = "lhl", ONS_NHS_region_young_age = "hlh")
+for (v in names(variants)) {
+  ratio <- read_england_variant(variants[[v]]) / england_central
+  population_wide <- central
+  population_wide[, age_cols] <-
+    central[, age_cols] * t(ratio[age_cols, as.character(central$year)])
+  population_wide$scenario <- v
+  ONS_forecasts <- rbind(ONS_forecasts, population_wide)
+}
+
+
 ## Output final dataframe
 dir.create("outputs")
 saveRDS(ONS_forecasts, "outputs/ONS_population_projections.rds")

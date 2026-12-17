@@ -478,3 +478,22 @@ Template:
 - For the planning chat: (1) the amendment and the SI plan call the interval "the main cause" of unused boosters; for C2 that is true of the increase, not of the total. (2) The amendment says the C2 - C4 contrast shifts by about 2.5 percentage points; in the South West it is 7 points (+179% to +172%), or 2.5% of the ratio.
 - Outputs (handoff/): 10_booster_feasibility_20261217-163531-f6036b71.csv and -160857-9cc2b8f2.csv, D006_schedule_regression.csv, D006_south_west_100_draws.csv; README updated.
 - Next: Thom pushes and runs the nine scenarios on BMRC (63 tasks of 03); then 07, 08, 09 and 10 again.
+
+## 2026-12-17: Old- and young-age-structure populations (G1, G2)
+- Commits: b8897f5 D-006 (previous entry); (this entry's commit) G1 and G2.
+- Implements: plan Module G; reviewer comment R1.17.
+- Source: ONS 2022-based national projections, England machine-readable files (URL in src/00_population_projections/notes.txt): old age structure (low fertility, high life expectancy, low migration), young age structure (the reverse). ONS has no regional version; its regional variants differ only in migration. A 2024-based edition exists and is not used, to match the regional data.
+- Changed:
+  - src/00_population_projections: two new populations, ONS_NHS_region_old_age and ONS_NHS_region_young_age, for 2027-2047. National ratio to the central projection by age band, applied to each NHS region. Three ONS files added (1.7 MB each).
+  - src/02_parameters/R/baseline.R: accepts the two new population options.
+  - scenarios.csv: G1 and G2 set to ready.
+- Deviation (agreed with Thom): the plan says variant / principal. The denominator used is ONS's migration category variant, because that is what our regional central projection ("ONS_NHS_region_principal") is: the regions sum to it within 1e-7, but differ from the national principal by up to 3% by age band.
+- Tests (00 20261217-170544-fe5850ed):
+  - Existing populations in the 00 output identical to 20260330-172642-4e0f6d41. 02 parameters for A1, B1, A2_central and A4_low_central identical to before.
+  - The seven regions sum to the published England variants by age band in 2047 (largest relative difference 4e-8).
+  - 02 runs for all regions and 03 for the South West (20 draws), for both scenarios; the contact matrix differs from the 2020 one, as it should.
+- England 2047, central / G1 / G2: population 64.4M / 58.8M / 71.2M; aged 65+ 22.9% / 25.1% / 20.6%; aged 80+ 5.33M / 5.43M / 5.17M.
+- South West, 20 draws, against A2_central (a check that it runs, too noisy to interpret): all deaths G1 +11% (-7, 38), G2 +2% (-17, 30).
+- To note for the write-up: (1) the variants mostly change the number of younger people and the total population, so they do not isolate age composition. (2) Vaccine supply scales with total population, so G1 has 9% fewer doses than the central scenario for 2% more people aged 80+, and G2 the reverse. (3) One national ratio for all regions: regional differences in the variants are not captured.
+- Outputs (handoff/): 00_age_structure_variants_2047_20261217-170544-fe5850ed.csv (region x age band).
+- Next: after the nine D-006 runs finish, Thom pulls on BMRC, runs 00_population_projections there once, then submits "G1,G2" (14 tasks of 03). 07-09 are regenerated to include G1 and G2 only when their runs are back.
