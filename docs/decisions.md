@@ -494,3 +494,69 @@ Consequence: the Results, Abstract and Discussion need rewriting rather than ren
 result is stronger, not weaker, because the dominant term arises in the pre-vaccine first wave and
 cannot be explained away as a vaccine-scheduling artefact. Pablo should be told before the
 re-runs land.
+
+---
+
+## D-008 Reconnect contact matrix: treatment C primary, A as the reported sensitivity (2026-12-17, approved)
+
+**Background.** 57% of Reconnect's contacts (66,879) are aggregate "mass contact" reports carrying
+only a broad band (0-17, 18-64, 65-91), mostly at "other places". A contact matrix needs an age
+for each contact, so they must be dropped or placed. Claude Code tested three treatments
+(handoff/D1_contact_intensity_vs_polymod.csv, per-capita rate relative to POLYMOD):
+
+| Treatment | 70-74 | 75-79 | 80+ |
+|---|---|---|---|
+| A exact ages only (survey authors' approach) | 1.47 | 1.51 | 1.48 |
+| B all contacts, uniform within band | 1.12 | 1.34 | 1.44 |
+| C all contacts, empirical age mix within band | 1.25 | 1.31 | 1.09 |
+
+70-79 is robust across treatments. 80+ is not, and 80+ is the group the paper rests on.
+
+**Decision 1: build D1 on treatment C, and report A as a sensitivity.** B is rejected: spreading
+65-91 contacts uniformly by single year gives ages 80-91 about 44% of the band against a
+population share near 27%, so it over-weights the oldest. A discards 57% of real contacts
+unevenly by age (10-14-year-olds lose two-thirds of their contacts, over-80s only a quarter),
+which after normalisation inflates older ages relative to children.
+
+**Decision 2: C leads, not A.** Higher 80+ contact concentrates transmission in the
+highest-severity group, so A yields the *larger* ageing effect. Leading with C makes the headline
+the conservative number and A the "if anything, larger" sensitivity. A referee who prefers the
+survey authors' approach then only strengthens the result.
+
+**Decision 3: place the aggregate contacts deterministically, not by seeded random draw.** Split
+each aggregate contact fractionally across ages in its band, in the proportions observed among
+the exact-age contacts of that band. Same expectation as the seeded draw, no Monte Carlo noise,
+no seed to document, reproducible by anyone from the published data.
+
+**Decision 4: no unscaled run.** Normalising to POLYMOD's dominant eigenvalue is required, not
+stylistic: beta(t) was fitted with POLYMOD contacts, so dropping the normalisation changes R0, the
+baseline stops reproducing the observed epidemic, and the validated-replay property is lost. The
+comparison would confound a change of mixing structure with a change of R0, and the result (less
+contact gives a smaller epidemic) is arithmetic rather than a finding. Report the intensity
+instead: 8.87 contacts per participant against POLYMOD's 11.74, eigenvalue ratio 0.78. That is
+what R1.5 asks for and costs no runs.
+
+**Scope.** D1 on treatment C: 3 scenarios (D1_2020, D1_2020_jcvi, D1_2047), 21 jobs. Treatment A
+as sensitivity: the same-rule pair (D1_2047, D1_2020_jcvi) is sufficient, 14 jobs; the full set is
+21 if preferred.
+
+**Corrections required before anything is cited.**
+1. The claim that 80+ is "roughly 5% of the 65+ population" is wrong: it is about 27% (2.8M of
+   10.4M in England). B still over-weights the oldest, by about 1.6x rather than 9x.
+2. See the write-up requirements below: the intensity-versus-structure wording is the one that
+   must not be got wrong.
+
+**Write-up (also recorded in docs/writing_notes.md).**
+- State overall intensity and relative structure together, every time. Reconnect participants
+  aged 70-74 report 4.82 contacts a day against POLYMOD's 7.82: older people report *fewer*
+  contacts now. The normalised matrix puts 70-74 at 1.25x POLYMOD because overall intensity fell
+  about 22% and, within that smaller total, older adults hold a larger share than POLYMOD's
+  extrapolation assumed. Saying only that contemporary data show "higher contact among older
+  adults" contradicts the raw data and Referee 1's premise in R1.8, and will read as spin.
+- Report the Reconnect participant and contact counts by age in the R1.7 table, and say plainly
+  that 80+ (164 participants, 782 contacts) is the thinnest row and the one the paper leans on
+  hardest.
+- Quote POLYMOD's identical per-capita rate of 15.909 for 70-74, 75-79 and 80+ as a checkable
+  demonstration of the copying artefact being fixed (R1.7, R3.3).
+- Note in the Discussion that modelling a pandemic under contemporary contact intensity would
+  require re-fitting transmission, and is a separate study.

@@ -61,6 +61,8 @@ resources:
   - data/vaccine_efficacy_omicron.csv
   - data/vaccine_uptake.csv
   - data/support_severity.csv
+  - data/reconnect_participants.csv
+  - data/reconnect_contacts.csv
 
 depends:
   - 01_parsed_data:

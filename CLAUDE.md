@@ -19,7 +19,7 @@ and severity overrides and the vaccine schedule builder described in the plan.
 
 Thom splits the work between a planning chat on claude.ai (project manager) and you
 (implementation). The planning chat can read files in this repo folder but cannot run git or R.
-Three files carry information between the two:
+Four files carry information between the two:
 
 - `docs/decisions.md`: numbered decisions (D-001, D-002, ...) written from the planning side
   and approved by Thom. Read-only for you. If a decision conflicts with `revision_plan.md`, follow
@@ -36,6 +36,11 @@ Three files carry information between the two:
   `scenario_summaries.csv`. Orderly outputs stay in `draft/`/`archive/`; copy only what the
   planning chat needs into `handoff/`, as CSV under ~5 MB, with the source orderly ID in the
   file name or the log entry.
+- `docs/writing_notes.md`: written from the planning side. Read-only for you. It collects the
+  points that must appear in the manuscript, SI or referee responses, and the wording traps that
+  would misstate our own results, each tagged with the decision it comes from. You do not act on
+  it, but if a test or a result you produce contradicts something in it, or adds a point that
+  belongs there, say so in `docs/progress_log.md` and to Thom so the planning chat can update it.
 
 Thom only needs to tell the planning chat that a task is finished; it reads the log itself.
 `submission_orderly_ids.txt` (repo root) records which orderly runs produced each figure in the
@@ -87,8 +92,8 @@ first submission. Use it when a regression test needs the submitted results.
 7. Do not add random draws to the simulation loop without explicit seeds: dust seeds from R's
    RNG when `seed = NULL`, so any extra draw breaks the pairing between scenarios.
 8. No new package dependencies without asking. Match the existing tidyverse style.
-9. `docs/revision_plan.md` and `docs/decisions.md` are written from the planning side. Never edit
-   them. Report progress in `docs/progress_log.md`, in commit messages and to Thom.
+9. `docs/revision_plan.md`, `docs/decisions.md` and `docs/writing_notes.md` are written from the
+   planning side. Never edit them. Report progress in `docs/progress_log.md`, in commit messages and to Thom.
 
 ## Dev configuration (use for every test)
 

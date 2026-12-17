@@ -1,0 +1,21 @@
+"quantity","outcome","mean","lower","upper"
+"ageing ratio, POLYMOD (A2_central / B1)","infections",1.366,1.297,1.445
+"ageing ratio, POLYMOD (A2_central / B1)","admissions",1.645,1.461,1.892
+"ageing ratio, POLYMOD (A2_central / B1)","hospital_deaths",1.714,1.404,2.168
+"ageing ratio, POLYMOD (A2_central / B1)","all_deaths",1.772,1.423,2.282
+"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","infections",1.808,1.714,1.899
+"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","admissions",3.045,2.64,3.432
+"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","hospital_deaths",3.677,2.564,4.576
+"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","all_deaths",3.635,2.711,4.482
+"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","infections",1.936,1.765,2.154
+"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","admissions",3.679,3.068,4.515
+"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","hospital_deaths",4.939,4.137,6.141
+"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","all_deaths",5.09,4.333,5.985
+"Reconnect C / POLYMOD, 2020","infections",1.003,0.956,1.071
+"Reconnect C / POLYMOD, 2020","admissions",0.967,0.839,1.068
+"Reconnect C / POLYMOD, 2020","hospital_deaths",0.9,0.734,1.131
+"Reconnect C / POLYMOD, 2020","all_deaths",0.892,0.72,1.13
+"Reconnect A / POLYMOD, 2020","infections",1.1,1.018,1.17
+"Reconnect A / POLYMOD, 2020","admissions",1.311,1.152,1.504
+"Reconnect A / POLYMOD, 2020","hospital_deaths",1.272,1.02,1.607
+"Reconnect A / POLYMOD, 2020","all_deaths",1.227,1.021,1.557

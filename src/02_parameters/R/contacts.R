@@ -4,10 +4,16 @@
 ##   polymod            : no override; sircovid builds p$m itself (default)
 ##   polymod_via_hook   : test only. Default POLYMOD sent through the hook;
 ##                        must reproduce the unhooked run exactly
-##   reconnect          : Reconnect 2024-25 (D1), not built yet. Use the finest
-##                        older bands its participant counts support (at least
-##                        70-74 and 75+) and copy the top band to the model
-##                        groups above it
+##   reconnect          : Reconnect 2024-25 (D1, treatment C of D-008). All
+##                        contacts, with the aggregate ones placed across the
+##                        single years of their reported band in proportion to
+##                        the 2020 population of each year. Primary.
+##   reconnect_individual : Reconnect using only the individually reported
+##                        contacts, which are the ones carrying an exact age
+##                        (treatment A of D-008, the survey authors' own
+##                        approach). Reported sensitivity; it gives older ages
+##                        more weight than treatment C and so a larger ageing
+##                        effect, which is why C leads
 ##   flu_susceptibility : POLYMOD with age-specific susceptibility on the
 ##                        rows (E4), not built yet
 ##
@@ -21,7 +27,114 @@
 ## participants aged 70-74, 8 aged 75-79 and none aged 80+.
 
 contact_assumption_options <- c("polymod", "polymod_via_hook", "reconnect",
-                                "flu_susceptibility")
+                                "reconnect_individual", "flu_susceptibility")
+
+
+## Reconnect 2024-25 UK social contact survey (D1).
+##   Jarvis et al., Reconnect: https://doi.org/10.5281/zenodo.16845074 (CC-BY-4.0)
+##   code: https://github.com/cmmid/reconnect_uk_social_contact_survey
+## data/reconnect_participants.csv  part_id, part_age (13,238 participants)
+## data/reconnect_contacts.csv      part_id and either an exact contact age or
+##                                  the reported band (117,472 contacts)
+##
+## 50,593 contacts (43%) were reported individually and carry an exact age.
+## The other 66,879 were reported in aggregate and carry only a broad band
+## (0-17, 18-64 or 65-91), mostly at "other places". The survey's own
+## age-structured matrices use the exact ages only; that drops 57% of real
+## contacts, and unevenly, because older participants reported a far larger
+## share of their contacts individually (73% at 80+ against 34% at 10-14).
+## After normalisation that inflates older ages, so D-008 places the aggregate
+## contacts instead (treatment C) and keeps the authors' approach as a
+## sensitivity (treatment A).
+##
+## The placement is a deterministic fractional split, not a random draw: each
+## aggregate contact contributes a fraction of itself to every model age band
+## overlapping its reported band. A seeded draw would have the same
+## expectation but adds Monte Carlo noise, and any draw from R's RNG inside the
+## pipeline risks the posterior pairing between scenarios (rule 7).
+reconnect_bands <- c("0-17", "18-64", "65-91")
+
+## Population of each single year of age, England 2020: uniform within each
+## five-year model band, and for 80+ the ONS 80-84 / 85-89 / 90+ split, with
+## 90+ spread over ages 90-99. Used to weight the within-band placement.
+reconnect_population_by_year <- function() {
+  age_bins <- sircovid:::sircovid_age_bins()
+  n <- length(age_bins$start)
+  population <- rowSums(vapply(sircovid::regions("england"),
+                               function(r) sircovid:::sircovid_population(r),
+                               numeric(n)))
+  split <- readRDS("ONS_population_80plus.rds")
+  split <- split[split$scenario == "mid_2020" & split$year == 2020, ]
+  share <- tapply(split$population, split$band, sum)
+  share <- share / sum(share)
+  out <- setNames(numeric(100), as.character(0:99))
+  for (i in seq_len(n - 1)) {
+    out[as.character(age_bins$start[i]:age_bins$end[i])] <- population[i] / 5
+  }
+  out[as.character(80:84)] <- population[n] * share[["80-84"]] / 5
+  out[as.character(85:89)] <- population[n] * share[["85-89"]] / 5
+  out[as.character(90:99)] <- population[n] * share[["90+"]] / 10
+  stopifnot(abs(sum(out) - sum(population)) < 1)
+  out
+}
+
+
+## Total contacts reported by participants in model band i to model band j.
+## Age bands above the survey's top reported age are reached only through the
+## 65-91 band's population weights.
+reconnect_contact_counts <- function(treatment) {
+  age_bins <- sircovid:::sircovid_age_bins()
+  n <- length(age_bins$start)
+  band_of <- function(age) pmin(findInterval(age, age_bins$start), n)
+  participants <- read.csv("data/reconnect_participants.csv")
+  contacts <- read.csv("data/reconnect_contacts.csv")
+  stopifnot(!anyNA(participants$part_age), all(contacts$part_id %in% participants$part_id))
+
+  part_band <- band_of(participants$part_age)
+  n_participants <- tabulate(part_band, n)
+  band_of_contact <- part_band[match(contacts$part_id, participants$part_id)]
+  exact <- !is.na(contacts$cnt_age_exact)
+
+  counts <- matrix(0, n, n)
+  tab <- table(band_of_contact[exact], band_of(contacts$cnt_age_exact[exact]))
+  counts[cbind(as.integer(rownames(tab))[row(tab)],
+               as.integer(colnames(tab))[col(tab)])] <- as.vector(tab)
+
+  if (treatment == "all") {
+    weight <- reconnect_population_by_year()
+    reported <- paste(contacts$cnt_age_est_min, contacts$cnt_age_est_max)
+    for (b in unique(reported[!exact])) {
+      k <- !exact & reported == b
+      years <- do.call(seq, as.list(as.numeric(strsplit(b, " ")[[1]])))
+      w <- weight[as.character(years)]
+      ## fraction of one such contact falling in each model band
+      share <- tapply(w / sum(w), band_of(years), sum)
+      by_participant <- tabulate(band_of_contact[k], n)
+      for (j in names(share)) {
+        counts[, as.integer(j)] <- counts[, as.integer(j)] +
+          by_participant * share[[j]]
+      }
+    }
+  }
+  list(counts = counts, n_participants = n_participants)
+}
+
+
+## Per-capita transmission matrix (17 x 17) from contact counts, built exactly
+## as socialmixr::contact_matrix(symmetric = TRUE) does and verified against
+## it: mean contacts per participant, reciprocity-corrected with the survey
+## population, then divided by the population of the contacted group.
+reconnect_transmission_matrix <- function(population, treatment) {
+  age_bins <- sircovid:::sircovid_age_bins()
+  x <- reconnect_contact_counts(treatment)
+  m <- x$counts / x$n_participants
+  symmetric <- (m * population + t(m * population)) / (2 * population)
+  transmission <- sweep(symmetric, 2, population, "/")
+  nms <- sprintf("[%d,%d)", age_bins$start, age_bins$end)
+  dimnames(transmission) <- list(nms, nms)
+  stopifnot(all(is.finite(transmission)), all(transmission >= 0))
+  transmission
+}
 
 
 ## Per-capita transmission matrix (17 x 17), built exactly as
@@ -87,7 +200,9 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
   make_matrix <- switch(
     contact_assumptions,
     polymod_via_hook = function(pop) polymod_transmission_matrix(pop),
-    reconnect = stop("contact_assumptions 'reconnect' is not built yet (phase 3)"),
+    reconnect = function(pop) reconnect_transmission_matrix(pop, "all"),
+    reconnect_individual = function(pop)
+      reconnect_transmission_matrix(pop, "individual"),
     flu_susceptibility =
       stop("contact_assumptions 'flu_susceptibility' is not built yet (phase 3)"))
 
