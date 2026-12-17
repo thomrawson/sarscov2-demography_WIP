@@ -91,14 +91,22 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
     flu_susceptibility =
       stop("contact_assumptions 'flu_susceptibility' is not built yet (phase 3)"))
 
-  ## Normalise on the 2020 population, then apply to the scenario population
+  ## Both the matrix and the normalising factor are built on the 2020
+  ## population and then used unchanged for every population. This matches
+  ## what sircovid does in an unhooked run: sircovid_transmission_matrix()
+  ## is keyed by region and always built from sircovid_population(region), so
+  ## the projected scenarios hold the per-capita contact rates fixed and let
+  ## the population change (the projection method stated in the Methods).
+  ## Rebuilding the matrix on the scenario population instead would change
+  ## socialmixr's reciprocity correction (up to 35% element-wise here, and
+  ## -6% on the 2047 dominant eigenvalue), so the override would carry a
+  ## second mechanism and would no longer reproduce the unhooked run.
   population_ref <- sircovid:::sircovid_population(region)
-  population_scenario <- if (is.null(population)) population_ref else population
   m_polymod_ref <- polymod_transmission_matrix(population_ref)
   scale <- ngm_eigenvalue(m_polymod_ref, population_ref) /
     ngm_eigenvalue(make_matrix(population_ref), population_ref)
 
-  m <- scale * make_matrix(population_scenario)
+  m <- scale * make_matrix(population_ref)
   stopifnot(all(is.finite(m)), all(m >= 0))
   list(matrix = add_carehome_contacts(m), scale = scale)
 }
