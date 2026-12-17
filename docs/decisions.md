@@ -434,3 +434,63 @@ main cause, and task 10 must keep reporting "stuck with an ineligible group" sep
 
 **Scope.** Nine scenarios re-run: C2, C3, C4 plus the six above. 63 simulation jobs, then 07, 08,
 09 and 10 again.
+
+---
+
+## D-007 The "after Step 4" argument is withdrawn; concede the policy point openly (2026-12-17, approved)
+
+**Decision.** The revision no longer claims that most of the excess burden accrues after
+19 July 2021, when restrictions had been lifted. That claim is withdrawn from the plan, the
+response letter and the collaborator summary. It is replaced by the modelling objection alone,
+the occupancy evidence, and an open concession.
+
+**Why.** The first full decomposition (07 20261217-135702, England, A2_central vs A1) gives the
+excess by period:
+
+| Share of excess | pre_delta (to 31 May 21) | delta (Jun-Nov 21) | omicron (Dec 21-Feb 22) |
+|---|---|---|---|
+| Admissions | 53% | 13% | 34% |
+| All deaths | 82% | 8% | 11% |
+
+Four-fifths of the excess deaths fall in the period containing all three national lockdowns.
+Claude Code's cut at 19 July gives 36-41% of excess admissions and 16-19% of excess deaths after
+that date, consistent with the table. The claim is not rescuable by the pending re-runs.
+
+**The argument to use instead** (R3.2, R1.25), in three parts:
+1. The modelling objection, which was always the real reason and is unaffected: the fitted
+   transmission rate combines policy, behaviour and seasonality in one time-varying term estimated
+   against what happened. Re-timing interventions needs a behavioural model the data cannot
+   identify, so any adaptive-trigger result would report our assumptions, not evidence.
+2. Quantify the input such a policy would respond to: hospital occupancy on each date restrictions
+   were imposed or eased, both populations, with days-earlier-to-threshold (task 09).
+3. Concede the direction openly: because most of the excess accrues while restrictions were in
+   force, a responsive policy would plausibly have averted part of it, at the cost of acting
+   earlier or sustaining restrictions longer. The estimate is the burden ageing adds under the
+   policy actually followed, not an unavoidable burden. Frame the conclusion as burden that must
+   be either absorbed as illness or averted by additional restriction.
+
+**Nothing wrong has reached the journal.** The editor email in the plan was never sent; on
+Melinda's advice only a short query about Referee 2's missing report went on 16 December.
+Internal documents carrying the old claim (plan doc pushback table and email draft,
+docs/COVID2047_revision_plan_summary.docx) are corrected as part of this decision.
+
+**Related finding: the headline mechanism has changed** (provisional until B1 and A2_central
+finish re-running under D-006). Same decomposition, England, excess attributed by link:
+
+| Link | Admissions | All deaths |
+|---|---|---|
+| Population size | 32% | 24% |
+| Age composition | 45% | 70% |
+| Vaccine supply and timing | 23% | 6% |
+
+In the Delta period the vaccine supply and timing link is slightly negative for deaths, and 83%
+of the age-composition term is pre-Delta. The submitted paper's claim that vaccine allocation
+dilution is the primary driver, amplified during Delta, is not supported. This follows from
+D-001 to D-003, which removed a queue that had been under-vaccinating every age band by 3-16
+points and so inflated the apparent dilution effect. Note that this link is the JCVI queue
+against the scaled-by-age allocation, not the effect of vaccination as a whole; B4 measures that.
+
+Consequence: the Results, Abstract and Discussion need rewriting rather than renumbering. The
+result is stronger, not weaker, because the dominant term arises in the pre-vaccine first wave and
+cannot be explained away as a vaccine-scheduling artefact. Pablo should be told before the
+re-runs land.

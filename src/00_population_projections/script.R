@@ -254,13 +254,13 @@ ONS_forecasts <- rbind(ONS_forecasts, population_wide)
 age_cols <- c(paste0(seq(0, 75, 5), "-", seq(4, 79, 5)), "80+")
 projection_years <- c(2027, 2032, 2037, 2042, 2047)
 
-read_england_variant <- function(code) {
+read_england_variant <- function(code, bands = age_cols) {
   x <- read_excel(sprintf("ONS_data_sheets/en_%s_machine_readable.xlsx", code),
                   sheet = "Population")
   ## single years of age, then "105 - 109" and "110 and over"
   age <- as.integer(sub("\\D.*$", "", trimws(x$Age)))
   stopifnot(!anyNA(age), setequal(x$Sex, c("Females", "Males")))
-  band <- factor(age_cols[pmin(age %/% 5, 16) + 1], levels = age_cols)
+  band <- factor(bands[pmin(age %/% 5, length(bands) - 1) + 1], levels = bands)
   ## age band x year, both sexes
   sapply(setNames(projection_years, projection_years),
          function(y) tapply(as.numeric(x[[as.character(y)]]), band, sum))
@@ -287,6 +287,83 @@ for (v in names(variants)) {
 }
 
 
+######################################################
+# Within-80+ age split, for the E1 severity reweighting
+## The model has one 80+ group, so its fitted severity reflects the 2020 mix of
+## 80-84/85-89/90+. E1 reweights it for the mix in a projected population. The
+## projections hold the three bands separately (they are summed into 80+
+## above); the 2020 reference comes from the ONS mid-2020 estimates.
+split_bands <- c("80-84", "85-89", "90+")
+## the same bands as age_cols, but with 80+ split into three
+fine_age_cols <- c(age_cols[-length(age_cols)], split_bands)
+
+## ONS mid-2020 population estimates, England regions, single years of age
+mid_2020 <- read.csv("ONS_data_sheets/population_mid2020_80plus.csv")
+mid_2020 <- mid_2020[mid_2020$C_AGE_NAME != "All Ages", ]
+mid_2020$age <- suppressWarnings(as.integer(sub("Age ", "", mid_2020$C_AGE_NAME)))
+mid_2020$age[mid_2020$C_AGE_NAME == "Aged 90+"] <- 90L
+stopifnot(!anyNA(mid_2020$age), min(mid_2020$age) == 80)
+mid_2020$band <- split_bands[pmin((mid_2020$age - 80) %/% 5, 2) + 1]
+mid_2020$region <- LTLA_to_NHS_region$RGN21NM[
+  match(mid_2020$GEOGRAPHY_CODE, LTLA_to_NHS_region$RGN21CD)]
+stopifnot(!anyNA(mid_2020$region))
+mid_2020 <- aggregate(OBS_VALUE ~ region + band, mid_2020, sum)
+mid_2020 <- data.frame(scenario = "mid_2020", year = 2020L,
+                       region = mid_2020$region, band = mid_2020$band,
+                       population = mid_2020$OBS_VALUE)
+
+## The same three bands from each projection, before they are summed into 80+
+projected_80plus <- function(file, code_prefix, scenario) {
+  x <- read_excel(file, sheet = "Persons", skip = 3)
+  x <- x[startsWith(x$CODE, code_prefix) & x$`AGE GROUP` %in% split_bands, ]
+  if (code_prefix == "E4") {
+    x$region <- region_map[x$AREA]
+  } else {
+    x$region <- LTLA_to_NHS_region$RGN21NM[match(x$CODE, LTLA_to_NHS_region$LAD21CD)]
+  }
+  stopifnot(!anyNA(x$region))
+  out <- lapply(projection_years, function(y) {
+    agg <- aggregate(as.numeric(x[[as.character(y)]]) ~ x$region + x$`AGE GROUP`, FUN = sum)
+    names(agg) <- c("region", "band", "population")
+    data.frame(scenario = scenario, year = y, agg)
+  })
+  do.call(rbind, out)
+}
+
+ONS_80plus <- rbind(
+  mid_2020,
+  projected_80plus("ONS_data_sheets/popprojsicb5yrmigcat2322based.xls", "E4",
+                   "ONS_NHS_region_principal"),
+  projected_80plus("ONS_data_sheets/popprojla5yrlow22based.xls", "E0",
+                   "ONS_NHS_region_low_migration"),
+  projected_80plus("ONS_data_sheets/popprojla5yrhigh2022based.xls", "E0",
+                   "ONS_NHS_region_high_migration"))
+
+## The age-structure variants are a national ratio applied to the central
+## projection (above), so the same ratio applies within the 80+ bands
+england_central_fine <- read_england_variant("ppu", fine_age_cols)
+for (v in names(variants)) {
+  ratio <- read_england_variant(variants[[v]], fine_age_cols) / england_central_fine
+  x <- ONS_80plus[ONS_80plus$scenario == "ONS_NHS_region_principal", ]
+  x$population <- x$population *
+    ratio[cbind(x$band, as.character(x$year))]
+  x$scenario <- v
+  ONS_80plus <- rbind(ONS_80plus, x)
+}
+
+## Must agree with the 80+ column of the main output
+for (sc in unique(ONS_80plus$scenario[ONS_80plus$scenario != "mid_2020"])) {
+  for (y in projection_years) {
+    a <- ONS_80plus[ONS_80plus$scenario == sc & ONS_80plus$year == y, ]
+    b <- ONS_forecasts[ONS_forecasts$scenario == sc & ONS_forecasts$year == y, ]
+    stopifnot(abs(sum(a$population) / sum(b$`80+`) - 1) < 1e-8)
+  }
+}
+
+rownames(ONS_80plus) <- NULL
+
+
 ## Output final dataframe
 dir.create("outputs")
 saveRDS(ONS_forecasts, "outputs/ONS_population_projections.rds")
+saveRDS(ONS_80plus, "outputs/ONS_population_80plus.rds")

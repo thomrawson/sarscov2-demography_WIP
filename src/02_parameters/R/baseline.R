@@ -601,7 +601,8 @@ create_baseline <- function(region, date, restart_date,
   ## Contact-matrix and severity overrides (R/contacts.R, R/severity_profiles.R)
   contacts <- build_contact_matrix(contact_assumptions, region, population_SET)
   severity_multipliers <-
-    build_severity_multipliers(severity_assumptions, region, population_SET)
+    build_severity_multipliers(severity_assumptions, region, population_SET,
+                               population_assumptions, population_year)
   
   ## Initial seeding: seed 10 per million over 1 day (4 steps)
   initial_seed_size <- 10e-6 * population_seeded

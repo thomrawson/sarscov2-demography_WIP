@@ -5,6 +5,7 @@ artefacts:
       description: formatted ONS population projections
       filenames:
         - outputs/ONS_population_projections.rds
+        - outputs/ONS_population_80plus.rds
 
 
 packages:
@@ -22,3 +23,4 @@ resources:
   - ONS_data_sheets/en_ppu_machine_readable.xlsx
   - ONS_data_sheets/en_lhl_machine_readable.xlsx
   - ONS_data_sheets/en_hlh_machine_readable.xlsx
+  - ONS_data_sheets/population_mid2020_80plus.csv

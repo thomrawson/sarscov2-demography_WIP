@@ -1,0 +1,109 @@
+"DATE_NAME","GEOGRAPHY_NAME","GEOGRAPHY_CODE","C_AGE_NAME","OBS_VALUE"
+"2020","North East","E12000001","All Ages",2637426
+"2020","North East","E12000001","Age 80",16523
+"2020","North East","E12000001","Age 81",16068
+"2020","North East","E12000001","Age 82",15168
+"2020","North East","E12000001","Age 83",13920
+"2020","North East","E12000001","Age 84",12154
+"2020","North East","E12000001","Age 85",11231
+"2020","North East","E12000001","Age 86",9649
+"2020","North East","E12000001","Age 87",8543
+"2020","North East","E12000001","Age 88",7655
+"2020","North East","E12000001","Age 89",6567
+"2020","North East","E12000001","Aged 90+",22239
+"2020","North West","E12000002","All Ages",7380605
+"2020","North West","E12000002","Age 80",43181
+"2020","North West","E12000002","Age 81",41445
+"2020","North West","E12000002","Age 82",39125
+"2020","North West","E12000002","Age 83",35265
+"2020","North West","E12000002","Age 84",32040
+"2020","North West","E12000002","Age 85",28335
+"2020","North West","E12000002","Age 86",24445
+"2020","North West","E12000002","Age 87",21488
+"2020","North West","E12000002","Age 88",19415
+"2020","North West","E12000002","Age 89",16273
+"2020","North West","E12000002","Aged 90+",60009
+"2020","Yorkshire and The Humber","E12000003","All Ages",5468487
+"2020","Yorkshire and The Humber","E12000003","Age 80",32273
+"2020","Yorkshire and The Humber","E12000003","Age 81",30858
+"2020","Yorkshire and The Humber","E12000003","Age 82",29533
+"2020","Yorkshire and The Humber","E12000003","Age 83",26785
+"2020","Yorkshire and The Humber","E12000003","Age 84",24429
+"2020","Yorkshire and The Humber","E12000003","Age 85",21904
+"2020","Yorkshire and The Humber","E12000003","Age 86",19236
+"2020","Yorkshire and The Humber","E12000003","Age 87",16831
+"2020","Yorkshire and The Humber","E12000003","Age 88",14657
+"2020","Yorkshire and The Humber","E12000003","Age 89",12826
+"2020","Yorkshire and The Humber","E12000003","Aged 90+",46111
+"2020","East Midlands","E12000004","All Ages",4855469
+"2020","East Midlands","E12000004","Age 80",28619
+"2020","East Midlands","E12000004","Age 81",28121
+"2020","East Midlands","E12000004","Age 82",26133
+"2020","East Midlands","E12000004","Age 83",23614
+"2020","East Midlands","E12000004","Age 84",21146
+"2020","East Midlands","E12000004","Age 85",19267
+"2020","East Midlands","E12000004","Age 86",16871
+"2020","East Midlands","E12000004","Age 87",14880
+"2020","East Midlands","E12000004","Age 88",13446
+"2020","East Midlands","E12000004","Age 89",11456
+"2020","East Midlands","E12000004","Aged 90+",42853
+"2020","West Midlands","E12000005","All Ages",5931924
+"2020","West Midlands","E12000005","Age 80",35095
+"2020","West Midlands","E12000005","Age 81",34109
+"2020","West Midlands","E12000005","Age 82",31968
+"2020","West Midlands","E12000005","Age 83",29826
+"2020","West Midlands","E12000005","Age 84",26613
+"2020","West Midlands","E12000005","Age 85",23842
+"2020","West Midlands","E12000005","Age 86",20645
+"2020","West Midlands","E12000005","Age 87",18483
+"2020","West Midlands","E12000005","Age 88",16791
+"2020","West Midlands","E12000005","Age 89",14252
+"2020","West Midlands","E12000005","Aged 90+",52873
+"2020","East","E12000006","All Ages",6297779
+"2020","East","E12000006","Age 80",38055
+"2020","East","E12000006","Age 81",37201
+"2020","East","E12000006","Age 82",35405
+"2020","East","E12000006","Age 83",32636
+"2020","East","E12000006","Age 84",29440
+"2020","East","E12000006","Age 85",26987
+"2020","East","E12000006","Age 86",23756
+"2020","East","E12000006","Age 87",21078
+"2020","East","E12000006","Age 88",19179
+"2020","East","E12000006","Age 89",16456
+"2020","East","E12000006","Aged 90+",63110
+"2020","London","E12000007","All Ages",8867008
+"2020","London","E12000007","Age 80",32214
+"2020","London","E12000007","Age 81",30715
+"2020","London","E12000007","Age 82",29041
+"2020","London","E12000007","Age 83",26414
+"2020","London","E12000007","Age 84",24431
+"2020","London","E12000007","Age 85",21888
+"2020","London","E12000007","Age 86",19210
+"2020","London","E12000007","Age 87",17240
+"2020","London","E12000007","Age 88",15414
+"2020","London","E12000007","Age 89",12684
+"2020","London","E12000007","Aged 90+",51448
+"2020","South East","E12000008","All Ages",9225273
+"2020","South East","E12000008","Age 80",55994
+"2020","South East","E12000008","Age 81",54056
+"2020","South East","E12000008","Age 82",50624
+"2020","South East","E12000008","Age 83",46585
+"2020","South East","E12000008","Age 84",43194
+"2020","South East","E12000008","Age 85",38884
+"2020","South East","E12000008","Age 86",34469
+"2020","South East","E12000008","Age 87",31149
+"2020","South East","E12000008","Age 88",28267
+"2020","South East","E12000008","Age 89",24451
+"2020","South East","E12000008","Aged 90+",96242
+"2020","South West","E12000009","All Ages",5661990
+"2020","South West","E12000009","Age 80",38860
+"2020","South West","E12000009","Age 81",37402
+"2020","South West","E12000009","Age 82",35136
+"2020","South West","E12000009","Age 83",32618
+"2020","South West","E12000009","Age 84",29461
+"2020","South West","E12000009","Age 85",27054
+"2020","South West","E12000009","Age 86",23817
+"2020","South West","E12000009","Age 87",21714
+"2020","South West","E12000009","Age 88",19507
+"2020","South West","E12000009","Age 89",17183
+"2020","South West","E12000009","Aged 90+",66656

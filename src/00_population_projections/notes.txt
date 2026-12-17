@@ -17,3 +17,10 @@ https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/popul
 Variant definitions:
 https://www.ons.gov.uk/peoplepopulationandcommunity/populationandmigration/populationprojections/methodologies/nationalpopulationprojectionsvariantprojections2022based
 These exist for England only. script.R applies the national ratio (variant / migration category variant) by age band to each NHS region.
+
+Within-80+ split for the E1 severity reweighting, added 2026-12-17:
+population_mid2020_80plus.csv is the ONS mid-2020 population estimate for England regions by
+single year of age 80-89 plus 90+, downloaded from Nomis (ONS mid-year estimates, dataset NM_2002_1):
+https://www.nomisweb.co.uk/api/v01/dataset/NM_2002_1.data.csv?geography=TYPE480,2092957699&date=2020&gender=0&c_age=200,181...191&measures=20100&select=date_name,geography_name,geography_code,c_age_name,obs_value
+The projected splits come from the same ONS files as the main output, before the three bands are
+summed into 80+. See handoff/E1_verification_guide.md.

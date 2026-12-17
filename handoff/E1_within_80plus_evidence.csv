@@ -1,0 +1,4 @@
+"band","population_mid2020","share_2020_pct","population_2047","share_2047_pct","cocin_admissions","cocin_deaths_28d","cocin_HFR","ons_covid_deaths_2020","gradient_admissions_per_capita","gradient_HFR","gradient_deaths_per_capita","gradient_p_G_D_derived","gradient_p_ICU","levin_IFR_pct","brazeau_IFR_pct"
+"80-84",1433493,51.12,2563090,48.11,5916,1491,0.252,13242,1,1,1,1,1,10.64,5.71
+"85-89",869375,31,1681177,31.56,5215,1445,0.2771,14253,1.453,1.099,1.775,1.372,0.686,19.44,8.9
+"90+",501541,17.88,1082971,20.33,3852,1249,0.3242,15155,1.861,1.287,3.271,2.396,0.471,40.11,17.36

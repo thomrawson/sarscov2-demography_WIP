@@ -72,6 +72,7 @@ depends:
       id: latest
       use:
         ONS_population_projections.rds: outputs/ONS_population_projections.rds
+        ONS_population_80plus.rds: outputs/ONS_population_80plus.rds
 
 global_resources:
   global_util.R: rtm_inference/util_new.R

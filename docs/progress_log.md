@@ -497,3 +497,31 @@ Template:
 - To note for the write-up: (1) the variants mostly change the number of younger people and the total population, so they do not isolate age composition. (2) Vaccine supply scales with total population, so G1 has 9% fewer doses than the central scenario for 2% more people aged 80+, and G2 the reverse. (3) One national ratio for all regions: regional differences in the variants are not captured.
 - Outputs (handoff/): 00_age_structure_variants_2047_20261217-170544-fe5850ed.csv (region x age band).
 - Next: after the nine D-006 runs finish, Thom pulls on BMRC, runs 00_population_projections there once, then submits "G1,G2" (14 tasks of 03). 07-09 are regenerated to include G1 and G2 only when their runs are back.
+
+## 2026-12-17: E1, 80+ severity reweighted for its internal age mix
+- Commits: 4753056 G1/G2 (previous entry); (this entry's commit) E1.
+- Implements: plan Module E (E1), codebase change 9; reviewer comment R1.9; D-004 amendment (E1 references).
+- What it does: the model has one 80+ group, so its fitted severity reflects the 2020 mix of 80-84/85-89/90+. E1 multiplies the 80+ entry of six severity rows by the severity implied by the scenario's own within-80+ mix divided by the severity implied by the 2020 mix. The multiplier is therefore exactly 1 for the 2020 population, so B1 is a valid 2020 counterpart and no E1_2020 run is needed.
+- Gradients within 80+ (80-84 / 85-89 / 90+), one per parameter, not a single scalar:
+  - p_H 1.00/1.45/1.86, from CO-CIN admissions per head (SAGE paper S1087 Table 1, both sexes) over ONS mid-2020 population.
+  - p_H_D, p_ICU_D, p_W_D 1.00/1.10/1.29, from death within 28 days of admission in the same table (25.2, 27.7, 32.4%).
+  - p_G_D 1.00/1.37/2.40, the only derived gradient: chosen so the pathway probabilities reproduce the observed gradient in all registered COVID-19 deaths per head (ONS 2020, U07.1+U07.2: 1.00/1.78/3.27). Assuming a 2020 p_G_D of 0.2 to 0.6 moves the multiplier only between 1.032 and 1.024.
+  - p_ICU 1.00/0.69/0.47, i.e. intensive care FALLS with age, continuing the fitted log slope over 65-69 to 75-79 (the fitted multiplier drops from 0.402 at 75-79 to 0.107 at 80+). No within-80+ data; its effect on deaths is small because those not triaged to ICU enter the general ward, where the fitted death probability is similar.
+  - Cross-checks, not used as inputs: the 90+/80-84 death ratio is 3.27 in these English data, 3.04 in Brazeau et al. (2022) Table 2, 3.77 from the Levin et al. (2020) metaregression. O'Driscoll et al. (2021) and Knock et al. (2021) both treat 80+ as one group and cannot inform the split. English data were preferred because the model's severity was fitted to English hospital data (CHESS).
+  - Only one gradient is run. The candidates give 80+ death multipliers of 1.035 to 1.041, a spread far below stochastic noise, so a second E1 run would show nothing; the range goes in the text instead.
+- Resulting multipliers (England; per region in handoff/E1_multipliers_proposed.csv): p_H 1.0182, p_G_D 1.0265, the three hospital-death rows 1.0070, p_ICU 0.9818. Combined, the 80+ group's death risk rises 3.6% and its admission risk 1.8%.
+- Changed:
+  - src/00_population_projections: new resource population_mid2020_80plus.csv (ONS mid-2020 by single year of age 80+, from Nomis; query in notes.txt) and new output ONS_population_80plus.rds, the 80-84/85-89/90+ split by scenario, year and region. The script checks the three bands sum to the 80+ column of the main output. The main output is unchanged.
+  - src/02_parameters: new dependency on that file; build_severity_multipliers() now also takes population_assumptions and population_year; severity_profiles.R implements reweight_80plus with the gradients and their sources in the comment. Each run prints the multipliers it used.
+  - scenarios.csv: E1 set to ready.
+- Tests:
+  - 00: the existing ONS_population_projections.rds is unchanged; the new split sums to the 80+ column for every scenario and year.
+  - 02 (all 7 regions): A1, B1, A2_central and G1 parameters byte-identical to the pre-E1 runs. E1 differs from A2_central only in severity_multipliers.
+  - Hook pass-through: severity_assumptions = covid_via_hook reproduces covid_fit exactly (identical transformed parameter lists, all 6 epochs).
+  - Transform: E1 changes only the 80+ column of p_H, p_G_D, p_H_D, p_ICU_D, p_W_D and p_ICU, by exactly the multipliers above; p_C, p_star and the other rows are untouched.
+  - 03 found the E1 02 run, not A2_central's (severity_assumptions is in the latest() query).
+  - 03 South West, 100 paired draws, E1 vs A2_central (runs 20261217-194446-5983232d and 20261217-195517-affafc65): all deaths +3.5% (SE 1.4), hospital deaths +2.6% (SE 1.3), admissions +1.1% (SE 0.6), infections +0.3% (SE 0.2). Expected from the multipliers and the 80+ share of burden: +2.5, +1.6, +0.7. Pairing is partly lost because E1 changes severity from the first day, so the stochastic paths separate and the spread of paired differences is wide (all deaths -18 to +38%); only the mean is informative at this size. By age, all deaths rise 2.7% at 70-74, 3.2% at 75-79 and 3.8% at 80+ (the younger bands move through transmission, not severity).
+- Capping: p_H for 80+ reaches 1 in a few draws in Nov-Dec 2021 (fitted p_H_2 runs to 0.998), so the uplift is capped there; a handful of quarter-day steps in 4 of 100 South West draws. Each capped value is logged. Negligible, but E1's uplift is very slightly smaller than the multiplier in the highest draws.
+- Open for Thom: papers/ (the three source PDFs, about 20 MB) is untracked and not committed; say if you want it in git or in .gitignore.
+- Outputs (handoff/): E1_verification_guide.md (every number with its source and the arithmetic), E1_within_80plus_evidence.csv, E1_multipliers_proposed.csv.
+- Next: BMRC needs 00_population_projections re-run (for G1, G2 and E1) before submitting "G1,G2,E1" (21 tasks of 03).
