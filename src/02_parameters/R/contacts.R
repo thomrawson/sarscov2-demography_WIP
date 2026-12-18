@@ -190,11 +190,28 @@ ngm_eigenvalue <- function(m, population) {
 }
 
 
-## Returns list(matrix = 19 x 19 matrix or NULL, scale = eigenvalue factor)
+## Returns, for the scenario being built:
+##   matrix      19 x 19 UNNORMALISED override (NULL for plain polymod)
+##   reference   the 2020-population matrices and population that
+##               transform.R needs to compute the normalising scalar
+##   scale_contact_eigenvalue  the factor that WOULD match the plain contact
+##               eigenvalue; reported only, no longer applied (see below)
+##
+## The scalar actually applied is computed in transform.R, because it matches
+## the model's own R and therefore needs the fitted parameters. The plain
+## contact eigenvalue is not the model's next-generation eigenvalue: the model
+## weights each age group by its infectivity-weighted mean infectious duration,
+## which is about 40% lower in children (shape 0.598, 0.624, 0.699, 0.824, 1,
+## 1, ... identical in every region and posterior draw). Matching the contact
+## eigenvalue therefore left the 2020 R at 0.96 of POLYMOD's for Reconnect C
+## and 1.03 for A, which breaks the replay that D-008 decision 4 normalises to
+## protect. Matching the model's R instead makes the 2020 R exact and leaves
+## the contact eigenvalue 3.5-4.1% above POLYMOD's; the two cannot both hold.
 build_contact_matrix <- function(contact_assumptions, region, population) {
   stopifnot(contact_assumptions %in% contact_assumption_options)
   if (contact_assumptions == "polymod") {
-    return(list(matrix = NULL, scale = 1))
+    return(list(matrix = NULL, reference = NULL,
+                scale_contact_eigenvalue = 1))
   }
 
   make_matrix <- switch(
@@ -224,16 +241,27 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
   ## matrix returns the 2020 one. That is why f406fef, which built the
   ## override on the 2020 population, appeared to reproduce the unhooked run.
   ##
-  ## The normalising factor stays on the 2020 population, and is therefore
-  ## the same in every scenario: ageing must be allowed to change R, and
-  ## recomputing the factor per scenario would scale that effect away.
+  ## The normalising factor is built from the 2020 population and is
+  ## therefore the same in every scenario: ageing must be allowed to change
+  ## R, and recomputing the factor per scenario would scale that effect away.
+  ## The reference matrices below are what transform.R normalises against;
+  ## they are always the 2020 ones, whatever population the run uses. The
+  ## factor is per region, because the matrices are built per region
+  ## (socialmixr's reciprocity correction uses the regional population) and
+  ## beta was fitted per region, so each region's 2020 R must match the
+  ## POLYMOD value its own fit was calibrated against.
   population_ref <- sircovid:::sircovid_population(region)
   population_scenario <- if (is.null(population)) population_ref else population
   m_polymod_ref <- polymod_transmission_matrix(population_ref)
-  scale <- ngm_eigenvalue(m_polymod_ref, population_ref) /
-    ngm_eigenvalue(make_matrix(population_ref), population_ref)
+  m_override_ref <- make_matrix(population_ref)
 
-  m <- scale * make_matrix(population_scenario)
+  m <- make_matrix(population_scenario)
   stopifnot(all(is.finite(m)), all(m >= 0))
-  list(matrix = add_carehome_contacts(m), scale = scale)
+  list(matrix = add_carehome_contacts(m),
+       reference = list(polymod = add_carehome_contacts(m_polymod_ref),
+                        override = add_carehome_contacts(m_override_ref),
+                        population = population_ref),
+       scale_contact_eigenvalue =
+         ngm_eigenvalue(m_polymod_ref, population_ref) /
+           ngm_eigenvalue(m_override_ref, population_ref))
 }

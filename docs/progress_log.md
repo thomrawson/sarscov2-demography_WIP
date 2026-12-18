@@ -696,3 +696,65 @@ Template:
   the D-008 amendment in docs/decisions.md rests on the same withdrawn numbers.
 - handoff/D1_dev_config_south_west_20_draws.csv and D1_attack_rate_by_age_dev_config.csv are from
   the withdrawn build and will be replaced by the rebuild.
+
+## 2026-12-18: Contact override normalised to the model's own R, per region
+- Commit: (this entry's commit), src/02_parameters/R/{contacts.R,transform.R,baseline.R}.
+  Decided by Thom after the audit; answers the second issue raised there.
+- WHY. The plan says to normalise the override "to the reference dominant eigenvalue". Matching the
+  plain contact eigenvalue does not equalise the model's R, because the model's next-generation
+  matrix is diag(w * N) %*% m, where w is the infectivity-weighted mean infectious duration by age.
+  w is about 40% smaller in children (shape 0.598, 0.624, 0.699, 0.824, then 1 from age 20), so two
+  matrices with the same contact eigenvalue but different child shares give different R. Under the
+  old normalisation the 2020 R was 0.960-0.966 of POLYMOD's for Reconnect C and 1.025-1.027 for A,
+  which breaks the fitted replay that D-008 decision 4 normalises to protect.
+- WHAT CHANGED. 02 now stores the UNNORMALISED override built on the scenario population, plus
+  `contact_reference`: the POLYMOD and override matrices built on the 2020 population and that
+  population. transform.R computes the scalar as
+  eig(diag(w * N_2020) %*% m_polymod_2020) / eig(diag(w * N_2020) %*% m_override_2020)
+  and applies it to p$m in all six epochs. The old contact-eigenvalue factor is kept in the
+  baseline as `contact_scale_contact_eigenvalue`, for reporting only, and is no longer applied.
+  `contact_scale` is gone; nothing outside these three files referenced it.
+- R = beta * eig(diag(w * N) %*% m) was verified exactly against sircovid::lancelot_Rt (ratio 1 to
+  10 significant figures, all three orientations of the product, which agree because the per-capita
+  matrix is symmetric).
+- w is read from the WILDTYPE, unvaccinated parameters (p1) and the same constant is applied to
+  every epoch, so variant durations cannot change the scaling mid-run. Its shape is identical in
+  every region and posterior draw, so the scalar is exactly draw-invariant, not approximately.
+- PER REGION, not global (Thom's question). The matrices are built per region, because socialmixr's
+  reciprocity correction uses the regional population, and beta was fitted per region, so each
+  region's 2020 R must match the POLYMOD value its own fit was calibrated against. A single global
+  scalar would leave R off by up to 0.8% region by region, varying with regional age structure, and
+  that error would be entangled with the ageing effect. The scalars vary by only 1.6-2.5% across
+  regions, so per-region costs nothing.
+- The scalar is NOT recomputed per scenario (Thom asked whether the old one was: it was not, and
+  nor is this one). Both reference matrices and the reference population are always the 2020 ones.
+  Verified: the applied scalar is identical in the 2020 and 2047 runs of each treatment.
+- Applied scalars, by region (east_of_england, london, midlands, north_east_and_yorkshire,
+  north_west, south_east, south_west), on the population-share build still in the code:
+  - Reconnect C: 1.3504, 1.3251, 1.3482, 1.3508, 1.3482, 1.3495, 1.3576
+  - Reconnect A: 2.9735, 3.0218, 2.9838, 2.9870, 2.9874, 2.9720, 2.9765
+  - For the empirical mix that replaces it next, C is 1.3277, 1.3117, 1.3254, 1.3276, 1.3259,
+    1.3257, 1.3328 (handoff/D1_normalisation_scalars.csv).
+- CONSEQUENCE, to state in the SI: the override now matches POLYMOD's 2020 R exactly and its contact
+  eigenvalue is 3.5-4.1% higher than POLYMOD's for C (2.4-2.6% lower for A). The two cannot both be
+  matched. The reported intensity figures (8.87 contacts per participant against POLYMOD's 11.74,
+  eigenvalue ratio 0.768) are unaffected: they describe the raw survey, not the normalised matrix.
+- Tests (7 regions; draws 1 and 501; one 02 run per scenario, cache cleared before every build):
+  - Pass-through: polymod_via_hook reproduces plain POLYMOD exactly on BOTH the 2020 and the 2047
+    population, max relative difference 0 over all six epochs, and the full transformed parameter
+    lists are identical. The hook's scalar is exactly 1 there, as the two reference matrices are
+    the same matrix.
+  - 2020 model R equals POLYMOD's to 2e-8 for both treatments, in every region and draw.
+  - The applied scalar is a single constant (one unique ratio over the whole 19 x 19), the same in
+    2020 and 2047, and all six epochs carry it (agreement to 4e-11).
+  - POLYMOD baselines are byte-identical to the pre-change runs in all 7 regions once the renamed
+    override fields are set aside; contact_matrix and contact_reference are NULL for polymod.
+  - A first attempt at the pass-through test FAILED on the 2047 population (29-35%). That was the
+    harness, not the code: it cleared sircovid's cache once per region, so the first build cached
+    the 2020 matrix and the plain 2047 run received it. Recorded because it is the third time this
+    cache has produced a misleading test result in this work (rule 5, errors-found row 16).
+- 02 runs: polymod 20261218-003040-bd7aa716 (2020), -003112-a34024c8 (2047); reconnect
+  -003230-e1cef346, -003304-d7926601; reconnect_individual -003340-ec9f2fea, -003414-db003274;
+  polymod_via_hook -003449-55220424, -003523-4590fa80.
+- Next, in order: rebuild the within-band placement on the empirical age mix (D-008 decision 3 and
+  its amendment), then re-run the D1 dev configuration with one scenario per R process.

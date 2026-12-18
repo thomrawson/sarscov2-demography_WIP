@@ -698,9 +698,12 @@ create_baseline <- function(region, date, restart_date,
     strain_seed_size = strain_seed_size,
     strain_seed_pattern = strain_seed_pattern,
     
-    ## NULL unless a contact or severity override is in use
+    ## NULL unless a contact or severity override is in use. The matrix is
+    ## UNNORMALISED; transform.R scales it to match the model's own 2020 R,
+    ## using contact_reference (always the 2020-population matrices).
     contact_matrix = contacts$matrix,
-    contact_scale = contacts$scale,
+    contact_reference = contacts$reference,
+    contact_scale_contact_eigenvalue = contacts$scale_contact_eigenvalue,
     severity_multipliers = severity_multipliers)
   
   message("  - Creating transformation function")

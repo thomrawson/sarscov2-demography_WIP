@@ -293,7 +293,8 @@ make_transform <- function(baseline) {
                 
                 ## Overrides (NULL when not used)
                 "contact_matrix",
-                "contact_scale",
+                "contact_reference",
+                "contact_scale_contact_eigenvalue",
                 "severity_multipliers")
   stopifnot(setequal(expected, names(baseline)))
 
@@ -550,20 +551,72 @@ make_transform <- function(baseline) {
       
       ## Contact-matrix override hook (codebase change 8; matrix built in
       ## R/contacts.R). Replaces the POLYMOD matrix sircovid built above.
+      ## The matrix is unnormalised here; normalise_contact_matrix() below
+      ## applies the scalar, once, to every epoch.
       if (!is.null(baseline$contact_matrix)) {
         stopifnot(identical(dim(baseline$contact_matrix), dim(p$m)))
         p$m <- baseline$contact_matrix
       }
-      
+
       p
     }
-    
+
+    ## Normalising scalar for the contact override (codebase change 8;
+    ## plan: "normalise it to the reference dominant eigenvalue").
+    ##
+    ## The target is the model's own R in the 2020 population, not the plain
+    ## contact eigenvalue. The model's next-generation matrix is
+    ## diag(w * N) %*% m, where w is the infectivity-weighted mean infectious
+    ## duration by age; R = beta * its dominant eigenvalue (verified exactly
+    ## against sircovid::lancelot_Rt). w is about 40% smaller in children, so
+    ## two matrices with the same contact eigenvalue but different child
+    ## shares give different R: matching the contact eigenvalue left the 2020
+    ## R at 0.96 (Reconnect C) and 1.03 (A) of POLYMOD's, which would break
+    ## the fitted replay that the normalisation exists to protect.
+    ##
+    ## w is taken from the WILDTYPE, unvaccinated parameters (p1), so that
+    ## every epoch is scaled by the same constant; its shape is identical in
+    ## every region and posterior draw, so the scalar is draw-invariant.
+    ## Both reference matrices and the reference population are the 2020 ones
+    ## in every scenario, so ageing is free to change R.
+    normalise_contact_matrix <- function(p_wildtype, ps) {
+      ref <- baseline$contact_reference
+      if (is.null(ref)) {
+        return(ps)
+      }
+      ## time 0 is where epoch 1 starts in 03; with one wildtype strain and one
+      ## vaccine class the weights do not depend on time, which is asserted
+      ## below by the dimensions of what sircovid returns
+      md <- sircovid:::lancelot_Rt_mean_duration_weighted_by_infectivity(
+        0, p_wildtype)
+      stopifnot(identical(dim(md),
+                          c(length(ref$population) + 2L, 1L, 1L, 1L)))
+      w <- as.numeric(md)
+      ## care-home groups have zero population here and must not enter the
+      ## eigenvalue; keep the general-population block
+      i <- seq_along(ref$population)
+      ngm <- function(m) {
+        max(Mod(eigen(diag(w[i] * ref$population) %*% m[i, i],
+                      only.values = TRUE)$values))
+      }
+      scale <- ngm(ref$polymod) / ngm(ref$override)
+      stopifnot(is.finite(scale), scale > 0)
+      lapply(ps, function(p) {
+        p$m <- scale * p$m
+        p
+      })
+    }
+
     p1 <- stage_parameters("Wildtype", 0)
     p2 <- stage_parameters("Wildtype_Alpha", 0)
     p3 <- stage_parameters("Wildtype_Alpha", 2)
     p4 <- stage_parameters("Alpha_Delta", 2)
     p5 <- stage_parameters("Alpha_Delta", 3)
     p6 <- stage_parameters("Delta_Omicron", 3)
+
+    ps <- normalise_contact_matrix(p1, list(p1, p2, p3, p4, p5, p6))
+    p1 <- ps[[1]]; p2 <- ps[[2]]; p3 <- ps[[3]]
+    p4 <- ps[[4]]; p5 <- ps[[5]]; p6 <- ps[[6]]
 
     epochs <- list(
       mcstate::multistage_epoch(
