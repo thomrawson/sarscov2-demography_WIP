@@ -15,8 +15,9 @@
 ##                        approach). Reported sensitivity; it gives older ages
 ##                        more weight than treatment C and so a larger ageing
 ##                        effect, which is why C leads
-##   flu_susceptibility : POLYMOD with age-specific susceptibility on the
-##                        rows (E4), not built yet
+##   flu_susceptibility : POLYMOD with children more susceptible (E4)
+##   flu_2009_susceptibility : POLYMOD with children more susceptible AND the
+##                        over-50s largely immune, the 2009 pandemic pattern (E2)
 ##
 ## The override is a full 19 x 19 matrix, stored in the baseline and copied
 ## into p$m by stage_parameters() in transform.R. It is scaled by one factor,
@@ -28,7 +29,53 @@
 ## participants aged 70-74, 8 aged 75-79 and none aged 80+.
 
 contact_assumption_options <- c("polymod", "polymod_via_hook", "reconnect",
-                                "reconnect_individual", "flu_susceptibility")
+                                "reconnect_individual", "flu_susceptibility",
+                                "flu_2009_susceptibility")
+
+
+## E2 and E4: age-specific susceptibility (revision plan, Module E).
+##
+## SOURCE. Cauchemez et al. 2009, NEJM, doi 10.1056/NEJMoa0905498: relative
+## susceptibility to 2009 pandemic A(H1N1) among household contacts, against
+## 19-50-year-olds as the reference. Contacts aged 18 or under were 1.96 times
+## as susceptible (95% CrI 1.05-3.78); those over 50 were 0.17 times as
+## susceptible (95% CrI 0.02-0.92), reflecting pre-existing immunity in older
+## people born before the circulation of related strains.
+##
+## The susceptibility of age group i multiplies ROW i of the transmission
+## matrix, which is the rate at which group i acquires infection (the force of
+## infection on group i is the row sum over infectious groups). The matrix is
+## then normalised by the usual factor so that the model's 2020 R is unchanged,
+## exactly as for D1: these scenarios change WHO is infected, not how many.
+##
+## Model group boundaries do not match the published ones exactly. 15-19 is
+## assigned to the "18 or under" band (4 of its 5 years: ages 15 to 18), and
+## the over-50 band
+## starts at the model's 55-59 group, so 50-54 keeps the adult reference value.
+##
+## E4 applies the child elevation ONLY. E2 applies both, so that the two
+## scenarios separate "children are more susceptible" (E4) from the full 2009
+## pattern, in which older people were largely spared infection (E2). The 0.17
+## is a strong assumption with a wide interval and is the single most
+## influential number in E2; it is quoted in the SI with its interval.
+susceptibility_child <- 1.96
+susceptibility_older <- 0.17
+
+susceptibility_profile <- function(contact_assumptions) {
+  child <- 1:4      # 0-4, 5-9, 10-14, 15-19
+  adult <- 5:11     # 20-24 to 50-54
+  older <- 12:17    # 55-59 to 80+
+  sigma <- rep(1, 17)
+  sigma[child] <- susceptibility_child
+  if (contact_assumptions == "flu_2009_susceptibility") {
+    sigma[older] <- susceptibility_older
+  }
+  stopifnot(length(sigma) == 17, all(sigma > 0),
+            all(sigma[adult] == 1))
+  message(sprintf("  - susceptibility profile (%s): %s",
+                  contact_assumptions, paste(unique(sigma), collapse = ", ")))
+  sigma
+}
 
 
 ## Reconnect 2024-25 UK social contact survey (D1).
@@ -218,8 +265,12 @@ add_carehome_contacts <- function(m, eps = 0, m_CHW = 0, m_CHR = 0) {
 }
 
 
-## Dominant eigenvalue of the next-generation structure N_i * m_ij
-ngm_eigenvalue <- function(m, population) {
+## Dominant eigenvalue of diag(population) %*% m: the population-weighted
+## contact matrix. This is NOT the model.s next-generation matrix, which is
+## diag(w * N) %*% m with w the infectivity-weighted mean infectious duration
+## (see transform.R). It is kept only to report the conventional
+## contact-eigenvalue normalisation that D-009 declined to use.
+unweighted_contact_eigenvalue <- function(m, population) {
   max(Mod(eigen(population * m, only.values = TRUE)$values))
 }
 
@@ -228,7 +279,7 @@ ngm_eigenvalue <- function(m, population) {
 ##   matrix      19 x 19 UNNORMALISED override (NULL for plain polymod)
 ##   reference   the 2020-population matrices and population that
 ##               transform.R needs to compute the normalising scalar
-##   scale_contact_eigenvalue  the factor that WOULD match the plain contact
+##   scale_unweighted_contact  the factor that WOULD match the plain contact
 ##               eigenvalue; reported only, no longer applied (see below)
 ##
 ## The scalar actually applied is computed in transform.R, because it matches
@@ -252,7 +303,7 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
   stopifnot(contact_assumptions %in% contact_assumption_options)
   if (contact_assumptions == "polymod") {
     return(list(matrix = NULL, reference = NULL,
-                scale_contact_eigenvalue = 1))
+                scale_unweighted_contact = 1))
   }
 
   make_matrix <- switch(
@@ -261,8 +312,12 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
     reconnect = function(pop) reconnect_transmission_matrix(pop, "all"),
     reconnect_individual = function(pop)
       reconnect_transmission_matrix(pop, "individual"),
-    flu_susceptibility =
-      stop("contact_assumptions 'flu_susceptibility' is not built yet (phase 3)"))
+    flu_susceptibility = function(pop)
+      sweep(polymod_transmission_matrix(pop), 1,
+            susceptibility_profile(contact_assumptions), "*"),
+    flu_2009_susceptibility = function(pop)
+      sweep(polymod_transmission_matrix(pop), 1,
+            susceptibility_profile(contact_assumptions), "*"))
 
   ## The matrix is built on the SCENARIO population and the normalising
   ## factor on the 2020 population (plan change 8; D-008 decision 4).
@@ -302,7 +357,7 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
        reference = list(polymod = add_carehome_contacts(m_polymod_ref),
                         override = add_carehome_contacts(m_override_ref),
                         population = population_ref),
-       scale_contact_eigenvalue =
-         ngm_eigenvalue(m_polymod_ref, population_ref) /
-           ngm_eigenvalue(m_override_ref, population_ref))
+       scale_unweighted_contact =
+         unweighted_contact_eigenvalue(m_polymod_ref, population_ref) /
+           unweighted_contact_eigenvalue(m_override_ref, population_ref))
 }

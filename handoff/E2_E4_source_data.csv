@@ -1,0 +1,42 @@
+source_id,doi,first_author,year,journal,table_or_value,age_band,quantity,value,units,notes
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3 col "Hospitalisations (HES)",0-4,influenza_A_hospitalisation_rate,93,per 100000 per season,UK; influenza-attributable respiratory disease
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,5-17,influenza_A_hospitalisation_rate,20,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,18-49,influenza_A_hospitalisation_rate,15,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,50-64,influenza_A_hospitalisation_rate,39,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,65-74,influenza_A_hospitalisation_rate,101,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,75+,influenza_A_hospitalisation_rate,252,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3 col "Deaths (ONS)",0-4,influenza_A_death_rate,0,per 100000 per season,ROUNDED TO ZERO in the published table; unusable as a multiplier
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,5-17,influenza_A_death_rate,0,per 100000 per season,rounded to zero
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,18-49,influenza_A_death_rate,0,per 100000 per season,rounded to zero
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,50-64,influenza_A_death_rate,4,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,65-74,influenza_A_death_rate,20,per 100000 per season,
+matias2016,10.1186/s12889-016-3128-4,Matias Goncalo,2016,BMC Public Health,Table 3,75+,influenza_A_death_rate,131,per 100000 per season,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,<1,symptomatic_case_fatality_ratio,0.008,percent,Netherlands; 2011/12-2019/20; all (sub)types
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,1-4,symptomatic_case_fatality_ratio,0.002,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,5-9,symptomatic_case_fatality_ratio,0.001,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,10-14,symptomatic_case_fatality_ratio,0.001,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,15-19,symptomatic_case_fatality_ratio,0.001,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,20-24,symptomatic_case_fatality_ratio,0.002,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,25-29,symptomatic_case_fatality_ratio,0.002,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,30-34,symptomatic_case_fatality_ratio,0.002,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,35-39,symptomatic_case_fatality_ratio,0.005,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,40-44,symptomatic_case_fatality_ratio,0.006,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,45-49,symptomatic_case_fatality_ratio,0.008,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,50-54,symptomatic_case_fatality_ratio,0.007,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,55-59,symptomatic_case_fatality_ratio,0.029,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,60-64,symptomatic_case_fatality_ratio,0.039,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,65-69,symptomatic_case_fatality_ratio,0.11,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,70-74,symptomatic_case_fatality_ratio,0.27,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,75-79,symptomatic_case_fatality_ratio,0.49,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,80-84,symptomatic_case_fatality_ratio,1.40,percent,
+mcdonald2023,10.1111/irv.13146,McDonald Scott A,2023,Influenza and Other Respiratory Viruses,Table 1,85+,symptomatic_case_fatality_ratio,4.28,percent,
+cauchemez2009,10.1056/NEJMoa0905498,Cauchemez Simon,2009,New England Journal of Medicine,"Abstract and Results text",<=18,relative_susceptibility,1.96,ratio vs 19-50,95% CrI 1.05-3.78; US households; secondary cases NOT lab-confirmed
+cauchemez2009,10.1056/NEJMoa0905498,Cauchemez Simon,2009,New England Journal of Medicine,"Abstract and Results text",19-50,relative_susceptibility,1.00,ratio vs 19-50,reference group
+cauchemez2009,10.1056/NEJMoa0905498,Cauchemez Simon,2009,New England Journal of Medicine,"Abstract and Results text",>50,relative_susceptibility,0.17,ratio vs 19-50,95% CrI 0.02-0.92; reflects 2009 pre-existing immunity in older people
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4 (total of both waves),<1,infection_attack_rate,14.5,percent,England 2009 pandemic; 95% CrI 6.6-31.5
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,1-4,infection_attack_rate,22.7,percent,95% CrI 9.9-62.3
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,5-14,infection_attack_rate,29.5,percent,95% CrI 16.9-64.1
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,15-24,infection_attack_rate,10.9,percent,95% CrI 6.3-27.1
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,25-44,infection_attack_rate,8.2,percent,95% CrI 3.7-24.7
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,45-64,infection_attack_rate,6.4,percent,95% CrI 2.3-22.9
+presanis2011,10.1136/bmj.d5408,Presanis A M,2011,BMJ,Table 4,65+,infection_attack_rate,0.8,percent,95% CrI 0.2-4.9; the 2009 signature - older people largely spared INFECTION

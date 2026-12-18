@@ -294,7 +294,7 @@ make_transform <- function(baseline) {
                 ## Overrides (NULL when not used)
                 "contact_matrix",
                 "contact_reference",
-                "contact_scale_contact_eigenvalue",
+                "contact_scale_unweighted_contact",
                 "severity_multipliers")
   stopifnot(setequal(expected, names(baseline)))
 

@@ -5,8 +5,15 @@
 ##   covid_via_hook  : test only. All multipliers 1; must reproduce the
 ##                     unhooked run exactly
 ##   reweight_80plus : 80+ severity reweighted for its internal age mix (E1)
-##   flu_2009        : 2009-pandemic-like age curve (E2), not built yet
-##   flu_ushape      : U-shaped influenza-like age curve (E3), not built yet
+##   flu_ushape      : influenza-like age gradient in severe disease (E3).
+##                     NOT "influenza severity": see the note at E3 below.
+##
+## There is no flu_2009 severity option. E2 was redefined as a susceptibility
+## profile (contact_assumptions = "flu_2009_susceptibility"), because what
+## distinguished 2009 in England was who was infected, not severity per case:
+## Presanis et al. 2011 report that the 2009 case-severity ratios are U-shaped,
+## i.e. the same shape as E3, while the infection attack rate ran from 29.5% in
+## 5-14-year-olds to 0.8% in the over-65s. See handoff/README_E2_E3_E4_profiles.md.
 ##
 ## Multipliers are one 17-long vector (age groups) per severity row. They are
 ## applied in compute_severity() (transform.R) to the p_*_step matrices AFTER
@@ -14,11 +21,12 @@
 ## instead would not work: sircovid divides each row by its maximum, so
 ## scaling the 80+ entry would rescale every other age.
 ##
-## For E2/E3 the multipliers will include constants c_hosp and c_death,
-## calibrated with dev runs so that total 2020 admissions and deaths match A1.
+## E3 scales p_H only, by a constant c_hosp chosen so that total 2020
+## admissions match A1. The death rows are NOT given their own influenza curve;
+## see the structural reason recorded with the E3 data below.
 
 severity_assumption_options <- c("covid_fit", "covid_via_hook",
-                                 "reweight_80plus", "flu_2009", "flu_ushape")
+                                 "reweight_80plus", "flu_ushape")
 
 severity_hosp_rows <- "p_H"
 severity_death_rows <- c("p_H_D", "p_ICU_D", "p_W_D", "p_G_D")
@@ -130,6 +138,101 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 }
 
 
+## E3: U-shaped influenza-like age gradient in severe disease.
+##
+## SOURCE. Matias et al. 2016, BMC Public Health, doi 10.1186/s12889-016-3128-4,
+## Table 3, column "Hospitalisations (HES)": UK influenza-A-attributable
+## respiratory hospitalisation rate per 100,000 per season, by age band:
+##   0-4: 93, 5-17: 20, 18-49: 15, 50-64: 39, 65-74: 101, 75+: 252.
+## The U-shape is in this row: high in infants, a trough through childhood and
+## adulthood, rising steeply after 65. The model's 15-19 group straddles two
+## published bands (3 of its 5 years fall in 5-17), so it is given the
+## population-weighted value 3/5 x 20 + 2/5 x 15 = 18.
+##
+## The reference COVID curve is the model's OWN realised 2020 admissions per
+## infection by age, from the A1 production run 20261216-181621-91f791be
+## (England, whole period, mean over 2,000 draws). Taking it from the run
+## rather than from support_severity.csv means the multiplier reshapes what the
+## fitted model actually produces, including the fitted time-varying terms.
+##
+## The multiplier is the ratio of the two shapes, times a constant c_hosp
+## chosen so that A1's total 2020 admissions are unchanged: only the age
+## gradient moves, not the overall severity.
+##
+## WHY THE DEATH ROWS ARE NOT GIVEN THEIR OWN CURVE. Published influenza
+## mortality is MORE concentrated in the oldest ages than COVID's: the Dutch
+## symptomatic case-fatality ratios (McDonald et al. 2023, doi 10.1111/irv.13146,
+## Table 1) imply a death curve whose 80+ value is 2.75 times as skewed,
+## relative to the admission curve, as COVID's. In this model every death flows
+## from a severe case, so imposing both curves at once requires a
+## death-given-severe multiplier of 2.75 at 80+, which would put p_G_D at 1.92:
+## impossible, as it is a probability. The two influenza curves are therefore
+## not jointly representable here, and E3 imposes the admission gradient alone,
+## letting deaths follow it through the fitted pathway. Consequence: E3's 2020
+## deaths come out at about 62% of A1's. That is expected and does not affect
+## the estimand, because only the 2047/2020 contrast within E3 is interpreted
+## (revision plan, Module E), and a constant factor cancels in that ratio.
+##
+## WHAT THIS CURVE IS, AND WHAT IT IS NOT. The multiplier is proportional to
+## flu_rate / covid_admissions_per_infection, so E3's REALISED admissions per
+## infection comes out proportional to the Matias rate itself. That rate is per
+## 100,000 POPULATION, i.e. attack rate x risk given infection. Influenza
+## infects far more children than COVID did, so part of what E3 imposes as a
+## severity gradient is really influenza's attack-rate gradient. E3 is a
+## well-defined model experiment - the age gradient of severity is genuinely
+## what changes in the model - but it must never be described as "influenza
+## severity". Call it an influenza-like age gradient in severe disease, and
+## state in the SI that the target curve embeds both ingredients.
+##
+## Deflating the Matias rates by an England age-specific influenza attack rate
+## was investigated and is not possible. Flu Watch (Hayward et al. 2014,
+## doi 10.1016/S2213-2600(14)70034-7) is the only England community cohort with
+## serological infection rates, and (a) it publishes age-specific rates only in
+## its figure 2 and appendix, not in a table, (b) serology was not collected
+## below age 5, and (c) its weighting applies the 5-15 rate to the whole 0-15
+## population, and its bands (0-15, 16-44, 45-64, 65+) are COARSER than Matias'
+## at both ends. Deflating by it would make the curve coarser, not cleaner.
+##
+## HOW MUCH THE COARSE TOP BAND MATTERS. Matias' top band is 75+, so 75-79 and
+## 80+ receive the same rate and E3 gives them the same admissions per infection
+## (0.0875) where COVID gives 0.0945 and 0.1892. Because severity overrides do
+## not change transmission, this was sized exactly by reweighting the production
+## per-draw infections (England, A1 and A2_central): un-flattening the 75+ band
+## to restore COVID's own within-band ratio moves E3's admissions ageing ratio
+## from 1.279 to 1.293, against COVID's 1.438. 91% of the COVID-E3 gap survives,
+## and 92% survives when EVERY band is un-flattened. The gap is driven by the
+## between-band contrast, not the within-band flattening, because 75+ holds only
+## 3.1% of 2020 infections and 4.5% of 2047 infections. E3's separating result
+## is therefore not an artefact of the source's coarse top band.
+severity_flu_hosp_rate <- c(93, 20, 20, 18, 15, 15, 15, 15, 15, 15,
+                            39, 39, 39, 101, 101, 252, 252)
+severity_covid_admissions_per_infection <-
+  c(0.00332479, 0.000601236, 0.00088472, 0.00182929, 0.00433375, 0.00626125,
+    0.00813565, 0.00730656, 0.00761679, 0.00904181, 0.0144552, 0.0192874,
+    0.0260407, 0.0332283, 0.0580376, 0.0945384, 0.189198)
+## A1 admissions by age group, same run: the weights c_hosp is solved against.
+severity_covid_admissions <- c(8401, 2827, 3982, 6539, 11388, 17161, 20951,
+                               19976, 19349, 21634, 27420, 31625, 33312,
+                               33472, 42154, 47179, 132973)
+
+severity_multipliers_flu_ushape <- function() {
+  stopifnot(length(severity_flu_hosp_rate) == 17,
+            length(severity_covid_admissions_per_infection) == 17,
+            length(severity_covid_admissions) == 17)
+  share <- function(x) x / sum(x)
+  shape <- share(severity_flu_hosp_rate) /
+    share(severity_covid_admissions_per_infection)
+  w <- severity_covid_admissions
+  c_hosp <- sum(w) / sum(w * shape)
+  m <- c_hosp * shape
+  ## Overall 2020 severity is unchanged by construction; assert it.
+  stopifnot(abs(sum(w * m) / sum(w) - 1) < 1e-10, all(is.finite(m)), m > 0)
+  message(sprintf("  - E3 influenza-like severity gradient (population-burden curve):\n      c_hosp %.4f, multipliers %.2f to %.2f",
+                  c_hosp, min(m), max(m)))
+  setNames(list(m), severity_hosp_rows)
+}
+
+
 ## Returns NULL (no override) or a named list of 17-long multiplier vectors
 build_severity_multipliers <- function(severity_assumptions, region,
                                        population, population_assumptions,
@@ -143,6 +246,5 @@ build_severity_multipliers <- function(severity_assumptions, region,
     covid_via_hook = setNames(rep(list(rep(1, 17)), length(rows)), rows),
     reweight_80plus = severity_multipliers_80plus(region, population_assumptions,
                                                   population_year),
-    flu_2009 = stop("severity_assumptions 'flu_2009' is not built yet (phase 3)"),
-    flu_ushape = stop("severity_assumptions 'flu_ushape' is not built yet (phase 3)"))
+    flu_ushape = severity_multipliers_flu_ushape())
 }

@@ -1104,3 +1104,106 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   about a third of the excess deaths. How prominent should it be? (2) Should G1/G2 lead with per-capita results?
 - Next: matrix SI figure, robustness forest plot (Fig. 5).
 - Outputs: handoff/07_*, 08_*, 09_* with the IDs above.
+
+## 2026-12-18: E2, E3 and E4 built; E2 redefined as a susceptibility scenario
+- Commit: (this entry's commit). Implements plan Module E (E2-E4), phase 3. All 37 registry
+  scenarios are now ready = TRUE.
+- Sources ingested, every value in handoff/E2_E4_source_data.csv with its DOI and table:
+  Matias et al. 2016 doi 10.1186/s12889-016-3128-4 (UK influenza hospitalisation rates by age);
+  McDonald et al. 2023 doi 10.1111/irv.13146 (Dutch symptomatic case-fatality by age);
+  Cauchemez et al. 2009 doi 10.1056/NEJMoa0905498 (relative susceptibility by age);
+  Presanis et al. 2011 doi 10.1136/bmj.d5408 (England 2009 attack rate by age; U-shaped severity).
+  Consulted, not used: Presanis et al. 2014 doi 10.1214/14-AOAS775 and Baguelin et al. 2013
+  doi 10.1371/journal.pmed.1001527 (age-specific values published only in figures, or only for
+  three broad bands); Eurostat doi 10.2908/DEMO_PJANGROUP.
+
+### Two findings that changed what was built
+1. E2 AS PLANNED WOULD HAVE DUPLICATED E3. The plan calls E2 "2009-like: relatively higher in
+   children and younger adults" and E3 U-shaped, but Presanis et al. 2011 report the 2009 England
+   case-severity ratios are U-shaped, i.e. E3's shape. What distinguished 2009 was who was
+   INFECTED: attack rate 29.5% at 5-14 against 0.8% at 65+, from pre-existing immunity. E2 is
+   therefore built as a susceptibility profile, and the severity option flu_2009 is retired.
+2. THE TWO INFLUENZA CURVES CANNOT BOTH BE IMPOSED. Influenza mortality is more old-skewed than
+   COVID's: relative to the admission curve the Dutch death curve is 2.75x as skewed at 80+. Every
+   death here flows from a severe case, so imposing both needs death-given-severe x2.75 at 80+,
+   putting p_G_D at 1.92. Impossible. E3 imposes the admission gradient alone. This is structural,
+   not a choice, and belongs in the SI: real influenza mortality is more old-skewed than E3 can
+   represent, which would push the ageing effect up rather than down.
+
+### Built
+- E3 severity_assumptions = "flu_ushape": p_H multiplied by the UK influenza admission shape
+  divided by the model's own realised 2020 admissions per infection (A1 20261216-181621-91f791be),
+  times c_hosp = 0.7632 so A1's total 2020 admissions are unchanged. Multipliers 0.46 (80+) to
+  11.55 (5-9). One source only; the Dutch curve is NOT used.
+- E2 contact_assumptions = "flu_2009_susceptibility": POLYMOD rows x 1.96 for 0-19 and 0.17 for
+  55+, renormalised so 2020 R is unchanged.
+- E4 contact_assumptions = "flu_susceptibility": the child elevation only, so E4 separates
+  "children are more susceptible" from "older people are immune".
+- 02 runs: E2_2020 20261218-095302-ec2c9d70, E4_2020 -095341-710099a1, E3_2020 -095419-08e8d72f,
+  E2_2047 -095450-046d03fc, E4_2047 -095524-a253b1ab, E3_2047 -095558-d1f42937.
+
+### Tests (all passed)
+- 2020 R matched to the POLYMOD baseline in all 7 regions: E2 1.00000001-1.00000005,
+  E4 0.99999997-1.00000005, E3 0.99999997-1.00000000. Ageing still moves R (E2 1.0017-1.0064,
+  E4 1.0035-1.0084, against POLYMOD 1.0033-1.0098), so the normalisation has not scaled it away.
+- Susceptibility recovered from the built matrices is exactly 1.96 (children) and 0.17 (55+) for
+  E2, 1.96 and 1.00 for E4; every matrix row is a single constant multiple of POLYMOD's.
+- E3 leaves the contact matrix untouched and changes p_H_step and nothing else.
+- No severity value hits the cap of 1 in any of 7,000 posterior draws (7 regions x 1,000); the
+  closest is north_west at 0.99998.
+- Dev configuration (south_west, 20 draws, 03 runs 20261218-100042 to -100632): E3's realised
+  admissions-per-infection gradient reproduces the intended multipliers (0-4 9.80 against 9.71
+  intended; 5-9 11.47 against 11.55; 80+ 0.48 against 0.46). E2 and E4 shift infections toward
+  children as designed.
+
+### Preliminary effect on the estimand (dev config, 20 draws, one region: NOT for quoting)
+| Profile | admissions | all deaths |
+|---|---|---|
+| COVID (POLYMOD) | 1.53 (1.37-1.71) | 1.68 (1.33-2.11) |
+| E3 | 1.34 (1.19-1.44) | 1.71 (1.37-1.98) |
+| E2 | 1.53 (1.46-1.60) | 1.68 (1.39-2.00) |
+| E4 | 1.62 (1.46-1.77) | 1.83 (1.45-2.36) |
+- Paired against the COVID ratio: E3 admissions 0.88 (0.74-1.04), Pr(below) 0.90. Everything else
+  is indistinguishable at this scale. Tentative reading: the SEVERITY gradient moves the ageing
+  effect on admissions; WHO IS INFECTED barely moves it.
+- WITHDRAWN before it was used: a static reweighting using the Dutch death curve gave an ageing
+  ratio of 1.78 for deaths against COVID's 1.68, and was circulated earlier today as "influenza
+  profiles leave deaths unchanged or slightly higher". That curve is not implementable (finding 2)
+  and the figure 1.78 must not be quoted.
+- Deviations from the plan: E2 redefined; E3 carries the admission gradient only. Both need a
+  decision in docs/decisions.md; see handoff/README_E2_E3_E4_profiles.md for what to update.
+
+### Answers to the planning chat's review of the same day (items 1-5)
+- ITEM 1, flat 75+ band: sized by reweighting the England production per-draw infections (A1 and
+  A2_central), since severity overrides do not change transmission. Admissions ageing ratio: COVID
+  1.438; E3 as built 1.279; E3 with the 75+ band un-flattened to COVID's own within-band ratio
+  1.293; E3 with EVERY band un-flattened 1.291. 91% of the COVID-E3 gap survives un-flattening the
+  top band and 92% survives un-flattening all of them, so E3's separating result is NOT an artefact
+  of the coarse top band and its specification is unchanged. The gap comes from the between-band
+  contrast (influenza's 75+/middle rate ratio 16.8 against COVID's 24.8 for 80+/40-44), and 75+
+  holds only 3.1% of 2020 and 4.5% of 2047 infections. Tables: handoff/E3_flat_top_band_sizing.csv,
+  handoff/E3_flat_top_band_summary.csv.
+- ITEM 2, population-burden curve: accepted. E3 is no longer described as "influenza severity"
+  anywhere in the code or scenarios.csv; severity_profiles.R now carries a block stating that the
+  realised admissions per infection is proportional to a per-100,000-POPULATION rate and so embeds
+  influenza's attack-rate gradient. Deflation is not possible: Flu Watch (Hayward et al. 2014,
+  doi 10.1016/S2213-2600(14)70034-7, fetched and read) publishes age-specific infection rates only
+  in figure 2 and the appendix, took no serology below age 5, applies the 5-15 rate to the whole
+  0-15 population, and uses bands coarser than Matias' at both ends.
+- ITEM 3, E2 face validity: realised attack rate by age, dev run, each age relative to its own
+  run's all-ages rate, against Presanis Table 4 under the same normalisation. 65+: England 2009
+  0.07, POLYMOD 0.38, E2 0.04. 5-14: 2.63, 2.30, 3.54. E2 reproduces the 2009 signature but
+  overshoots in both directions (45-64 falls to 0.28 against 2009's 0.57), because Cauchemez's
+  reduction applies from age 50 while England's 2009 drop was concentrated at 65+. Reported, not
+  changed: moving the boundary to 65+ is a scientific choice for the planning chat. Tables:
+  handoff/E2_attack_rate_vs_2009.csv, handoff/E2_E4_attack_rate_by_age.csv.
+- ITEM 4: (a) the "clear U shape" wording IS in Presanis et al. 2011 (doi 10.1136/bmj.d5408),
+  verified verbatim in the full text, so the citation stands and 2011 is the paper to cite;
+  (b) contacts.R corrected - ages 15 to 18 are 4 of the 15-19 group's 5 years, not 3 (the separate
+  3-of-5 in severity_profiles.R is correct: Matias' band is 5-17); (c) ngm_eigenvalue() renamed to
+  unweighted_contact_eigenvalue() and documented as eigen(diag(population) %*% m), explicitly not
+  the model's NGM, and scale_contact_eigenvalue renamed to scale_unweighted_contact. Regression:
+  D1_2047 (02 20261218-103649-3a90206b) and E3_2020 (02 20261218-103736-f48fa490) rebuilt; in all
+  7 regions the renamed field holds an identical value and every other field is identical.
+- ITEM 5, commits: acknowledged; nothing committed since.
+- Next: submit the 9 scenarios (63 jobs) to BMRC, then 07-10 over all 37.

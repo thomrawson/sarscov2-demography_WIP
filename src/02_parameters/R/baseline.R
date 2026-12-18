@@ -703,7 +703,7 @@ create_baseline <- function(region, date, restart_date,
     ## using contact_reference (always the 2020-population matrices).
     contact_matrix = contacts$matrix,
     contact_reference = contacts$reference,
-    contact_scale_contact_eigenvalue = contacts$scale_contact_eigenvalue,
+    contact_scale_unweighted_contact = contacts$scale_unweighted_contact,
     severity_multipliers = severity_multipliers)
   
   message("  - Creating transformation function")
