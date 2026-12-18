@@ -950,3 +950,71 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   end-to-end. That is the most likely place for a remaining snag, and it is post-simulation, so it
   can be fixed without re-running the 21 jobs. Also outstanding: run.R and the SI matrix figure,
   and Reconnect's top contact age of 90-91 cannot inform the part of the model's 80+ band above 91.
+
+## 2026-12-18: First full contrasts after the nine D-006 re-runs (07, 08, 09, 10)
+- Commit: (this entry's commit), docs and handoff only. Thom copied the nine BMRC 06 outputs into
+  draft; all nine resolve (A2_central 20261217-224407-6cdec0d5, A3_2027 -224316-280f0d65, A3_2037
+  -224351-f0cbcf7c, A4_low_central -224311-d800c1fe, A4_high_central -224317-7afa5aa1, B1
+  -224313-bbcd30b7, C2 -224311-d7ff3935, C3 -224311-df316e7d, C4 -224340-ee6e57f0).
+- Runs: 07 20261218-013327-24ce066e (2.6 min), 08 -013609-ae71307f (6 min),
+  09 -014212-4127464d (0.5 min), 10 -014322-a422a7a2 (2.3 min). 20 of the 28 registry scenarios
+  are now in 07; D1 (5), E1, G1 and G2 have no 2,000-iteration 06 runs yet.
+- WORKFLOW NOTE. 07, 08 and 09 could not run as committed: their dependency list includes the eight
+  scenarios that have no production runs, and orderly1 resolves every dependency before the script
+  starts, so one missing scenario blocks the whole task. I stripped those eight dependency blocks
+  and scenarios.csv rows, ran the four tasks, then restored the files with git checkout, so the
+  committed configs are unchanged. The generated configs come from analysis/prepare_07_contrasts.R,
+  which is the right place to regenerate them from scenarios.csv; a `ready` flag that the generator
+  honours would avoid the manual step next time. Task 10 depends on 02, not 06, and takes no
+  parameters, so it ran unstripped and covers all 28 scenarios.
+
+### Headline (England, 2,000 iterations, paired draws)
+- A2_central vs B1 (same rule, the D-004 headline): admissions 1.47 (1.41-1.54), hospital deaths
+  1.59 (1.47-1.72), all deaths 1.64 (1.51-1.77), peak general occupancy 1.42 (1.14-1.76), peak ICU
+  1.33 (0.99-1.74).
+- A2_central vs A1 (against the pandemic that happened): admissions 1.44 (1.37-1.50), hospital
+  deaths 1.55 (1.44-1.67), all deaths 1.60 (1.48-1.73).
+- B1 vs A1, the allocation rule's own error: admissions -2.5% (-3.8 to -1.3), all deaths -2.5%
+  (-3.6 to -1.4). THIS HAS CHANGED: it was -6 to -7% before D-006. The same-rule and
+  against-reality numbers are now within 3 points of each other, so the choice of reference matters
+  much less than D-004 assumed, and the main estimates remain conservative with respect to the rule.
+- Intermediate horizons, same rule: A3_2027 vs B1 1.09-1.10; A3_2037 1.30 admissions, 1.37 all
+  deaths. Population variants: A4_low_central 1.43/1.61, A4_high_central 1.53/1.67.
+
+### Decomposition (England, total period, share of the excess over A1)
+| Link | admissions | all deaths |
+|---|---|---|
+| Population size | 66,993 (32.0%) | 22,429 (23.5%) |
+| Age composition | 94,093 (45.0%) | 66,977 (70.3%) |
+| Vaccine supply and timing | 47,990 (23.0%) | 5,836 (6.1%) |
+
+- By period, age composition dominates deaths throughout (72% pre-Delta, 69% Delta, 60% Omicron),
+  while vaccine supply and timing matters mainly for admissions late (34% of the Delta excess, 44%
+  of the Omicron excess) and is slightly NEGATIVE for Delta deaths (-226, -3%).
+- This confirms D-007's provisional finding at 2,000 iterations and sharpens it: the earlier figures
+  were 32/45/23 for admissions and 24/70/6 for deaths, essentially unchanged. The submitted paper's
+  claim that vaccine allocation dilution is the primary driver remains unsupported.
+
+### Module C (England, total period)
+- C1 vs B1 (same rule) admissions 1.78 (1.70-1.85), all deaths 1.77 (1.64-1.90); C1 vs A2_central
+  all deaths 1.08, i.e. historic supply in 2047 costs 8% more deaths than scaled supply.
+- C2 vs C4 (same rule) 1.93 for both admissions and all deaths; C3 vs C4 1.48 / 1.65.
+- C2 vs C1 (the prioritisation comparison, R1.19/R1.20/R3.5): admissions 1.17 (1.15-1.19), all
+  deaths 1.11 (1.09-1.13). Younger-first is worse on both, as in the dev configuration.
+- Factorial effects (England, deaths): order under historic supply (C2 - C1) 29,833
+  (25,175-34,494); supply under the JCVI order 19,631 (17,067-22,262); interaction 23,894
+  (19,413-28,367) admissions and ... see handoff/07_module_c_factorial_*.csv for the full set.
+
+### Static benchmark (B5) and dynamic share
+- A2_central dynamic share: admissions 16.4% (3.1-27.3) against A1 and 22.7% (11.2-32.4) against
+  B1; all deaths 0.6% (-22.1 to 18.5) and 6.8% (-14.3 to 23.2).
+- So for DEATHS a static age-standardisation of the 2020 age-specific rates onto the 2047 structure
+  predicts essentially the whole excess: the dynamic remainder is indistinguishable from zero. For
+  ADMISSIONS about a fifth is dynamic. This is a clean, quotable result for R3.1 and the abstract,
+  and it is the opposite of what the submitted framing implied.
+- C2's dynamic share is much larger (admissions 61.9%, all deaths 37.0%), as expected when the
+  allocation order changes who is protected.
+- Outputs in handoff/: 07_headline_contrasts, 07_decomposition, 07_module_c_factorial,
+  07_coverage_summary, 07_rt_england (all _20261218-013327-24ce066e), 08_headline_static_benchmark
+  _20261218-013609-ae71307f, 09_occupancy_contrasts and 09_occupancy_values
+  _20261218-014212-4127464d, 10_booster_feasibility_20261218-014322-a422a7a2.
