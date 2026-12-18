@@ -906,3 +906,47 @@ handoff/D1_dev_config_south_west_20_draws.csv.
   marks the pre-2026-12-18 ageing ratios as superseded.
 - Wording for the manuscript and SI: "R-matched to the fitted baseline" is accurate;
   "reproduces the observed epidemic", "validated replay" and "calibrated to 2020" are not.
+
+## 2026-12-18: Within-band mix conditioned on participant age (two groups)
+- Commit: (this entry's commit), src/02_parameters/R/contacts.R. Thom's decision on the check in the
+  previous entry.
+- Change: the within-band mix is now estimated separately for participants under 50 and aged 50+,
+  and each group's mix is applied only to that group's own aggregate reports. Two groups, not
+  seventeen: 1,519 and 2,819 individually reported contacts aged 65+ support a two-group split,
+  where a per-band split would rest on tens. Within a group the mix is still pooled, so some
+  assortativity in the aggregate portion remains unrepresented; recorded in the code comment.
+- Tests: all 117,472 contacts still counted exactly once; row sums equal each participant band's
+  contacts exactly (deviation 0); treatment A is untouched (it places nothing); the matrix
+  reproduces the independent prototype from the previous entry exactly, scalar 1.3259 in south_west
+  (predicted 1.3259) and per-capita rates 1.163 / 1.258 / 1.324 / 1.087 at 65-69 / 70-74 / 75-79 /
+  80+ (predicted the same).
+- 02 runs: reconnect 20261218-012315-1c7bc1df (2020 jcvi), -012354-15929bd2 (2047).
+  03 runs: south_west D1_2020_jcvi 20261218-012438-c964455b, D1_2047 -012523-f50eb3d1;
+  london D1_2020_jcvi -012609-fb9b1a33, D1_2047 -012658-63d6a9fe.
+
+Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_draws.csv):
+
+| Region | Build | admissions | all deaths |
+|---|---|---|---|
+| south_west | POLYMOD | 1.65 (1.46-1.89) | 1.77 (1.42-2.28) |
+| south_west | Reconnect C, conditional mix | 1.43 (1.32-1.60) | 1.52 (1.26-1.93) |
+| south_west | Reconnect C, pooled mix (superseded) | 1.46 (1.35-1.62) | 1.59 (1.29-1.87) |
+| london | POLYMOD | 1.45 (1.32-1.63) | 1.71 (1.36-2.18) |
+| london | Reconnect C, conditional mix | 1.28 (1.21-1.37) | 1.40 (1.16-1.73) |
+| london | Reconnect C, pooled mix (superseded) | 1.30 (1.23-1.40) | 1.43 (1.26-1.79) |
+
+- The conditioning moves the ageing ratio down slightly, as predicted from the matrix: all deaths
+  1.59 -> 1.52 (south_west) and 1.43 -> 1.40 (london), i.e. a little further below POLYMOD, not
+  toward it. The 2020 arm is also marginally closer on deaths (all deaths 0.99 and 1.01 of the
+  POLYMOD run, against 1.02 and 1.03 under the pooled mix); admissions remain about 10-11% high,
+  which is structural and does not change.
+- Readiness, stated plainly for the record. Verified: data provenance against the raw Zenodo files;
+  matrix construction (two independent rebuilds and socialmixr); bookkeeping and reciprocity;
+  identical population handling in both arms; exact, per-region, draw-invariant normalisation
+  applied to all six epochs; hook-equals-unhooked on both populations in all 7 regions; 03's
+  latest() query carrying all eight arguments; consistent direction in two regions.
+  NOT yet exercised: 04, 05, 06 and 07 have never run with a D1 scenario in them, so the
+  combine/contrast wiring (labels, reference_id and same_rule_reference_id joins) is untested
+  end-to-end. That is the most likely place for a remaining snag, and it is post-simulation, so it
+  can be fixed without re-running the 21 jobs. Also outstanding: run.R and the SI matrix figure,
+  and Reconnect's top contact age of 90-91 cannot inform the part of the model's 80+ band above 91.

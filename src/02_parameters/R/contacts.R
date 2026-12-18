@@ -66,22 +66,42 @@ reconnect_bands <- c("0-17", "18-64", "65-91")
 ## contacts/N constant), which is POLYMOD's copied-down 70+ artefact spread over
 ## a wider range: the very assumption D1 exists to remove.
 ##
-## The distribution is estimated GLOBALLY, over all individually reported
-## contacts, not conditional on the participant's own age band. Contact is
-## age-assortative, so a global mix flattens assortativity within the aggregate
-## portion. Conditioning is not supportable here: the aggregate reports are
-## mass contacts at "other places", and the individually reported contacts in
-## the 65-91 band number only a few hundred per participant band (see
-## handoff/D1_within_band_weights.csv), so a participant-band-specific mix
-## would be estimated from tens of contacts in the older cells. Recorded as a
-## known approximation rather than hidden.
-reconnect_contact_age_weights <- function(contacts) {
+## The distribution is estimated SEPARATELY for participants under 50 and aged
+## 50 or over, because a single pooled mix is biased by who reported what.
+## 65.0% of the individually reported 65+ contacts come from participants aged
+## 50+, while 73.8% of the aggregate 65-91 contacts come from participants under
+## 50; contact is age-assortative, so the pooled mix carries older people's
+## contact pattern into younger people's aggregate reports. The two sub-mixes
+## differ materially: of a 65-91 aggregate contact, the share placed in 80+ is
+## 0.155 for participants under 50 and 0.234 for 50+ (pooled: 0.206). See
+## handoff/D1_within_band_mix_by_participant_age.csv.
+##
+## Two groups, not seventeen: see reconnect_participant_groups() below. Within a
+## group the mix is still pooled over participant ages, so some assortativity in
+## the aggregate portion remains unrepresented. That residual is a known
+## approximation, recorded rather than hidden.
+reconnect_contact_age_weights <- function(contacts, keep = NULL) {
+  if (!is.null(keep)) {
+    contacts <- contacts[keep, ]
+  }
   exact <- contacts$cnt_age_exact[!is.na(contacts$cnt_age_exact)]
   out <- setNames(numeric(100), as.character(0:99))
   tab <- table(exact)
   out[names(tab)] <- as.numeric(tab)
-  stopifnot(sum(out) == length(exact))
+  stopifnot(sum(out) == length(exact), sum(out) > 0)
   out
+}
+
+
+## Participant age groups within which the mix is estimated (see above): the
+## aggregate reports come mostly from younger participants while the exact-age
+## reports of older people come mostly from older participants, and contact is
+## age-assortative, so one pooled mix would place young people's aggregate
+## contacts too far up the age range. Two groups only, split at 50: it leaves
+## 1,519 and 2,819 individually reported contacts aged 65+ to estimate from,
+## where a 17-band split would leave tens.
+reconnect_participant_groups <- function(participant_age) {
+  ifelse(participant_age < 50, "under_50", "50_plus")
 }
 
 
@@ -107,19 +127,26 @@ reconnect_contact_counts <- function(treatment) {
                as.integer(colnames(tab))[col(tab)])] <- as.vector(tab)
 
   if (treatment == "all") {
-    weight <- reconnect_contact_age_weights(contacts)
+    age_of_reporter <- participants$part_age[match(contacts$part_id,
+                                                   participants$part_id)]
+    group <- reconnect_participant_groups(age_of_reporter)
     reported <- paste(contacts$cnt_age_est_min, contacts$cnt_age_est_max)
-    for (b in unique(reported[!exact])) {
-      k <- !exact & reported == b
-      years <- do.call(seq, as.list(as.numeric(strsplit(b, " ")[[1]])))
-      w <- weight[as.character(years)]
-      stopifnot(sum(w) > 0)
-      ## fraction of one such contact falling in each model band
-      share <- tapply(w / sum(w), band_of(years), sum)
-      by_participant <- tabulate(band_of_contact[k], n)
-      for (j in names(share)) {
-        counts[, as.integer(j)] <- counts[, as.integer(j)] +
-          by_participant * share[[j]]
+    for (g in unique(group)) {
+      ## the mix is estimated from this group's own individually reported
+      ## contacts, and applied only to this group's aggregate reports
+      weight <- reconnect_contact_age_weights(contacts, group == g)
+      for (b in unique(reported[!exact & group == g])) {
+        k <- !exact & group == g & reported == b
+        years <- do.call(seq, as.list(as.numeric(strsplit(b, " ")[[1]])))
+        w <- weight[as.character(years)]
+        stopifnot(sum(w) > 0)
+        ## fraction of one such contact falling in each model band
+        share <- tapply(w / sum(w), band_of(years), sum)
+        by_participant <- tabulate(band_of_contact[k], n)
+        for (j in names(share)) {
+          counts[, as.integer(j)] <- counts[, as.integer(j)] +
+            by_participant * share[[j]]
+        }
       }
     }
   }
