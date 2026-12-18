@@ -1018,3 +1018,44 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   07_coverage_summary, 07_rt_england (all _20261218-013327-24ce066e), 08_headline_static_benchmark
   _20261218-013609-ae71307f, 09_occupancy_contrasts and 09_occupancy_values
   _20261218-014212-4127464d, 10_booster_feasibility_20261218-014322-a422a7a2.
+
+## 2026-12-18: Generator respects available runs; final D1 audit before submission
+- Commit: (this entry's commit), analysis/prepare_07_contrasts.R and the four generated configs.
+
+### Generator
+- `ready` in the registry means "ready to submit", not "has results", and orderly1 resolves every
+  dependency before a task starts, so one scenario without a run blocks the whole task. The
+  generator now lists only ready scenarios whose upstream run can be found (06 for 07-09, 02 for
+  10), reports those it left out, and takes `--all` to list everything regardless and
+  `--iterations=` to look for runs at another iteration count. A named subset still bypasses the
+  check. Re-run it when new runs land.
+- Regenerated: 07, 08 and 09 now list the 20 scenarios with runs; 10 lists all 28 (it reads 02).
+  This reproduces by script what was done by hand for the 2026-12-18 contrasts.
+
+### Final D1 audit (all 7 regions, draws 1 and 501, cache cleared before every build)
+1. All five D1 scenarios build six epochs; every epoch carries the same override matrix (max
+   relative difference 0), and that matrix is the stored override times one constant (spread
+   3.4e-16).
+2. R IS MATCHED EXACTLY IN THE 2020 COMPARISONS, in every region and draw:
+   D1_2020 / A1 = 1.0000000 (range 0.99999997-1.00000002), D1_2020_jcvi / B1 the same,
+   D1A_2020_jcvi / B1 the same. So each D1 arm starts from the same reproduction number as the
+   POLYMOD arm it is compared with.
+3. Ageing is still allowed to move R, which is intended and is the point of normalising on 2020
+   only: POLYMOD 1.0033-1.0098 across regions, Reconnect C 0.9970-1.0003, Reconnect A
+   0.9968-1.0028. Under Reconnect, ageing changes R by well under half a percent, against up to
+   1% under POLYMOD.
+4. One scalar per treatment, identical across that treatment's scenarios: C 1.3058-1.3259 by
+   region, A 2.9720-3.0218.
+5. The override really is in force: the 2047 matrix differs from POLYMOD's by at least 2.59
+   element-wise relative difference, and C differs from A by at least 2.16.
+6. Both arms are built the same way: the override matches a fresh build on the SCENARIO population
+   exactly (0), as does the POLYMOD arm's own matrix. This is the f406fef bug staying fixed.
+7. Outside p$m, the full transformed parameter list of D1_2047 is identical to A2_central's.
+- Two checks first came back FALSE and were my test's fault, not the code's: exact equality on a
+  floating-point product, and a leftover check asserting the override does not depend on the
+  population, which was the pre-revert behaviour. Both pass once written correctly. Recorded
+  because the same class of mistake has now produced four misleading test results in this work.
+- 02 runs used: D1_2020 20261218-015638-cb7310fb, D1_2020_jcvi -012315-1c7bc1df, D1_2047
+  -012354-15929bd2, D1A_2020_jcvi -015713-3ee0b2f8, D1A_2047 -015747-3c842dfb, A1
+  -004740-f9d828ec, B1 20261218-003040-bd7aa716, A2_central -003112-a34024c8.
+- Dry run for the next batch: 8 scenarios x 7 regions = 56 tasks of 03.
