@@ -586,3 +586,113 @@ Template:
 - Outputs in handoff/: D1_survey_participants_by_age.csv, D1_contact_intensity_vs_polymod.csv (POLYMOD vs A vs C, per-capita and normalised, all bands), D1_dev_config_south_west_20_draws.csv (ageing ratios and 2020 level shifts), D1_attack_rate_by_age_dev_config.csv.
 - Data added: src/02_parameters/data/reconnect_participants.csv and reconnect_contacts.csv (1.6 MB together), reduced from the Zenodo release (doi 10.5281/zenodo.16845074, CC-BY-4.0) to participant ages and contact ages or reported bands. Source and licence recorded in R/contacts.R.
 - Not done: D1 is not yet in run.R or any figure task, and the Reconnect matrix is not yet saved as an SI figure.
+
+## 2026-12-17: D1 audit (checks 1-4). Contact-matrix population bug found: f406fef is backwards
+- Commit: none yet. No code changed. Thom asked for a full audit of the Reconnect matrix before the
+  production runs; this entry reports it and asks for two decisions.
+- Method: rebuild every quantity by a second, independent route; check bookkeeping; then compare the
+  model's own R (`sircovid::lancelot_Rt`) rather than only the contact matrix. Dev configuration,
+  south_west, 20 draws, one scenario per R process.
+
+### Checks 1-2 (matrix construction and bookkeeping): all pass
+- The reduced data files equal the raw Zenodo download exactly: 13,238 participants (ids and ages)
+  and 117,472 contacts (as a multiset of rows).
+- Treatment A and treatment C matrices rebuilt independently in long format with dplyr, written
+  without reconnect_contact_counts(): max relative difference 0 and 5.2e-16 against the pipeline.
+- Treatment A also reproduced by socialmixr::contact_matrix(symmetric = TRUE) to 4.2e-16.
+- Bookkeeping: treatment C counts exactly 117,472 contacts and A exactly 50,593; every participant
+  age band keeps all of its own contacts (1e-12); every aggregate contact is placed exactly once and
+  only inside its own reported band (0).
+- Reciprocity holds: the per-capita matrix is symmetric to 2.8e-16 for both treatments.
+- Both overrides carry POLYMOD's 2020 contact eigenvalue exactly (ratio 1 to 1e-12).
+- The matrix stored in every region's 02 baseline equals a fresh build (0) across 7 regions x 4 runs.
+- The exact contact ages are genuine reports, not imputations: they heap on ages ending 0 and 5
+  (18.5% and 15.0% against about 8% each for other digits). 53% of the individually reported 75+
+  contacts are aged 80 or over, so the 80+ band rests on reported ages.
+- Outputs: handoff/D1_audit_static_checks.csv, handoff/D1_aggregate_placement_rules.csv.
+
+### Check 4 found a bug: f406fef has the population dependence backwards
+- CLAIM IN f406fef AND IN THE AUDIT ENTRY ABOVE IT: "sircovid_transmission_matrix() is keyed by
+  region and always built from sircovid_population(region)", so unhooked runs hold per-capita
+  contact rates at 2020. THIS IS WRONG.
+- The source is `sircovid:::sircovid_transmission_matrix(region, population)`:
+  `population <- population %||% sircovid_population(region)`. The population argument is used
+  whenever the cache is empty. `transform.R` passes `population = baseline$population`, so in a
+  fresh process (every SLURM job, and 03 which calls clear_cache() first) a 2047 unhooked run
+  rebuilds POLYMOD with socialmixr's reciprocity correction ON THE 2047 POPULATION.
+- Confirmed three ways: (1) in fresh processes the unhooked POLYMOD p$m differs between the 2020 and
+  2047 runs by 34.7% element-wise; (2) the same holds for contact_matrix.rds saved by the real 03
+  runs (POLYMOD 2047 vs 2020: 0.347; Reconnect C and A: 0, i.e. fixed at 2020); (3) the committed
+  hook reproduces the unhooked 2047 run only if the matrix is built on the 2047 population.
+- Why f406fef's test passed: sircovid's cache is keyed by region only (rule 5, errors-found row 16).
+  Demonstrated here: in one process, after a 2020 build, a request for the 2047 matrix returns the
+  2020 matrix (identical TRUE); after clear_cache() it differs by 34.7%. The test that "passed to
+  1e-14 on a projected population, all 7 regions" was comparing the hook against a cached 2020
+  matrix, not against what a production run builds.
+- Consequence as committed: the hook fixes the matrix at 2020 while every POLYMOD scenario rebuilds
+  it per population, so D1_2047 vs A2_central and D1_2047 vs D1_2020_jcvi (the D-004 headline)
+  differ by Reconnect AND by a change of contact-projection method.
+- Size of the error, dev configuration, south_west (handoff/D1_audit_eigenvalues_population_dependence.csv):
+  the ageing ratio in the contact eigenvalue is 1.0075 for unhooked POLYMOD, but the committed hook
+  gives 1.0507 (C) and 1.1128 (A); built on the scenario population as the pre-f406fef code did, it
+  is 1.0001 (C) and 0.9960 (A).
+- THE PRE-f406fef CODE WAS RIGHT and matches plan change 8 and D-008 decision 4: the matrix is built
+  on the scenario population, the normalising constant is computed once on the 2020 population.
+  f406fef changed both to 2020.
+- This invalidates the D1 dev-config result reported in the entry above. The ageing ratios there
+  (POLYMOD 1.77, Reconnect C 3.64, Reconnect A 5.09, all deaths) compared runs built by two
+  different projection methods. So did the statement that "ageing raises R less under Reconnect
+  (5.1% against 7.3%)", which used the cached 2020 POLYMOD matrix for the 2047 population: the
+  unhooked POLYMOD ageing effect on the contact eigenvalue is 0.75%, not 7.3%. Nothing from that
+  entry on the size of the D1 effect should be quoted until D1 is re-run.
+
+### Check 3 found a second, separate issue: the normalisation does not match the model's R
+- Normalising the plain contact eigenvalue does NOT equalise the model's R in 2020. With the
+  eigenvalue matched exactly, `lancelot_Rt` in the 2020 population gives Reconnect C 0.9595 and
+  Reconnect A 1.0271 of POLYMOD's R (identical across all 20 draws and 4 dates).
+- Cause, established by probing the model's own next-generation matrix one age group at a time: the
+  model weights transmission by age. The within-group factor rises from 0.142 at 0-4, 0.148 at 5-9,
+  0.166 at 10-14 and 0.195 at 15-19 to 0.237 at 25+ (children transmit less). The plain eigenvalue
+  weights all ages equally, so two matrices with the same eigenvalue but different child/adult
+  shares give different model R. Reconnect C puts more weight on children than POLYMOD, hence -4%.
+- This is most likely the cause of the 2020 replay shift reported in the entry above (Reconnect C /
+  POLYMOD in 2020: admissions 0.97, all deaths 0.89). A 4% deficit in R at the start is enough.
+- D-008 decision 4 justifies normalisation by the need to preserve the validated replay, so this
+  matters: matching the contact eigenvalue leaves a 4% R shift and an 11% shift in 2020 deaths.
+- Not a bug (the code does what the plan says) but a design choice for the planning chat. Option:
+  normalise on the model's own next-generation eigenvalue instead, which would make 2020 R equal to
+  POLYMOD's by construction. It would have to be done in transform.R, where the draw is known,
+  because the age weights depend on fitted parameters that vary by draw.
+- Outputs: handoff/D1_audit_R_and_ageing.csv.
+
+### Open for Thom / the planning chat
+1. Revert f406fef (matrix on the scenario population, scale from 2020)? My recommendation: yes, it
+   restores plan change 8 and D-008 decision 4. One file, one line of logic, plus a corrected
+   pass-through test run in separate processes per population.
+2. Normalise on the contact eigenvalue (as now) or on the model's next-generation eigenvalue?
+3. Still unresolved from the entry above: population-share vs empirical-mix weighting for the
+   aggregate contacts (D-008 decision 3 says empirical mix; the code uses population share). The
+   two place 24.3% and 20.6% of the 65-91 aggregate contacts in 80+.
+- After 1-3 are settled, D1 needs re-running on the dev configuration before any BMRC jobs; the
+  numbers in the previous entry must not be used.
+
+## 2026-12-18: Revert f406fef; the override matrix is built on the scenario population again
+- Commit: (this entry's commit), src/02_parameters/R/contacts.R. Decided by Thom on the audit above.
+- Restores the pre-f406fef behaviour, which is what plan change 8 and D-008 decision 4 specify and
+  what the submitted runs did: the matrix is built on the SCENARIO population, with socialmixr's
+  reciprocity correction, exactly as every POLYMOD scenario builds it; the normalising factor stays
+  on the 2020 population so ageing can still change R.
+- Test (the one f406fef should have had, now run with one fresh R process per population and the
+  cache cleared per region): `polymod_via_hook` reproduces what `lancelot_transmission_matrix()`
+  builds for the scenario, over the full 19x19 including the care-home rows, in all 7 regions, for
+  BOTH the 2020 and the 2047 principal population. Max relative difference 0; the scale factor is
+  exactly 1. f406fef's version fails this on the 2047 population (53% max relative difference).
+- WITHDRAWN: the dev-configuration ageing ratios in the 2026-12-17 D1 entry (POLYMOD 1.77,
+  Reconnect C 3.64, Reconnect A 5.09, all deaths) and everything derived from them, including the
+  attack-rate-by-age table and the statement that ageing raises R less under Reconnect. They
+  compared runs built by two different contact-projection methods. The planning chat told Thom on
+  the strength of those numbers that Reconnect roughly doubles the ageing effect; that is withdrawn
+  pending the rebuild, and the old ratios must not be quoted again. The flag recorded at the end of
+  the D-008 amendment in docs/decisions.md rests on the same withdrawn numbers.
+- handoff/D1_dev_config_south_west_20_draws.csv and D1_attack_rate_by_age_dev_config.csv are from
+  the withdrawn build and will be replaced by the rebuild.

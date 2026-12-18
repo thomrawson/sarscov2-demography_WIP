@@ -206,22 +206,34 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
     flu_susceptibility =
       stop("contact_assumptions 'flu_susceptibility' is not built yet (phase 3)"))
 
-  ## Both the matrix and the normalising factor are built on the 2020
-  ## population and then used unchanged for every population. This matches
-  ## what sircovid does in an unhooked run: sircovid_transmission_matrix()
-  ## is keyed by region and always built from sircovid_population(region), so
-  ## the projected scenarios hold the per-capita contact rates fixed and let
-  ## the population change (the projection method stated in the Methods).
-  ## Rebuilding the matrix on the scenario population instead would change
-  ## socialmixr's reciprocity correction (up to 35% element-wise here, and
-  ## -6% on the 2047 dominant eigenvalue), so the override would carry a
-  ## second mechanism and would no longer reproduce the unhooked run.
+  ## The matrix is built on the SCENARIO population and the normalising
+  ## factor on the 2020 population (plan change 8; D-008 decision 4).
+  ##
+  ## Building it on the scenario population is what an unhooked run does.
+  ## sircovid:::sircovid_transmission_matrix(region, population) uses the
+  ## population it is passed whenever its cache is empty
+  ## (population <- population %||% sircovid_population(region)), and
+  ## transform.R passes baseline$population. Every SLURM job is a fresh
+  ## process, and 03 calls clear_cache() first, so a projected POLYMOD run
+  ## rebuilds the matrix with socialmixr's reciprocity correction on its own
+  ## population. The override must do the same, or D1_2047 would differ from
+  ## its reference by Reconnect AND by a change of projection method.
+  ##
+  ## Do not be misled by a one-process test: the cache is keyed by region
+  ## only (rule 5), so once a 2020 matrix is built, a request for the 2047
+  ## matrix returns the 2020 one. That is why f406fef, which built the
+  ## override on the 2020 population, appeared to reproduce the unhooked run.
+  ##
+  ## The normalising factor stays on the 2020 population, and is therefore
+  ## the same in every scenario: ageing must be allowed to change R, and
+  ## recomputing the factor per scenario would scale that effect away.
   population_ref <- sircovid:::sircovid_population(region)
+  population_scenario <- if (is.null(population)) population_ref else population
   m_polymod_ref <- polymod_transmission_matrix(population_ref)
   scale <- ngm_eigenvalue(m_polymod_ref, population_ref) /
     ngm_eigenvalue(make_matrix(population_ref), population_ref)
 
-  m <- scale * make_matrix(population_ref)
+  m <- scale * make_matrix(population_scenario)
   stopifnot(all(is.finite(m)), all(m >= 0))
   list(matrix = add_carehome_contacts(m), scale = scale)
 }

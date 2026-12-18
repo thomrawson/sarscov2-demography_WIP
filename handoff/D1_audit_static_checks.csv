@@ -1,0 +1,15 @@
+"check","value","pass"
+"reduced participants == raw (id, age)","13238",TRUE
+"reduced contacts == raw (multiset of rows)","117472",TRUE
+"1a treatment A: independent rebuild vs pipeline (max rel diff)","0",TRUE
+"1b treatment C: independent rebuild vs pipeline (max rel diff)","5.22e-16",TRUE
+"1c treatment A: socialmixr vs pipeline (max rel diff)","4.21e-16",TRUE
+"2a treatment C: total contacts counted","117472",TRUE
+"2b treatment A: total contacts counted","50593",TRUE
+"2c treatment C: each participant band keeps all its contacts","9.09e-13",TRUE
+"2d every aggregate contact placed exactly once, only inside its own band","0",TRUE
+"2e reciprocity: per-capita matrix symmetric (C)","2.39e-16",TRUE
+"2f reciprocity: per-capita matrix symmetric (A)","2.76e-16",TRUE
+"2g reconnect : contact eigenvalue == POLYMOD 2020","1",TRUE
+"2g reconnect_individual : contact eigenvalue == POLYMOD 2020","0.999999999999997",TRUE
+"2h stored matrix == fresh build, 7 regions x 4 runs; 2020 == 2047","0",TRUE

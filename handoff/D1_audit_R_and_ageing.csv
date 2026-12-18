@@ -1,0 +1,11 @@
+"quantity","value"
+"model Rt 2020, Reconnect C / POLYMOD",0.9595
+"model Rt 2020, Reconnect A / POLYMOD",1.0271
+"ageing ratio in model Rt, POLYMOD (unhooked, matrix per population)",1.0077
+"ageing ratio in model Rt, Reconnect C (matrix fixed at 2020, as committed)",1.1087
+"ageing ratio in model Rt, Reconnect A (matrix fixed at 2020, as committed)",1.1584
+"ageing ratio in contact eigenvalue, POLYMOD (unhooked)",1.0075
+"ageing ratio in contact eigenvalue, Reconnect C as committed",1.0507
+"ageing ratio in contact eigenvalue, Reconnect C corrected (matrix per population)",1.0001
+"ageing ratio in contact eigenvalue, Reconnect A as committed",1.1128
+"ageing ratio in contact eigenvalue, Reconnect A corrected",0.996
