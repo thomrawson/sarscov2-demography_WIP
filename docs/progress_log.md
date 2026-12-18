@@ -823,3 +823,25 @@ handoff/D1_dev_config_south_west_20_draws.csv.
   D1A_2020_jcvi -005419-e05b85aa, D1A_2047 -005504-9bb065b4.
 - Still not done: D1 is not in run.R or any figure task, and the matrix is not yet saved as an SI
   figure.
+
+## 2026-12-18: London check on D1 (direction confirmed)
+- Commit: (this entry's commit), docs and handoff only; no code change.
+- Why London: its normalising scalar is the outlier (1.3117 against 1.3328 in the South West) and it
+  has the youngest age structure, so it is where the sign of the Reconnect effect was most likely to
+  differ. Four runs at 20 draws, one scenario per R process.
+- 03 runs: D1_2020_jcvi 20261218-010239-9d383454, D1_2047 -010332-bed00627, B1 -010421-4d08cec9,
+  A2_central -010510-84d6549f.
+
+| Comparison (London) | admissions | hospital deaths | all deaths |
+|---|---|---|---|
+| POLYMOD same-rule ageing ratio | 1.45 (1.32-1.63) | 1.68 (1.34-2.12) | 1.71 (1.36-2.18) |
+| Reconnect C same-rule ageing ratio | 1.30 (1.23-1.40) | 1.41 (1.24-1.75) | 1.43 (1.26-1.79) |
+| 2020 under the queue, Reconnect C / POLYMOD | 1.12 (1.05-1.21) | 1.04 (0.83-1.20) | 1.03 (0.84-1.20) |
+| 2047, Reconnect C / POLYMOD | 1.01 (0.92-1.09) | 0.88 (0.74-1.05) | 0.86 (0.73-1.04) |
+
+- Same direction as the South West: Reconnect C lowers the ageing ratio (all deaths 1.43 against
+  POLYMOD's 1.71; South West 1.59 against 1.77), and the 2020 replay is preserved (1.03). The
+  reduction is slightly larger in London, consistent with its younger age structure.
+- Both tested regions agree, so D1 is ready for production. Nothing further is learned locally:
+  pairing is on 20 posterior draws, so the intervals cannot narrow without the production runs.
+- handoff/D1_dev_config_south_west_20_draws.csv now carries both regions, with a `region` column.
