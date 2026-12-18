@@ -211,9 +211,16 @@ ngm_eigenvalue <- function(m, population) {
 ## which is about 40% lower in children (shape 0.598, 0.624, 0.699, 0.824, 1,
 ## 1, ... identical in every region and posterior draw). Matching the contact
 ## eigenvalue therefore left the 2020 R at 0.96 of POLYMOD's for Reconnect C
-## and 1.03 for A, which breaks the replay that D-008 decision 4 normalises to
-## protect. Matching the model's R instead makes the 2020 R exact and leaves
-## the contact eigenvalue 3.5-4.1% above POLYMOD's; the two cannot both hold.
+## and 1.03 for A. Matching the model's R instead makes the 2020 R exact and
+## leaves the contact eigenvalue 3.5-4.1% above POLYMOD's; the two cannot both
+## hold.
+##
+## SCOPE OF THE CLAIM. One scalar fixes one quantity: R. The D1 arm is
+## R-MATCHED to the fitted 2020 baseline, not a validated replay of it. In the
+## dev configuration Reconnect C in 2020 reproduces deaths closely (all deaths
+## 1.02, hospital deaths 1.04 of the POLYMOD run) but sits about 11% high on
+## admissions and 12% on infections, because the mixing structure differs. Do
+## not describe any D1 run as reproducing the observed epidemic.
 build_contact_matrix <- function(contact_assumptions, region, population) {
   stopifnot(contact_assumptions %in% contact_assumption_options)
   if (contact_assumptions == "polymod") {

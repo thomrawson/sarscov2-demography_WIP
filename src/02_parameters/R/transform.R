@@ -572,7 +572,9 @@ make_transform <- function(baseline) {
     ## two matrices with the same contact eigenvalue but different child
     ## shares give different R: matching the contact eigenvalue left the 2020
     ## R at 0.96 (Reconnect C) and 1.03 (A) of POLYMOD's, which would break
-    ## the fitted replay that the normalisation exists to protect.
+    ## the fitted baseline the normalisation exists to hold fixed. One scalar
+    ## fixes one quantity: the D1 arm is R-matched to the 2020 baseline, not a
+    ## validated replay of it (see R/contacts.R).
     ##
     ## w is taken from the WILDTYPE, unvaccinated parameters (p1), so that
     ## every epoch is scaled by the same constant; its shape is identical in

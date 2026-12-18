@@ -36,26 +36,26 @@ global_resources:
 
 depends:
   - 02_parameters:
-      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_assumptions == "baseline")
+      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
       use:
         central_base.rds: parameters_base.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_assumptions == "baseline")
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
       use:
         pessimistic_vaccine_simulations.rds: combined_vaccination_dataframe.rds
         pessimistic_vaccine_schedules.rds: vaccine_schedules.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_assumptions == "baseline_scaled_up_and_reallocated")
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
       use:
         central_vaccine_simulations.rds: combined_vaccination_dataframe.rds
         central_vaccine_schedules.rds: vaccine_schedules.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_assumptions == "baseline_scaled_up")
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == 2047 && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
       use:
         optimistic_vaccine_simulations.rds: combined_vaccination_dataframe.rds
         optimistic_vaccine_schedules.rds: vaccine_schedules.rds
   - 05_combine_vaccinations:
-      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_assumptions == "baseline")
+      id: latest(parameter:assumptions == assumptions && parameter:param_iterations == param_iterations && parameter:deterministic == deterministic && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
       use:
         baseline_vaccine_simulations.rds: combined_vaccination_dataframe.rds
         baseline_vaccine_schedules.rds: vaccine_schedules.rds

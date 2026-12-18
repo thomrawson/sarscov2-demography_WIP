@@ -845,3 +845,64 @@ handoff/D1_dev_config_south_west_20_draws.csv.
 - Both tested regions agree, so D1 is ready for production. Nothing further is learned locally:
   pairing is on 20 posterior draws, so the intervals cannot narrow without the production runs.
 - handoff/D1_dev_config_south_west_20_draws.csv now carries both regions, with a `region` column.
+
+## 2026-12-18: Fig3/Fig6 configs, within-band mix check, and the scope of the replay claim
+- Commit: (this entry's commit). Three items requested by Thom; no model runs.
+
+### 1. Fig3 and Fig6 dependency queries
+- Both queried the retired `vaccine_assumptions`. Rewritten to the split arguments, and every query
+  now pins ALL of vaccine_supply, vaccine_allocation, contact_assumptions ("polymod") and
+  severity_assumptions ("covid_fit"). Pinning the last two matters: without them a figure query
+  could silently match a D1 or E1 run.
+- Mapping used: baseline -> observed/observed; baseline_scaled_up -> scaled_by_age/observed;
+  baseline_scaled_up_and_reallocated -> scaled_total/jcvi.
+- What they resolve to now (query run directly):
+  - 02_parameters: 2047 observed/observed 20261217-163144-70655196; 2047 scaled_total/jcvi
+    20261218-003112-a34024c8; 2047 scaled_by_age/observed 20261217-163146-94a77326; rtm_baseline
+    2019 observed/observed 20261218-004740-f9d828ec (all draft).
+  - 06_parsed_simulations: 2047 scaled_total/jcvi 20261217-224407-6cdec0d5; 2047
+    scaled_by_age/observed 20261217-111704-4cd5da4b; rtm_baseline 20261216-181621-91f791be.
+  - 05_combine_vaccinations: NOT FOUND for every combination. 05 has the new parameters but its
+    only runs are from June, under the old ones. This is missing upstream runs, not a config fault:
+    05 must be re-run after the production 03 runs before Fig3 or Fig6 can be built.
+- NOT FIXED, needs a decision: Fig6 still has 18 dependencies on `vaccine_assumptions ==
+  "1_month_earlier"`, a rule that no longer exists in the pipeline (it was dropped when
+  vaccine_assumptions was split, commit 4b535f3). No run can satisfy them, so Fig6 will fail
+  loudly; it cannot silently mismatch, because the parameter is absent upstream. The script uses
+  that rule in several panels. submission_orderly_ids.txt records those runs as "in the deps but
+  not in the 3-row figure", so the submitted figure did not show them. Either drop the panels or
+  reinstate the rule as a scenario; I have not chosen for you.
+
+### 2. Within-band mix: is the global mix biased by who reported it? (handoff/D1_within_band_mix_*.csv)
+- Thom's premise confirmed exactly: 65.0% of the individually reported 65+ contacts come from
+  participants aged 50+, while 73.8% of the aggregate 65-91 contacts come from participants under
+  50.
+- The sub-mixes DIVERGE MATERIALLY. Share of a 65-91 aggregate contact placed in each model band:
+
+| Mix estimated from | 65-69 | 70-74 | 75-79 | 80+ | n contacts |
+|---|---|---|---|---|---|
+| all participants (global, in the code) | 0.337 | 0.273 | 0.183 | 0.206 | 4,338 |
+| participants under 50 | 0.406 | 0.261 | 0.178 | 0.155 | 1,519 |
+| participants 50+ | 0.300 | 0.280 | 0.186 | 0.234 | 2,819 |
+
+  The 80+ share differs by half in relative terms (0.155 against 0.234), in the direction Thom
+  predicted: the global mix over-allocates young people's aggregate contacts to the oldest ages.
+- The effect on the matrix is much smaller than the effect on the mix. Rebuilding with a
+  two-group participant-conditional mix moves the R-matched per-capita rate at 80+ from 1.130 to
+  1.087 of POLYMOD (-3.8%) and at 65-69 from 1.130 to 1.163; the normalising scalar moves from
+  1.3328 to 1.3259. Because POLYMOD's copied-down 80+ rate is high, the conditional mix is
+  slightly FURTHER from POLYMOD, so correcting this would, if anything, push the ageing ratio a
+  little further below POLYMOD's rather than toward it.
+- My recommendation: implement the two-group conditional mix before production. The sub-mixes
+  differ materially, the bias is directional rather than noise, 1,519 and 2,819 contacts are
+  ample for a two-group split (unlike the 17-band conditioning rejected earlier), and the change
+  is one grouping variable. But it is a change to a decided method, so it is Thom's call.
+
+### 3. Scope of the replay claim
+- `contacts.R` and `transform.R` now say the D1 arm is R-MATCHED to the fitted 2020 baseline, not
+  a validated replay, and record that one scalar fixes one quantity.
+- New handoff/README_D1_contacts.md states the same at the top, with the 2020 numbers (all deaths
+  1.02, hospital deaths 1.04, admissions 1.11, infections 1.12), lists the D1 handoff files, and
+  marks the pre-2026-12-18 ageing ratios as superseded.
+- Wording for the manuscript and SI: "R-matched to the fitted baseline" is accurate;
+  "reproduces the observed epidemic", "validated replay" and "calibrated to 2020" are not.
