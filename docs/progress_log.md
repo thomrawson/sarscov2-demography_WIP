@@ -1281,3 +1281,9 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   region grows; grey band marks 75+. Proposed caption is a comment at the top of `script.R`.
 - **Dev runs left in `draft/`, used by nothing now:** 05 `20261218-163157-539342e4` and
   `-163243-34b642f6`, and five A2_central 03 runs at 20 iterations (`20261218-162737` to `-163054`).
+
+## 2026-12-18 (evening): Fig. 1 text sizes
+
+- **Commit:** this entry is in the same commit as the change.
+- **What changed:** larger y-axis text on A, B and D, and larger legend and end labels on D. Data and
+  caption unchanged. Current Fig. 1 run: `20261218-173736-ee1478f6`.

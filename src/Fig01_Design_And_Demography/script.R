@@ -61,6 +61,8 @@ my_theme <- theme_minimal(base_size = 14) +
     plot.subtitle = element_text(size = 13, margin = margin(b = 6)),
     axis.title = element_text(size = 14),
     axis.text = element_text(size = 12),
+    axis.title.y = element_text(size = 16),
+    axis.text.y = element_text(size = 14),
     legend.title = element_text(size = 13),
     legend.text = element_text(size = 12),
     panel.grid.minor = element_blank(),
@@ -223,16 +225,16 @@ risk_cols <- setNames(lancet_cols[c(4, 5)], unname(risk_labels))
 
 pD <- ggplot(risk_plot, aes(age_group, mean, colour = outcome,
                             fill = outcome, group = outcome)) +
-  scale_x_discrete(expand = expansion(add = c(0.43, 0.75))) +
+  scale_x_discrete(expand = expansion(add = c(0.43, 0.85))) +
   band_75(ymin = 0) +
   geom_ribbon(aes(ymin = lower, ymax = upper), alpha = 0.2, colour = NA) +
   geom_line(linewidth = 0.9) +
   geom_point(size = 2.2) +
   geom_text(data = risk_plot[risk_plot$age_group == "80+", ],
             aes(y = mean * ifelse(outcome == risk_labels[["admissions"]],
-                                  1.3, 0.77), # spread so they do not overlap
+                                  1.35, 0.74), # spread so they do not overlap
                 label = sprintf("%.1f%%", 100 * mean)), hjust = 0,
-            nudge_x = 0.15, size = 4.2, fontface = "bold",
+            nudge_x = 0.13, size = 5.2, fontface = "bold",
             show.legend = FALSE) +
   scale_colour_manual(values = risk_cols) +
   scale_fill_manual(values = risk_cols) +
@@ -243,6 +245,7 @@ pD <- ggplot(risk_plot, aes(age_group, mean, colour = outcome,
        x = "Age group", y = "Risk (log scale)", colour = NULL, fill = NULL) +
   my_theme +
   theme(axis.text.x = element_text(angle = 45, hjust = 1),
+        legend.text = element_text(size = 14.5),
         legend.position = c(0.02, 0.98),
         legend.justification = c(0, 1),
         legend.background = element_rect(fill = alpha("white", 0.85),
