@@ -1287,3 +1287,21 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
 - **Commit:** this entry is in the same commit as the change.
 - **What changed:** larger y-axis text on A, B and D, and larger legend and end labels on D. Data and
   caption unchanged. Current Fig. 1 run: `20261218-173736-ee1478f6`.
+
+## 2026-12-18 (evening): Fig. 2, the burden of ageing
+
+- **Commit:** this entry is in the same commit as the task.
+- **Item:** Fig. 2 (plan, "Figures"). New task `src/Fig02_Burden_Of_Ageing`, run
+  `20261218-174215-8e8298c2`. Reads 07 `20261218-090004-ca65c506` and 08 `20261218-090345-a7d73421`.
+- **What it shows:** England, A2_central against B1 (same rule, D-004). A: ratios in total and per
+  100,000. B: excess by age. C: peak beds. D: simulated excess against the static benchmark (B5).
+  E: ratios at 2027, 2037 and 2047.
+- **Key numbers:** ratios: admissions 1.47 (1.41-1.54), hospital deaths 1.59 (1.47-1.72), all deaths
+  1.64 (1.51-1.77); per 100,000: 1.29, 1.40, 1.44; population growth 1.14. The 80+ group holds 55%
+  of excess admissions and 79% of excess deaths. Static benchmark: 77% of excess admissions and
+  about 93% of excess deaths.
+- **Wording traps:** the simulated excess in all deaths is not distinguishable from the static
+  benchmark (difference 7.4k, -12.0k to 26.5k); for admissions it is larger (50.9k, 22.1k to 80.0k).
+  The rise in peak ICU beds is uncertain (ratio 1.33, 0.99-1.74); general beds 1.42 (1.14-1.76).
+- **Decided with Thom:** hospital deaths stay in panel A; panel B stays as absolute excess. Proposed
+  caption is a comment at the top of `script.R`; recheck its bracketed numbers if 07 or 08 is re-run.

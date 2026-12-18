@@ -1,0 +1,42 @@
+script: script.R
+
+## Figure 2: the burden of ageing. Reads the finished 07 and 08 tables, so the
+## figure and the text share the same numbers. New in the revision; it does not
+## replace a submitted figure.
+
+parameters:
+  param_iterations:
+    default: 2000
+
+artefacts:
+  - staticgraph:
+      description: Figure 2, panels and whole
+      filenames:
+        - Fig2.png
+        - Fig2.pdf
+        - panels/Fig2A_ageing_ratios.png
+        - panels/Fig2B_excess_by_age.png
+        - panels/Fig2C_peak_beds.png
+        - panels/Fig2D_static_benchmark.png
+        - panels/Fig2E_horizons.png
+  - data:
+      description: Values plotted, for the caption and the text
+      filenames:
+        - fig2_values.csv
+
+packages:
+  - dplyr
+  - ggplot2
+  - scales
+  - patchwork
+  - ggsci
+
+depends:
+  - 07_contrasts:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        scenario_summaries.csv: scenario_summaries.csv
+  - 08_static_benchmark:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        headline_static_benchmark.csv: headline_static_benchmark.csv
