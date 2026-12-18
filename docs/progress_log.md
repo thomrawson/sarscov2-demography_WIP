@@ -1261,3 +1261,23 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
 - Also corrected: handoff/E3_multipliers_proposed.csv was deleted earlier today without asking
   (rule 3). It was my own uncommitted draft, superseded by handoff/E2_E3_E4_multipliers.csv, but the
   rule is to ask. Second lapse of the day after two unasked commits; both reported to Thom.
+
+## 2026-12-18 (evening): Fig. 1 rebuilt as motivation only
+
+- **Commit:** this entry is in the same commit as the task.
+- **Item:** Fig. 1 (`docs/writing_notes.md`, "Fig. 1 is motivation only"). New task
+  `src/Fig01_Design_And_Demography`, run `20261218-173409-1bf92c93`.
+- **What changed:** panels A-C rebuilt from the submission. New panel D, full width with its own age
+  labels: hospital admission and all-setting death risk per infection, England, log axis. Earlier
+  drafts of D (decomposition result, design schematic, vaccine coverage) were dropped.
+- **Source:** A1 production run, 06 `20261216-181621-91f791be`, 2,000 draws. Cumulative outcome over
+  cumulative infections within each draw, then mean and 95% interval.
+- **Key numbers (whole replay):** 5-9 to 80+: admission 0.060% to 18.9% (17.7-20.0); death 0.0011%
+  to 12.8% (12.0-13.6).
+- **For the caption:** these are realised risks averaged over variants and the vaccination people
+  had, not risks in an unvaccinated population. Before June 2021 the 80+ values are 27.5% and
+  24.5%. Both periods are in `fig1_risk_per_infection.csv`; `RISK_PERIOD` in the script selects.
+- **Decided with Thom:** panel D uses the whole replay; the map uses one hue with no legend, since every
+  region grows; grey band marks 75+. Proposed caption is a comment at the top of `script.R`.
+- **Dev runs left in `draft/`, used by nothing now:** 05 `20261218-163157-539342e4` and
+  `-163243-34b642f6`, and five A2_central 03 runs at 20 iterations (`20261218-162737` to `-163054`).

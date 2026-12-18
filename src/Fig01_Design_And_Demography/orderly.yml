@@ -1,0 +1,63 @@
+script: script.R
+
+## Figure 1: motivation. Panels A-C rebuild the submitted Fig. 1; panel D is
+## hospitalisation and death risk per infection by age, from A1. Replaces
+## src/Fig1_Population_Change, which is retired; do not repair that task.
+##
+## The displayed baseline year is set by BASELINE_YEAR in script.R, NOT by the
+## population_year parameter. population_year is an opaque registry key: its
+## value 2019 is a mislabel of sircovid's ONS mid-2020 CCG-level populations
+## (sircovid NEWS 0.11.23 and 0.11.32), kept because 21 dependency queries match
+## on it. See docs/progress_log.md, 2026-12-18 (later).
+
+parameters:
+  population_assumptions:
+    default: "ONS_NHS_region_principal"
+  population_year:
+    default: 2047
+  param_iterations:
+    default: 2000
+
+artefacts:
+  - staticgraph:
+      description: Figure 1, panels and whole
+      filenames:
+        - Fig1.png
+        - Fig1.pdf
+        - panels/Fig1A_population_by_age.png
+        - panels/Fig1B_pct_change_by_age.png
+        - panels/Fig1C_regional_map.png
+        - panels/Fig1D_risk_per_infection.png
+  - data:
+      description: Values plotted, for the caption and the SI
+      filenames:
+        - fig1_population.csv
+        - fig1_risk_per_infection.csv
+
+packages:
+  - dplyr
+  - tidyr
+  - ggplot2
+  - scales
+  - sf
+  - patchwork
+  - sircovid
+  - ggsci
+
+resources:
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.cpg
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.dbf
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.prj
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.shp
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.shp.xml
+  - NHS_region_shp_files/NHSER_DEC_2023_EN_BGC.shx
+
+depends:
+  - 00_population_projections:
+      id: latest
+      use:
+        ONS_population_projections.rds: outputs/ONS_population_projections.rds
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2019 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
+      use:
+        a1_per_draw_summary.rds: per_draw_summary.rds
