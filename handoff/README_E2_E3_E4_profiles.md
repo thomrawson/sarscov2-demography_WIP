@@ -105,24 +105,34 @@ three variants. Tables: handoff/E3_flat_top_band_sizing.csv and _summary.csv.
 | E3, 75+ un-flattened to COVID's own within-band ratio | 1.293 | 0.145 | **91%** |
 | E3, EVERY band un-flattened | 1.291 | 0.147 | 92% |
 
-E3's separating result is not an artefact of the source's coarse top band. The gap is driven by
-the between-band contrast - influenza's 75+/middle-age rate ratio is 16.8 against COVID's 24.8 for
-80+/40-44, so influenza is simply less old-skewed - and the 75+ band holds only 3.1% of 2020
-infections and 4.5% of 2047 infections, too little for the within-band split to matter. E3's
-specification does not need to change.
+E3's separating result is not an artefact of the source's coarse top band. CORRECTED REASON: an
+earlier version of this section explained the 91% by saying 75+ holds few infections (3.1% in 2020,
+4.5% in 2047). True, but not the explanation, since 75+ carries 37.5% of COVID's 2020 admissions and
+21.9% of E3's. The driver is the between-band contrast and above all the CHILD end: E3 puts 34.9%
+of 2020 admissions in the under-20s against COVID's 4.5%, and infections in the under-15s barely
+grow by 2047 (0.94-0.96 at 5-14). Re-splitting the top band cannot undo a gradient whose weight has
+moved to ages where the population is not ageing.
 
-**Item 2: the description is corrected everywhere; the deflation cannot be sourced.**
+**Item 2: the description is corrected everywhere; the deflation is an OPEN QUESTION.**
 The population-burden point is accepted and is now stated in severity_profiles.R (a dedicated
 "WHAT THIS CURVE IS, AND WHAT IT IS NOT" block), in both E3 rows of scenarios.csv, and in this
 file. E3 is never called "influenza severity" in the code or the registry.
 
-Flu Watch (Hayward et al. 2014, doi 10.1016/S2213-2600(14)70034-7) was fetched and read. It cannot
-deflate the Matias rates, for three independent reasons: (a) it publishes age-specific infection
-rates only in figure 2 and the appendix, not in a table; (b) no serological specimens were taken
-below age 5; and (c) its weighting applies the 5-15 rate to the whole 0-15 population, and its
-bands (0-15, 16-44, 45-64, 65+) are COARSER than Matias' at both ends. Deflating by it would make
-the curve coarser, not cleaner, and would reintroduce at the young end exactly the flattening that
-item 1 was testing at the old end. The scenario stands with the description corrected.
+CORRECTION (2026-12-18, later the same day). This section first said Flu Watch could not deflate the
+Matias rates because it published age-specific rates only in a figure. That was written after reading
+the main paper alone and is WRONG. The supplementary appendix tabulates them: Tables S4 and S5 give
+seroconversion per 100 person-seasons in unvaccinated individuals, by age band, for influenza A,
+influenza B and the two combined, across three pre-pandemic seasons and the pandemic waves.
+
+The appendix's limitations are reasons to report a deflated curve as an alternative, not to dismiss
+the source: no serological specimens below age 5, so 0-4 is absent where Matias has its
+second-highest rate; the published weighting applies the 5-15 rate to the whole 0-15 population; and
+its bands (5-15, 16-44, 45-64, 65+) are coarser than Matias' at both ends, with no split of 65-74
+from 75+.
+
+Whether to deflate is a live decision, and it matters more than un-flattening did, because the
+conflation bites at the child end. E3 is PROVISIONAL until it is settled. The deflated curve has not
+been computed.
 
 **Item 3: E2 does move toward the 2009 pattern, and overshoots.**
 Realised attack rate by age, dev run, each age relative to its own run's all-ages rate, against
@@ -165,6 +175,61 @@ not a single influenza season, so only the shape is comparable.
 
 **Item 5: understood.** Nothing has been committed since that message.
 
+
+## Follow-up corrections and the E2 boundary test (2026-12-18, later)
+
+**The baseline population vintage is settled: ONS mid-2020, from CCG-level estimates.**
+sircovid's own NEWS records it twice, at 0.11.23 ("NHS regions populations updated to ONS mid-2020
+estimates") and 0.11.32 ("England NHS region populations now obtained directly from mid-2020 ONS
+CCG-level estimates"), superseding a mid-2019 update at 0.10.0. We run 0.15.1, so the mid-2020
+CCG-level figures apply. England total 56,550,138.
+
+So the submitted manuscript caption is RIGHT and the code label is wrong. The registry's
+`population_year = 2019` on the `rtm_baseline` rows is a misleading label, not a wrong population.
+
+Recommendation, because this is the "fix once centrally" question: do NOT change the parameter
+value. `population_year` appears in the 03 dependency query and in 21 hard-coded
+`parameter:population_year == 2019` clauses across 07, 08, 09 and the figure tasks, so changing it
+would stop every archived and draft run from matching - all 28 completed scenarios plus the 9 in
+flight. Instead treat 2019 as an opaque registry key meaning "the fitted baseline population", say
+so once in `scenarios.csv` and the Methods, and make every human-facing label read 2020. Figure code
+should take the year from a single constant, not from `population_year`.
+
+One loose end found on the way, which affects E1 rather than the figures: the model's 80+ population
+(2,855,599) and the ONS mid-2020 80+ total that `00_population_projections` reads at region level
+(2,804,409) differ by 1.8%. Both are mid-2020; the model aggregates CCG-level data to NHS regions
+while the 80+ file aggregates the nine government office regions. E1's within-80+ reweighting uses
+the latter as its 2020 reference, so the two are not on the same geography. Small, but it should be
+stated rather than discovered.
+
+**E2 boundary: the 65 variant is built and improves the fit, but not as predicted.**
+Built as `contact_assumptions = "flu_2009_susceptibility_65"`, a reported alternative, NOT a switch.
+Dev configuration, south_west, 20 draws, each age relative to its own run's all-ages attack rate.
+Table: handoff/E2_boundary_55_vs_65.csv.
+
+| Band | England 2009 | POLYMOD | reduction from 55 | reduction from 65 |
+|---|---|---|---|---|
+| 5-14 | 2.63 | 2.30 | 3.54 | 3.40 |
+| 15-24 | 0.97 | 1.41 | 1.95 | 1.88 |
+| 25-44 | 0.73 | 1.05 | 0.85 | 0.83 |
+| 45-64 | **0.57** | 0.69 | **0.28** | **0.41** |
+| 65+ | 0.07 | 0.38 | 0.04 | 0.04 |
+| *Total absolute error* | - | - | *2.33* | *1.97* |
+
+The 45-64 overshoot halves, as expected. But the prediction that one change would close both
+overshoots does not hold: the child figure moves only from 3.54 to 3.40 against a target of 2.63,
+and 65+ does not move at all. The mechanism was right in direction and too small in size - lifting
+the reduction off 55-64 raises the all-ages denominator by only 2.9% (0.419 to 0.431), nowhere near
+enough to pull children down by a third. The residual child overshoot is driven by the 1.96 child
+susceptibility itself, which is identical in both variants and fixed by Cauchemez. So the earlier
+caveat that the boundary might not explain the child overshoot was correct.
+
+Ageing ratios are close and all intervals overlap: admissions 1.53 (COVID), 1.53 (from 55), 1.48
+(from 65); all deaths 1.68, 1.68, 1.61. The boundary is therefore a face-validity choice, not a
+results-changing one, which is the easiest kind to report honestly.
+
+Not switched. If the planning chat prefers 65, the registry rows change to
+`flu_2009_susceptibility_65` and the 55 variant is reported in the SI, or vice versa.
 ## What the planning chat needs to update
 
 - `docs/decisions.md`: a new decision recording (a) the E2 redefinition from severity to

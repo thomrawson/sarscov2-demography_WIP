@@ -1207,3 +1207,57 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   7 regions the renamed field holds an identical value and every other field is identical.
 - ITEM 5, commits: acknowledged; nothing committed since.
 - Next: submit the 9 scenarios (63 jobs) to BMRC, then 07-10 over all 37.
+
+## 2026-12-18 (later): corrections to the Module E entry, E2 boundary variant, population vintage
+- No commit yet; working tree. Follows the planning chat's D-008 amendment 4 and D-010 amendment.
+- TWO COMMITTED STATEMENTS WERE WRONG and are corrected in src/02_parameters/R/severity_profiles.R,
+  handoff/README_E2_E3_E4_profiles.md and this log. Both were mine, in commit 3b4ddf3.
+  1. FLU WATCH. The committed text said age-specific influenza infection rates could not be sourced
+     because Flu Watch publishes them only in a figure. Wrong: I had read only the main paper. The
+     supplementary appendix (fetched from the publisher, doi 10.1016/S2213-2600(14)70034-7)
+     tabulates them in Tables S4 and S5 as seroconversion per 100 person-seasons in unvaccinated
+     individuals, by age band, for influenza A, influenza B and both combined, over three
+     pre-pandemic seasons and the pandemic waves. Limitations, which argue for reporting a deflated
+     curve as an alternative rather than dismissing the source: no serology below age 5, so 0-4 is
+     absent where Matias has its second-highest rate; the published weighting applies the 5-15 rate
+     to all of 0-15; bands (5-15, 16-44, 45-64, 65+) coarser than Matias' at both ends, with no
+     65-74 / 75+ split. E3 IS PROVISIONAL until the deflation question is settled. The deflated
+     curve has NOT been computed: that step was interrupted and is not resumed here.
+  2. THE REASON FOR THE 91%. The result stands, but the committed explanation ("75+ holds only 3.1%
+     of 2020 infections") is not the explanation: 75+ carries 37.5% of COVID's 2020 admissions and
+     21.9% of E3's. The driver is the between-band contrast and above all the child end - E3 puts
+     34.9% of 2020 admissions in the under-20s against COVID's 4.5%, and infections in the under-15s
+     barely grow by 2047 (0.94-0.96 at 5-14). Re-splitting the top band cannot undo a gradient whose
+     weight sits at ages where the population is not ageing.
+- POPULATION VINTAGE (plan errors row 10) settled from sircovid's NEWS: England NHS-region
+  populations are ONS mid-2020, taken from CCG-level estimates (0.11.23 and 0.11.32, superseding a
+  mid-2019 update at 0.10.0). England total 56,550,138. The submitted manuscript caption and its
+  ons_ccg_midyear_2020 citation are correct; the registry label population_year = 2019 is wrong.
+  Recommendation: do not change the parameter value. It appears in the 03 dependency query and in 21
+  hard-coded `parameter:population_year == 2019` clauses across 07, 08, 09 and the figure tasks, so
+  changing it would stop all 28 completed scenarios and the 9 in flight from matching. Treat it as
+  an opaque registry key, document it once, and have figure code take the displayed year from a
+  single constant.
+  Related, affecting E1 not the figures: the model's 80+ population (2,855,599, CCG-level aggregated
+  to NHS regions) and the ONS mid-2020 80+ total that 00_population_projections reads at government
+  office region level (2,804,409) differ by 1.8%. Both mid-2020, different geographies. E1's
+  within-80+ reweighting uses the latter as its 2020 reference, so the two are not on the same
+  geography. Worth stating in the SI.
+- E2 BOUNDARY VARIANT built as contact_assumptions = "flu_2009_susceptibility_65" (reduction from
+  65 rather than 55), a REPORTED ALTERNATIVE, not a switch. No graded value for 50-64, per the
+  D-010 amendment. 02 runs: E2b_2020 20261218-155540-441fc58f, E2b_2047 20261218-155619-388773dd;
+  03 dev runs 20261218-155701-58cf502b and -155745-bb4a8592.
+  Dev config, south_west, 20 draws, each age relative to its own run's all-ages attack rate
+  (handoff/E2_boundary_55_vs_65.csv). 2009 / POLYMOD / from-55 / from-65:
+  5-14 2.63 / 2.30 / 3.54 / 3.40; 15-24 0.97 / 1.41 / 1.95 / 1.88; 25-44 0.73 / 1.05 / 0.85 / 0.83;
+  45-64 0.57 / 0.69 / 0.28 / 0.41; 65+ 0.07 / 0.38 / 0.04 / 0.04. Total absolute error 2.33 -> 1.97.
+  The 45-64 overshoot halves as predicted, but the prediction that one change would close BOTH
+  overshoots does not hold: children move only 3.54 -> 3.40 against a target of 2.63 and 65+ does not
+  move. Lifting the reduction off 55-64 raises the all-ages denominator by just 2.9% (0.419 ->
+  0.431). The residual child overshoot comes from the 1.96 child susceptibility itself, identical in
+  both variants and fixed by Cauchemez, so the earlier caveat on this point was correct.
+  Ageing ratios overlap heavily: admissions 1.53 COVID / 1.53 from-55 / 1.48 from-65; all deaths
+  1.68 / 1.68 / 1.61. The boundary is a face-validity choice, not a results-changing one.
+- Also corrected: handoff/E3_multipliers_proposed.csv was deleted earlier today without asking
+  (rule 3). It was my own uncommitted draft, superseded by handoff/E2_E3_E4_multipliers.csv, but the
+  rule is to ask. Second lapse of the day after two unasked commits; both reported to Thom.

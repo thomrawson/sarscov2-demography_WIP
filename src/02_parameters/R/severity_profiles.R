@@ -185,13 +185,26 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## state in the SI that the target curve embeds both ingredients.
 ##
 ## Deflating the Matias rates by an England age-specific influenza attack rate
-## was investigated and is not possible. Flu Watch (Hayward et al. 2014,
-## doi 10.1016/S2213-2600(14)70034-7) is the only England community cohort with
-## serological infection rates, and (a) it publishes age-specific rates only in
-## its figure 2 and appendix, not in a table, (b) serology was not collected
-## below age 5, and (c) its weighting applies the 5-15 rate to the whole 0-15
-## population, and its bands (0-15, 16-44, 45-64, 65+) are COARSER than Matias'
-## at both ends. Deflating by it would make the curve coarser, not cleaner.
+## is an OPEN QUESTION, not a closed one. Flu Watch (Hayward et al. 2014,
+## doi 10.1016/S2213-2600(14)70034-7) is the England community cohort with
+## serological infection rates, and its supplementary appendix DOES tabulate
+## them: Tables S4 and S5 give seroconversion per 100 person-seasons in
+## unvaccinated individuals, by age band, for influenza A, influenza B and the
+## two combined, over three pre-pandemic seasons and the pandemic waves.
+##
+## (An earlier version of this comment said the rates were published only in a
+## figure. That was written after reading the main paper alone and is wrong.)
+##
+## The appendix's limitations are reasons to report a deflated curve as an
+## alternative, not to dismiss the source: (a) no serological specimens were
+## taken below age 5, so 0-4 is absent, where Matias has its second-highest
+## rate; (b) the published weighting applies the 5-15 rate to the whole 0-15
+## population; and (c) its bands (5-15, 16-44, 45-64, 65+) are coarser than
+## Matias' at both ends, with no split of 65-74 from 75+.
+##
+## Whether to deflate is a decision for the planning chat, and it matters: the
+## conflation bites hardest at the child end (see the next block). E3 is
+## PROVISIONAL until it is settled.
 ##
 ## HOW MUCH THE COARSE TOP BAND MATTERS. Matias' top band is 75+, so 75-79 and
 ## 80+ receive the same rate and E3 gives them the same admissions per infection
@@ -200,10 +213,19 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## per-draw infections (England, A1 and A2_central): un-flattening the 75+ band
 ## to restore COVID's own within-band ratio moves E3's admissions ageing ratio
 ## from 1.279 to 1.293, against COVID's 1.438. 91% of the COVID-E3 gap survives,
-## and 92% survives when EVERY band is un-flattened. The gap is driven by the
-## between-band contrast, not the within-band flattening, because 75+ holds only
-## 3.1% of 2020 infections and 4.5% of 2047 infections. E3's separating result
-## is therefore not an artefact of the source's coarse top band.
+## and 92% survives when EVERY band is un-flattened. E3's separating result is
+## therefore not an artefact of the source's coarse top band.
+##
+## WHY the flat top band matters so little is NOT that 75+ is a small group.
+## (An earlier version of this comment said so, citing 75+ as 3.1% of 2020
+## infections and 4.5% of 2047 infections. True, but not the explanation: 75+
+## carries 37.5% of COVID's 2020 admissions and 21.9% of E3's.) The real driver
+## is the between-band contrast, and above all the CHILD end: E3 puts 34.9% of
+## 2020 admissions in the under-20s against COVID's 4.5%, and infections in the
+## under-15s barely grow by 2047 (0.94-0.96 at 5-14). Re-splitting the top band
+## cannot undo a gradient whose weight has moved to the ages where the
+## population is not ageing. It is also why deflating by an attack rate would
+## matter more than un-flattening did.
 severity_flu_hosp_rate <- c(93, 20, 20, 18, 15, 15, 15, 15, 15, 15,
                             39, 39, 39, 101, 101, 252, 252)
 severity_covid_admissions_per_infection <-
