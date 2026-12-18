@@ -7,7 +7,8 @@
 ##   reconnect          : Reconnect 2024-25 (D1, treatment C of D-008). All
 ##                        contacts, with the aggregate ones placed across the
 ##                        single years of their reported band in proportion to
-##                        the 2020 population of each year. Primary.
+##                        the age distribution observed among the individually
+##                        reported contacts (D-008 decision 3). Primary.
 ##   reconnect_individual : Reconnect using only the individually reported
 ##                        contacts, which are the ones carrying an exact age
 ##                        (treatment A of D-008, the survey authors' own
@@ -54,27 +55,32 @@ contact_assumption_options <- c("polymod", "polymod_via_hook", "reconnect",
 ## pipeline risks the posterior pairing between scenarios (rule 7).
 reconnect_bands <- c("0-17", "18-64", "65-91")
 
-## Population of each single year of age, England 2020: uniform within each
-## five-year model band, and for 80+ the ONS 80-84 / 85-89 / 90+ split, with
-## 90+ spread over ages 90-99. Used to weight the within-band placement.
-reconnect_population_by_year <- function() {
-  age_bins <- sircovid:::sircovid_age_bins()
-  n <- length(age_bins$start)
-  population <- rowSums(vapply(sircovid::regions("england"),
-                               function(r) sircovid:::sircovid_population(r),
-                               numeric(n)))
-  split <- readRDS("ONS_population_80plus.rds")
-  split <- split[split$scenario == "mid_2020" & split$year == 2020, ]
-  share <- tapply(split$population, split$band, sum)
-  share <- share / sum(share)
+## Weights for the within-band placement: the age distribution OBSERVED among
+## the contacts that were reported individually, by single year of age
+## (D-008 decision 3 and its amendment of 2026-12-17).
+##
+## The contact's exact age is missing data, so the imputation uses the observed
+## conditional distribution of that variable, not the population marginal.
+## Weighting by population instead would make the per-capita contact rate flat
+## across the 65-91 band by construction (contacts proportional to N gives
+## contacts/N constant), which is POLYMOD's copied-down 70+ artefact spread over
+## a wider range: the very assumption D1 exists to remove.
+##
+## The distribution is estimated GLOBALLY, over all individually reported
+## contacts, not conditional on the participant's own age band. Contact is
+## age-assortative, so a global mix flattens assortativity within the aggregate
+## portion. Conditioning is not supportable here: the aggregate reports are
+## mass contacts at "other places", and the individually reported contacts in
+## the 65-91 band number only a few hundred per participant band (see
+## handoff/D1_within_band_weights.csv), so a participant-band-specific mix
+## would be estimated from tens of contacts in the older cells. Recorded as a
+## known approximation rather than hidden.
+reconnect_contact_age_weights <- function(contacts) {
+  exact <- contacts$cnt_age_exact[!is.na(contacts$cnt_age_exact)]
   out <- setNames(numeric(100), as.character(0:99))
-  for (i in seq_len(n - 1)) {
-    out[as.character(age_bins$start[i]:age_bins$end[i])] <- population[i] / 5
-  }
-  out[as.character(80:84)] <- population[n] * share[["80-84"]] / 5
-  out[as.character(85:89)] <- population[n] * share[["85-89"]] / 5
-  out[as.character(90:99)] <- population[n] * share[["90+"]] / 10
-  stopifnot(abs(sum(out) - sum(population)) < 1)
+  tab <- table(exact)
+  out[names(tab)] <- as.numeric(tab)
+  stopifnot(sum(out) == length(exact))
   out
 }
 
@@ -101,12 +107,13 @@ reconnect_contact_counts <- function(treatment) {
                as.integer(colnames(tab))[col(tab)])] <- as.vector(tab)
 
   if (treatment == "all") {
-    weight <- reconnect_population_by_year()
+    weight <- reconnect_contact_age_weights(contacts)
     reported <- paste(contacts$cnt_age_est_min, contacts$cnt_age_est_max)
     for (b in unique(reported[!exact])) {
       k <- !exact & reported == b
       years <- do.call(seq, as.list(as.numeric(strsplit(b, " ")[[1]])))
       w <- weight[as.character(years)]
+      stopifnot(sum(w) > 0)
       ## fraction of one such contact falling in each model band
       share <- tapply(w / sum(w), band_of(years), sum)
       by_participant <- tabulate(band_of_contact[k], n)

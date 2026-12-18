@@ -1,21 +1,8 @@
-"quantity","outcome","mean","lower","upper"
-"ageing ratio, POLYMOD (A2_central / B1)","infections",1.366,1.297,1.445
-"ageing ratio, POLYMOD (A2_central / B1)","admissions",1.645,1.461,1.892
-"ageing ratio, POLYMOD (A2_central / B1)","hospital_deaths",1.714,1.404,2.168
-"ageing ratio, POLYMOD (A2_central / B1)","all_deaths",1.772,1.423,2.282
-"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","infections",1.808,1.714,1.899
-"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","admissions",3.045,2.64,3.432
-"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","hospital_deaths",3.677,2.564,4.576
-"ageing ratio, Reconnect C (D1_2047 / D1_2020_jcvi)","all_deaths",3.635,2.711,4.482
-"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","infections",1.936,1.765,2.154
-"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","admissions",3.679,3.068,4.515
-"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","hospital_deaths",4.939,4.137,6.141
-"ageing ratio, Reconnect A (D1A_2047 / D1A_2020_jcvi)","all_deaths",5.09,4.333,5.985
-"Reconnect C / POLYMOD, 2020","infections",1.003,0.956,1.071
-"Reconnect C / POLYMOD, 2020","admissions",0.967,0.839,1.068
-"Reconnect C / POLYMOD, 2020","hospital_deaths",0.9,0.734,1.131
-"Reconnect C / POLYMOD, 2020","all_deaths",0.892,0.72,1.13
-"Reconnect A / POLYMOD, 2020","infections",1.1,1.018,1.17
-"Reconnect A / POLYMOD, 2020","admissions",1.311,1.152,1.504
-"Reconnect A / POLYMOD, 2020","hospital_deaths",1.272,1.02,1.607
-"Reconnect A / POLYMOD, 2020","all_deaths",1.227,1.021,1.557
+"comparison","infections","admissions","hospital_deaths","all_deaths"
+"POLYMOD same-rule ageing ratio (2047/2020)","1.37 (1.30-1.45)","1.65 (1.46-1.89)","1.71 (1.40-2.17)","1.77 (1.42-2.28)"
+"Reconnect C same-rule ageing ratio","1.22 (1.18-1.28)","1.46 (1.35-1.62)","1.54 (1.32-1.83)","1.59 (1.29-1.87)"
+"Reconnect A same-rule ageing ratio","1.33 (1.23-1.45)","1.59 (1.46-1.83)","1.70 (1.42-2.17)","1.75 (1.43-2.30)"
+"2020 replay: Reconnect C / POLYMOD (observed schedule)","1.12 (1.04-1.20)","1.11 (0.96-1.24)","1.04 (0.87-1.27)","1.02 (0.85-1.23)"
+"2020 under the queue: Reconnect C / POLYMOD","1.16 (1.10-1.25)","1.14 (1.00-1.30)","1.05 (0.87-1.28)","1.02 (0.85-1.25)"
+"2020 under the queue: Reconnect A / POLYMOD","0.96 (0.87-1.03)","1.11 (0.98-1.29)","1.09 (0.87-1.44)","1.08 (0.83-1.43)"
+"2047: Reconnect C / POLYMOD","1.04 (1.02-1.07)","1.01 (0.93-1.09)","0.94 (0.78-1.11)","0.92 (0.74-1.10)"

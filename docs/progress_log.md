@@ -758,3 +758,68 @@ Template:
   polymod_via_hook -003449-55220424, -003523-4590fa80.
 - Next, in order: rebuild the within-band placement on the empirical age mix (D-008 decision 3 and
   its amendment), then re-run the D1 dev configuration with one scenario per R process.
+
+## 2026-12-18: D1 rebuilt on the empirical age mix, and the dev configuration re-run
+- Commit: (this entry's commit), src/02_parameters/R/contacts.R. Implements D-008 decision 3 and the
+  D-008 amendment of 2026-12-17 (within-band allocation is the empirical mix, not population share).
+- Change: the aggregate contacts are placed across the single years of their reported band in
+  proportion to the age distribution OBSERVED among the individually reported contacts, replacing
+  the 2020 population weights. `reconnect_population_by_year()` is gone; the placement remains a
+  deterministic fractional split, with no draw from R's RNG (rule 7).
+- The amendment's open question: the mix is estimated GLOBALLY, not conditional on the
+  participant's age band. Cost of conditioning, from
+  handoff/D1_within_band_weights.csv: the individually reported contacts aged 65+ number 57 to 625
+  per participant band (223 for participants aged 80+, 177 at 10-14), against 73 to 1,277 aggregate
+  65-91 contacts to be placed. A participant-band-specific mix over the 27 single years of the
+  65-91 band would therefore rest on tens of contacts in the older cells. Recorded as a known
+  approximation: a global mix flattens assortativity within the aggregate portion.
+- Tests: all 117,472 contacts counted exactly once (deviation 0); row sums equal the contacts of
+  each participant band exactly; the share of the 65-91 aggregate contacts placed in 65-69, 70-74,
+  75-79, 80+ is 0.337, 0.273, 0.183, 0.206 (population share gave 0.277, 0.280, 0.200, 0.243); the
+  applied scalar in south_west is 1.332796 against the 1.3328 predicted from the separate
+  calculation in handoff/D1_normalisation_scalars.csv.
+- NOTE for the planning chat: the per-capita rates in the D-008 amendment's table (C 1.25 / 1.31 /
+  1.09 for 70-74 / 75-79 / 80+) were computed under the OLD contact-eigenvalue normalisation. Under
+  the model-R normalisation now in the code they are 1.274 / 1.336 / 1.130 (A: 1.422 / 1.447 /
+  1.443). The ordering and the argument are unchanged; the numbers in the table need updating.
+  handoff/D1_contact_intensity_vs_polymod.csv is rewritten accordingly.
+
+### Dev-configuration re-run (south_west, 20 draws, one scenario per R process)
+Ratios on shared posterior draws, mean (95% range over draws).
+handoff/D1_dev_config_south_west_20_draws.csv.
+
+| Comparison | admissions | hospital deaths | all deaths |
+|---|---|---|---|
+| POLYMOD same-rule ageing ratio (A2_central / B1) | 1.65 (1.46-1.89) | 1.71 (1.40-2.17) | 1.77 (1.42-2.28) |
+| Reconnect C same-rule ageing ratio (D1_2047 / D1_2020_jcvi) | 1.46 (1.35-1.62) | 1.54 (1.32-1.83) | 1.59 (1.29-1.87) |
+| Reconnect A same-rule ageing ratio | 1.59 (1.46-1.83) | 1.70 (1.42-2.17) | 1.75 (1.43-2.30) |
+| 2020 replay, Reconnect C / POLYMOD (observed schedule) | 1.11 (0.96-1.24) | 1.04 (0.87-1.27) | 1.02 (0.85-1.23) |
+| 2047, Reconnect C / POLYMOD | 1.01 (0.93-1.09) | 0.94 (0.78-1.11) | 0.92 (0.74-1.10) |
+
+- THE EARLIER D1 RESULT WAS AN ARTEFACT. With both arms built the same way, Reconnect C gives a
+  SMALLER ageing ratio than POLYMOD (1.59 against 1.77 for all deaths), and treatment A is
+  indistinguishable from POLYMOD (1.75). The withdrawn figures were 3.64 and 5.09. D1 is a mild
+  sensitivity, as the plan assumed, and the flag at the end of the D-008 amendment ("Reconnect C
+  roughly doubles the estimated effect of ageing") does not survive: it should be struck.
+- The 2020 replay is now preserved: all deaths 1.02 and hospital deaths 1.04 of the POLYMOD run,
+  against 0.89 under the old normalisation. Admissions sit 11% higher, which is the remaining
+  structural difference (more contact at 70-79) and is within the draw-to-draw range.
+- Effect of ageing on R, both arms built per population: POLYMOD +0.77%, Reconnect C +0.04%,
+  Reconnect A +0.12% (model R; contact eigenvalue +0.75%, +0.06%, -0.40%). So under Reconnect
+  ageing barely changes R at all, and the ageing effect on burden comes from composition, not
+  transmission. The 2020 R is identical to POLYMOD's for both treatments, by construction.
+- Attack rate by age (handoff/D1_attack_rate_by_age_dev_config.csv): the ageing multiplier under
+  Reconnect falls with age at the top (0.95 at 75-79 and 0.88 at 80+, against POLYMOD's 1.15 and
+  1.19), i.e. contemporary contact patterns put relatively LESS infection into the oldest ages in
+  2047 than the POLYMOD extrapolation does. That, not R, is why the ageing ratio falls.
+- Caveat unchanged: 20 draws in one region. Direction and rough size only; the production runs
+  decide. But the direction has reversed relative to the withdrawn result, so nothing from the old
+  entry can be rescued.
+- 02 runs: reconnect 20261218-004553-44324a59 (2020 observed), -004628-e45da515 (2020 jcvi),
+  -004704-f61948dc (2047); reconnect_individual -004813-8ddb2e2e, -004848-02354447; polymod
+  -004740-f9d828ec (2020 observed), 20261218-003040-bd7aa716 (2020 jcvi), -003112-a34024c8 (2047).
+  03 runs: D1_2020_jcvi 20261218-004932-53b87626, D1_2047 -005026-419d62c7, B1 -005112-fc98e5a7,
+  A2_central -005200-36503c02, D1_2020 -005246-bcab1411, A1 -005332-ef1cda59,
+  D1A_2020_jcvi -005419-e05b85aa, D1A_2047 -005504-9bb065b4.
+- Still not done: D1 is not in run.R or any figure task, and the matrix is not yet saved as an SI
+  figure.
