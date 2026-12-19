@@ -7,6 +7,11 @@
 ##                           England by age group and period, regions for all ages
 ##   headline_contrasts.csv  contrasts for England, all ages, whole period
 ##   decomposition.csv       the A2_central - A1 chain, by period
+##   shapley.csv             A2_central - A1 split between size, age structure and
+##                           vaccine supply/timing: order-free Shapley values and
+##                           the contribution in each order (D-011), summarised
+##                           from per-draw values
+##   shapley_shares.csv      shares of the total, as ratios of means
 ##   module_c_factorial.csv  supply x allocation in the 2047 population
 ##   rt_england.csv          England Rt every 7 days: values and differences
 ##   coverage_summary.csv    final vaccine coverage by age and dose
@@ -83,6 +88,12 @@ write.csv(headline, "headline_contrasts.csv", row.names = FALSE, na = "")
 decomposition <- decompose(runs)
 if (is.null(decomposition)) decomposition <- data.frame(link = character())
 write.csv(decomposition, "decomposition.csv", row.names = FALSE, na = "")
+
+shapley <- shapley_decomposition(runs)
+shares <- if (is.null(shapley)) data.frame(factor = character()) else shapley_shares(shapley)
+if (is.null(shapley)) shapley <- data.frame(factor = character())
+write.csv(shapley, "shapley.csv", row.names = FALSE, na = "")
+write.csv(shares, "shapley_shares.csv", row.names = FALSE, na = "")
 
 factorial <- module_c_factorial(runs)
 if (is.null(factorial)) factorial <- data.frame(effect = character())

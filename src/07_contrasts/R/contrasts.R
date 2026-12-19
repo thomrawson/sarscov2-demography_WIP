@@ -151,6 +151,80 @@ decompose <- function(runs) {
   }))
 }
 
+## Shapley values of the three factors behind A2_central - A1 (D-011): population
+## size, age structure, vaccine supply and timing. A factor's value is its
+## marginal contribution averaged over the six orders in which the factors can be
+## switched on, computed within each draw. The eight corners say which factors are
+## on. The vaccine factor alone is B1: total supply scaling is 1 in 2020. A1 - B1,
+## which turns the total into the same-rule excess, is added afterwards by whoever
+## needs it and is not a factor here.
+shapley_corners <- c(none = "A1", size = "B3", age = "B6", vaccine = "B1",
+                     "size+age" = "A2_scaled_by_age", "size+vaccine" = "B7",
+                     "age+vaccine" = "B8", "size+age+vaccine" = "A2_central")
+shapley_orders <- list(c("size", "age", "vaccine"), c("size", "vaccine", "age"),
+                       c("age", "size", "vaccine"), c("age", "vaccine", "size"),
+                       c("vaccine", "size", "age"), c("vaccine", "age", "size"))
+
+## Returns the Shapley value of each factor (order = "shapley"), its marginal
+## contribution in each order (order = "size > age > vaccine" and so on; the
+## first is the chain in decompose()), and the total
+shapley_decomposition <- function(runs) {
+  if (!all(shapley_corners %in% names(runs))) return(NULL)
+  ## Every corner must hold the same draws, each from the same posterior row
+  for (id in shapley_corners) {
+    d <- runs[[id]]$draws
+    if (is.null(d) || nrow(d) != nrow(runs$A1$draws) ||
+        nrow(runs[[id]]$values) != nrow(d) ||
+        !all(d$iteration == runs$A1$draws$iteration) ||
+        !all(d$posterior_row == runs$A1$draws$posterior_row)) {
+      stop("Shapley corner ", id, " does not hold the same draws as A1")
+    }
+    check_paired(runs[[id]], runs$A1)
+  }
+  factors <- shapley_orders[[1]]
+  corner <- function(on) {
+    name <- if (length(on) == 0) "none" else paste(factors[factors %in% on], collapse = "+")
+    runs[[shapley_corners[[name]]]]$values
+  }
+  total <- corner(factors) - corner(character())
+  ## Summed over the orders first and divided last, so that the counts stay whole
+  ## numbers and the check below is exact
+  value <- lapply(setNames(factors, factors), function(f) 0 * total)
+  out <- function(m, factor, order) {
+    cbind(factor = factor, order = order, runs$A1$keys, summarise_draws(m, 0))
+  }
+  rows <- list()
+  for (o in shapley_orders) {
+    for (i in seq_along(o)) {
+      m <- corner(o[seq_len(i)]) - corner(o[seq_len(i - 1)])
+      value[[o[i]]] <- value[[o[i]]] + m
+      rows <- c(rows, list(out(m, o[i], paste(o, collapse = " > "))))
+    }
+  }
+  ## The values must add up to A2_central - A1 in every draw
+  if (!all(Reduce(`+`, value) == length(shapley_orders) * total)) {
+    stop("Shapley values do not sum to A2_central - A1 in every draw")
+  }
+  value <- lapply(value, `/`, length(shapley_orders))
+  do.call(rbind, c(lapply(factors, function(f) out(value[[f]], f, "shapley")),
+                   list(out(total, "total", "shapley")), rows))
+}
+
+## Each factor's share of the total, in %, as a ratio of means: a share taken
+## within each draw is unstable when the excess is small. No interval, and blank
+## where the interval of the total includes 0 (as dynamic_share in 08).
+shapley_shares <- function(shapley) {
+  x <- shapley[shapley$order == "shapley", ]
+  total <- x[x$factor == "total", ]
+  x <- x[x$factor != "total", ]
+  key <- function(d) paste(d$region, d$period, d$age_group, d$outcome)
+  total <- total[match(key(x), key(total)), ]
+  clear <- total$cri_lower > 0 | total$cri_upper < 0
+  data.frame(x[c("factor", "region", "period", "age_group", "outcome")],
+             share_ratio_of_means = ifelse(clear, 100 * x$mean / total$mean, NA_real_),
+             row.names = NULL)
+}
+
 ## Module C in the 2047 population: supply (historic S1, scaled S2) x allocation
 ## (JCVI queue Q1, younger adults first Q2). Paired differences; the interaction
 ## is how much larger the effect of the order is under historic than scaled supply.

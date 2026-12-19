@@ -1305,3 +1305,46 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   The rise in peak ICU beds is uncertain (ratio 1.33, 0.99-1.74); general beds 1.42 (1.14-1.76).
 - **Decided with Thom:** hospital deaths stay in panel A; panel B stays as absolute excess. Proposed
   caption is a comment at the top of `script.R`; recheck its bracketed numbers if 07 or 08 is re-run.
+
+## 2026-12-19: three Shapley corners built (D-011), ready for BMRC
+
+- **Commits:** `2415b00` (scenarios); the Shapley calculation is in the same commit as this entry.
+- **Item:** D-011. New scenarios, all `ready`: B6 (age structure alone), B7 (size + vaccine), B8 (age +
+  vaccine). References: A1 for all; same-rule A1 for B6, B1 for B7 and B8.
+- **B3 check requested in D-011: confirmed.** B3 is the model's 2020 population times one scalar per
+  region (1.080 to 1.177), within 0.61 people per age band in the production runs of all seven regions.
+  It is built in `baseline.R` from `sircovid_population()`, not in `00_population_projections` from ONS
+  data, so it shares `build_schedule()`'s base by construction. At B3, `scaled_total` and
+  `scaled_by_age` differ by at most 1 dose per cell and 2 doses per region.
+- **What changed:** `population_assumptions = "ONS_NHS_region_age_only"` in `baseline.R`, next to its
+  mirror `size_only` and not in 00 as D-011's brief suggested, for the same reason. No new argument, so
+  the 02 and 03 parameters and the 03 query are unchanged. `shapley_decomposition()` in 07 writes
+  `shapley.csv`: values, contributions in each of the six orders, total, all
+  computed within each draw and then summarised. It stops unless the values sum exactly to
+  A2_central - A1 in every draw, and unless all eight corners hold the same draws from the same
+  posterior rows. Shares are separate, in `shapley_shares.csv`: ratios of means, no interval, blank
+  where the interval of the total includes 0. Both tables are empty until all eight corners have runs.
+- **Pairing:** A1, B3, B1, A2_scaled_by_age and A2_central (production) hold the same 2,000 draws from
+  the same 1,000 posterior rows. Seeds depend only on region, iteration and epoch, and the BMRC
+  wrappers fix 2,000 iterations and all seven regions, so B6-B8 will pair with them.
+- **Tests:** B6 totals within 2 people of 2020 in every region, age shares as 2047; B7 and B8 use the
+  populations of B3 and B6; queue supply ratios match the population scalars. 03 dev runs of all eight
+  corners (south_west, 20 draws, one process each); A1, B1, B3 and A2_central are identical to earlier
+  local runs under the current rules. Shapley values agree with the separate subset-weight formula. A wrong posterior row and a
+  missing draw are both rejected.
+  07 itself has not been run end to end with the new step.
+- **Dev result, not for citation** (`handoff/D011_shapley_dev_south_west_20_draws.csv`), all deaths:
+  size 1,635 (-1,190 to 3,579), age 4,841 (3,034 to 7,376), vaccine -95 (-372 to 213), total 6,381.
+  Admissions: 5,693, 9,611, 933 (2 to 1,977), total 16,236.
+- **For the planning chat, two points on D-011:**
+  1. A1 - B1 is not outside the calculation. B1 is the vaccine-alone corner, so B1 - A1 is the vaccine
+     factor's contribution in the two orders where it comes first (weight 1/3). The grey bar then adds
+     A1 - B1 back. The sum is exact, but the vaccine and grey bars are linked and the text must say so.
+  2. The vaccine term changes sign with the order: in dev, deaths +304 to +430 once age structure is
+     on, -503 to -727 before it. D-011 expected a modest shrinkage. A vaccine bar near zero would be an
+     average of opposite effects, not evidence that vaccination is irrelevant to ageing. The effect is an
+     age structure x vaccine interaction, which Shapley shares between the two factors. In the production
+     runs the two known ends are: deaths -3.9k first, +5.8k last; admissions -12.1k first, +48.0k last.
+- **Share denominator:** the shares are of A2_central - A1, not of the same-rule headline excess
+  (A2_central - B1), which also includes the grey bar.
+- **Jobs for Thom:** `B6,B7,B8`: 3 x 02, 21 x 03, 3 x 04+06, 3 x 05.
