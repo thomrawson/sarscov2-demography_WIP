@@ -17,7 +17,9 @@ orderly_commit(parsed_data_task)
 #                           "ONS_NHS_region_principal", "ONS_NHS_region_low_migration",
 #                           "ONS_NHS_region_high_migration" (ONS regional projections),
 #                           "ONS_NHS_region_size_only" (2020 age structure scaled to the
-#                           principal projection's regional totals)
+#                           principal projection's regional totals),
+#                           "ONS_NHS_region_age_only" (the principal projection's age
+#                           structure scaled to the 2020 regional totals)
 #   population_year:        2019 for rtm_baseline; otherwise 2027, 2037 or 2047
 #   vaccine_supply:         "observed" (historic daily doses), "scaled_total" (x total
 #                           population growth), "scaled_by_age" (x age-specific growth),

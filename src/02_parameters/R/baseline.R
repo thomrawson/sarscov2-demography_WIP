@@ -291,6 +291,25 @@ create_baseline <- function(region, date, restart_date,
     growth_total <- sum(as.integer(round(population_SET))) / sum(population_2020)
     population_SET <- as.integer(round(population_2020 * growth_total))
     
+  } else if(population_assumptions == "ONS_NHS_region_age_only"){
+    ## The mirror of size_only (D-011): the principal projection's age structure
+    ## scaled to the region's 2020 total, so only age structure changes. Built
+    ## here, not in 00_population_projections, so that both use the 2020
+    ## population the schedule builder divides by.
+    population_SET <- readRDS("ONS_population_projections.rds")
+    population_SET %>% 
+      filter(scenario == "ONS_NHS_region_principal") %>%
+      filter(AREA == region) %>%
+      filter(year == population_year) %>%
+      select(-c("AREA", "CODE", "scenario", "year"))-> population_SET
+    stopifnot(names(population_SET) == expected_age_cols)
+    stopifnot(nrow(population_SET) == 1)
+    population_SET <- as.integer(round(population_SET))
+    population_2020 <- sircovid:::sircovid_population(region)
+    shrink_total <- sum(population_2020) / sum(population_SET)
+    population_SET <- as.integer(round(population_SET * shrink_total))
+    stopifnot(!anyNA(population_SET))
+    
   } else if(population_assumptions == "rtm_baseline"){
     population_SET <- NULL
   } else{
