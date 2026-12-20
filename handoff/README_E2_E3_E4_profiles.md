@@ -11,7 +11,7 @@ it was read from, so it can be checked independently.
 | Matias et al. 2016, BMC Public Health | `10.1186/s12889-016-3128-4` | Table 3: UK influenza-A-attributable hospitalisation and ONS death rates per 100,000, by age band |
 | McDonald et al. 2023, Influenza Other Respir Viruses | `10.1111/irv.13146` | Table 1: Netherlands symptomatic case-fatality ratio by 5-year age band, 2011/12-2019/20 |
 | Cauchemez et al. 2009, NEJM | `10.1056/NEJMoa0905498` | Relative susceptibility by age from US household transmission |
-| Hayward et al. 2014, Lancet Respir Med (Flu Watch) | `10.1016/S2213-2600(14)70034-7` | Checked as a possible attack-rate deflator for E3; NOT usable, see item 2 |
+| Hayward et al. 2014, Lancet Respir Med (Flu Watch) | `10.1016/S2213-2600(14)70034-7` | Supplementary appendix Tables S4 and S5: seroconversion per 100 person-seasons by age band. A possible attack-rate deflator for E3; see item 2. NOT yet used - the appendix could not be retrieved on 2026-12-20 |
 | Presanis et al. 2011, BMJ | `10.1136/bmj.d5408` | Table 4: England 2009 pandemic infection attack rate by age; and the finding that case-severity ratios are U-shaped |
 
 Consulted but NOT used as inputs, recorded so the search is reproducible:
@@ -202,7 +202,17 @@ while the 80+ file aggregates the nine government office regions. E1's within-80
 the latter as its 2020 reference, so the two are not on the same geography. Small, but it should be
 stated rather than discovered.
 
-**E2 boundary: the 65 variant is built and improves the fit, but not as predicted.**
+**E2 boundary: SUPERSEDED by D-010 amendment 2 - the reduction now applies from 50+.**
+The test below compared 55+ with a 65+ variant and recommended 65+. That recommendation was not
+taken, and the 65+ variant has been removed from the code. Attack rate is susceptibility multiplied
+by contacts, so England's drop at 65+ does not locate the susceptibility boundary there, and the
+model already carries the contact structure; fitting the boundary to the attack rate would
+hand-correct what the matrix is meant to produce. Cauchemez's own band is "older than 50", and the
+pre-1957 cohorts with cross-reactive immunity were 52 or older in 2009, so the boundary is 50+,
+flat 0.17, with no population weighting of the straddling 50-54 band. The 45-64 mismatch is
+reported as a limitation instead. The figures below are retained as the record of the test, and
+all of them are from the superseded 55+ and 65+ builds.
+
 Built as `contact_assumptions = "flu_2009_susceptibility_65"`, a reported alternative, NOT a switch.
 Dev configuration, south_west, 20 draws, each age relative to its own run's all-ages attack rate.
 Table: handoff/E2_boundary_55_vs_65.csv.
@@ -228,8 +238,7 @@ Ageing ratios are close and all intervals overlap: admissions 1.53 (COVID), 1.53
 (from 65); all deaths 1.68, 1.68, 1.61. The boundary is therefore a face-validity choice, not a
 results-changing one, which is the easiest kind to report honestly.
 
-Not switched. If the planning chat prefers 65, the registry rows change to
-`flu_2009_susceptibility_65` and the 55 variant is reported in the SI, or vice versa.
+Outcome: neither. The boundary moved to 50+ (D-010 amendment 2) and the 65+ option was deleted.
 ## What the planning chat needs to update
 
 - `docs/decisions.md`: a new decision recording (a) the E2 redefinition from severity to
@@ -253,11 +262,17 @@ Not switched. If the planning chat prefers 65, the registry rows change to
 - SI: the source table above; E3's structural limitation (influenza's true mortality gradient is
   more old-skewed than E3 can represent); the 91% figure from item 1; and the E2 attack-rate
   comparison from item 3.
-- A decision is needed only if the planning chat wants E2's reduction moved from 55+ to 65+ to
-  match England's 2009 pattern more closely. Not done here.
+- SETTLED by D-010 amendment 2: E2's reduction applies from 50+, not 55+ or 65+.
 
 ## Still unresolved
 
 An England-specific 2009 severity curve by age could not be obtained: both Presanis papers publish
 it only as figures. This is why E2 became a susceptibility scenario rather than being built from a
-figure read by eye. Flu Watch has the same problem for attack rates (item 2).
+figure read by eye.
+
+Flu Watch does NOT have the same problem: its supplementary appendix tabulates age-specific
+seroconversion rates in Tables S4 and S5 (see the correction in item 2). An earlier version of this
+line said it did, and was wrong. What blocks the deflation is access, not publication: on
+2026-12-20 the appendix could not be fetched (thelancet.com returns 403 to automated requests, and
+the PMCID in the usual citation points to an unrelated article). The deflated curve therefore has
+not been computed. It needs the appendix PDF saved locally, or its Tables S4 and S5 transcribed.

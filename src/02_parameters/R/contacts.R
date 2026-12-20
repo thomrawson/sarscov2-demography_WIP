@@ -18,9 +18,6 @@
 ##   flu_susceptibility : POLYMOD with children more susceptible (E4)
 ##   flu_2009_susceptibility : POLYMOD with children more susceptible AND the
 ##                        over-50s largely immune, the 2009 pandemic pattern (E2)
-##   flu_2009_susceptibility_65 : as flu_2009_susceptibility, but the reduction
-##                        starts at 65 rather than 55. Reported alternative for
-##                        E2 boundary (D-010 amendment); not the built default
 ##
 ## The override is a full 19 x 19 matrix, stored in the baseline and copied
 ## into p$m by stage_parameters() in transform.R. It is scaled by one factor,
@@ -33,8 +30,7 @@
 
 contact_assumption_options <- c("polymod", "polymod_via_hook", "reconnect",
                                 "reconnect_individual", "flu_susceptibility",
-                                "flu_2009_susceptibility",
-                                "flu_2009_susceptibility_65")
+                                "flu_2009_susceptibility")
 
 
 ## E2 and E4: age-specific susceptibility (revision plan, Module E).
@@ -67,21 +63,29 @@ susceptibility_older <- 0.17
 
 susceptibility_profile <- function(contact_assumptions) {
   child <- 1:4      # 0-4, 5-9, 10-14, 15-19
-  adult <- 5:11     # 20-24 to 50-54
-  older <- 12:17    # 55-59 to 80+
-  older_65 <- 14:17 # 65-69 to 80+ (the reported alternative boundary)
+  adult <- 5:10     # 20-24 to 45-49
+  older <- 11:17    # 50-54 to 80+
   sigma <- rep(1, 17)
   sigma[child] <- susceptibility_child
-  ## E2 variants: where the older-age reduction starts. Cauchemez band is
-  ## "older than 50"; England 2009 concentrated the drop at 65+ (Presanis
-  ## Table 4), so the 65 boundary is built as a reported alternative. No graded
-  ## value is used for 50-64: Cauchemez 0.17 spans 0.02-0.92, so there is no
-  ## basis for one, and tuning it to the 2009 target would make E2 a
-  ## calibration rather than a scenario (D-010 amendment).
+  ## Where the older-age reduction starts: 50+, the nearest whole model band
+  ## to Cauchemez's "older than 50" (D-010 amendment 2). 50-54 straddles the
+  ## cut, and a faithful population weighting would give it
+  ## 0.8 x 0.17 + 0.2 x 1 = 0.336; it is NOT used. Module E scenarios are
+  ## archetypes inspired by historic epidemics, not reconstructions, and a
+  ## weighted straddle would be false precision against an estimate whose
+  ## interval runs 0.02 to 0.92.
+  ##
+  ## Earlier builds used 55+, and a 65+ variant was built as an alternative.
+  ## Both are superseded. 65+ was rejected although it fitted England's 2009
+  ## attack rates better: attack rate is susceptibility x contacts, so the
+  ## observed drop at 65+ does not locate the SUSCEPTIBILITY boundary there,
+  ## and the model already carries the contact structure. Fitting it would
+  ## hand-correct what the contact matrix is meant to produce. E2 therefore
+  ## over-suppresses 45-64 relative to England 2009 (0.28 against 0.57 under
+  ## the 55+ build), which is reported as a limitation: a household
+  ## susceptibility estimate does not transfer cleanly to population mixing.
   if (contact_assumptions == "flu_2009_susceptibility") {
     sigma[older] <- susceptibility_older
-  } else if (contact_assumptions == "flu_2009_susceptibility_65") {
-    sigma[older_65] <- susceptibility_older
   }
   stopifnot(length(sigma) == 17, all(sigma > 0),
             all(sigma[adult] == 1))
@@ -329,9 +333,6 @@ build_contact_matrix <- function(contact_assumptions, region, population) {
       sweep(polymod_transmission_matrix(pop), 1,
             susceptibility_profile(contact_assumptions), "*"),
     flu_2009_susceptibility = function(pop)
-      sweep(polymod_transmission_matrix(pop), 1,
-            susceptibility_profile(contact_assumptions), "*"),
-    flu_2009_susceptibility_65 = function(pop)
       sweep(polymod_transmission_matrix(pop), 1,
             susceptibility_profile(contact_assumptions), "*"))
 

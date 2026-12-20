@@ -1430,3 +1430,73 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
   positive there (+17.4k admissions). The two are built from the same difference (B1 - A1), so do not read them separately.
 - **Open questions:** as in the previous entry (15 or 12 runs; Flu Watch deflation for E3; E2 boundary; D-010's wording).
 - **Outputs:** `handoff/07_*`, `08_*`, `09_*`, `10_*` with the IDs above, including `07_shapley_england_*` and `07_shapley_shares_*`.
+
+## 2026-12-20 (later still): E2 boundary moved to 50+ (D-010 amendment 2); Flu Watch deflation blocked
+
+- **Commit:** none yet. Implements D-010 amendment 2 and the two text fixes agreed with the planning chat.
+
+### E2: the reduction now applies from 50+ (D-010 amendment 2)
+- `susceptibility_profile()` in `src/02_parameters/R/contacts.R`: 0.17 from the 50-54 band upward
+  (indices 11-17), flat, with no population weighting of the straddling band. 1.96 for 0-19 unchanged.
+  E4 untouched. The `flu_2009_susceptibility_65` option is deleted, with the reasoning kept in the comment.
+- 02 runs: E2_2020 `20261220-194247-1bf28b21`, E2_2047 `20261220-194326-ed381e20`.
+  03 dev runs (south_west, 20 draws): `20261220-194706-31ff4e34`, `20261220-194749-d11fc10b`.
+- **Tests, all 7 regions, ONE SCENARIO PER R PROCESS:** 2020 model R0 equals the POLYMOD baseline exactly
+  (ratio 1.0000000 everywhere); ageing still moves R0 (E2 1.0016-1.0064, POLYMOD 1.0033-1.0098), so the
+  normalisation has not scaled it away; and the built matrix divided by POLYMOD on the SAME population is
+  exactly 1.96 / 1 / 0.17 with the step at 50-54, in 2020 and 2047 alike (row deviation 2e-16).
+- **A cache artefact, caught and fixed before it was reported.** My first R0 check built all four scenarios in
+  one process and gave the POLYMOD ageing ratio as 1.12, against the 1.0033-1.0098 on record. The cause was
+  CLAUDE.md rule 5: sircovid caches by region name, so the 2047 POLYMOD run reused the 2020 matrix. Re-run one
+  scenario per process it agrees with the record. This is the fifth misleading test result from this class of
+  mistake in this work; the rule is in the test script's header comment now.
+
+### The dev result runs OPPOSITE to the direction D-010 amendment 2 predicted, but cannot resolve it
+Dev config, south_west, 20 shared draws. Same-rule ageing ratios (handoff/E2_boundary_50_ageing_ratios_south_west.csv):
+
+| Build | admissions | all deaths | 2020 deaths |
+|---|---|---|---|
+| COVID | 1.53 (1.37-1.71) | 1.68 (1.33-2.11) | 9,667 |
+| E2 55+ (superseded) | 1.53 (1.46-1.60) | 1.68 (1.39-2.00) | 948 |
+| E2 50+ (new) | 1.60 (1.49-1.69) | 1.78 (1.56-2.09) | 833 |
+
+- The amendment expected 50+ to dampen E2's ageing effect further. Paired, E2_50 / E2_55 is 1.048
+  (0.960-1.127) for admissions and 1.072 (0.823-1.295) for deaths: the point estimate is larger, not smaller.
+- **This does not yet contradict the amendment.** The dev configuration has never resolved this comparison: at
+  55+ it gave E2 / COVID as 1.00 for admissions where the production runs gave 0.93 (0.89-0.98). 20 draws in
+  one region cannot see an effect of this size. Report the direction when the production runs land, as the
+  amendment asks, and do not quote these dev ratios.
+- Attack-rate fit against England 2009 gets worse, as the amendment anticipated and accepted: 45-64 falls to
+  0.19 against the target 0.57 (55+ gave 0.28, 65+ 0.41). Total absolute error 2.59, against 2.33 and 1.96.
+  handoff/E2_boundary_50_55_65_south_west.csv. This is the limitation the amendment says to report, not a fault.
+
+### Flu Watch deflation (item 2): BLOCKED, nothing computed
+- The deflated E3 curve has NOT been computed, because the Flu Watch appendix could not be obtained.
+  thelancet.com and europepmc.org both return 403 to automated requests, and the PMCID usually cited with the
+  paper (PMC4086310) is a different article entirely - an opiates and immunology paper in J Neurovirol. No
+  values from Tables S4 or S5 are in this repo or in any earlier handoff file.
+- **I did not estimate, interpolate or recall any Flu Watch numbers, and no deflated curve should be quoted
+  from any source until the tables are in hand.**
+- To unblock, either is enough: the appendix PDF saved anywhere on this machine (there is no PDF text tool
+  installed here, so a plain-text or CSV transcription is safer), or Tables S4 and S5 pasted into the chat.
+  I need the age bands, the seroconversion rate per 100 person-seasons per band, and which seasons and
+  vaccination status each column covers.
+- Two decisions will be needed once the data arrive, and both are mine to propose and Thom's to settle: how to
+  fill the 0-4 gap, where Flu Watch took no serology and Matias has his second-highest rate; and how to map
+  Flu Watch's bands (5-15, 16-44, 45-64, 65+) onto Matias' (0-4, 5-17, 18-49, 50-64, 65-74, 75+).
+
+### Text fixes (item 1)
+- `handoff/README_E2_E3_E4_profiles.md`: the source-table entry and the "Still unresolved" line no longer say
+  Flu Watch is unusable; both now point to the correction in item 2 and name access, not publication, as the
+  obstacle. The E2 boundary section is marked superseded by D-010 amendment 2 and its 55+/65+ figures labelled
+  as the record of a superseded test.
+- `src/02_parameters/R/severity_profiles.R` was checked and needed no change: its Flu Watch block was already
+  corrected on 2026-12-18 and describes the deflation as an open question.
+- `docs/progress_log.md` line 1189 ("Deflation is not possible") is stale but is left as written, per the rule
+  that earlier entries are corrected by a new entry and never rewritten. The correction is in the entry of
+  2026-12-18 (later) and here.
+
+### For Thom: the job count for BMRC
+Re-run E2_2020, E2_2020_jcvi and E2_2047 under the 50+ build: **3 x 02, 21 x 03 (3 scenarios x 7 regions),
+3 x 04, 3 x 05, 3 x 06**. Then 07-10 again over all 40 scenarios. The 55+ production runs
+(06 20261220-132213-02f67981, -02b08eb5, -03034309) are superseded by D-010 amendment 2 once these land.
