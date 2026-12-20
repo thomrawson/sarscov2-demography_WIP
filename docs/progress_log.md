@@ -1500,3 +1500,53 @@ Dev config, south_west, 20 shared draws. Same-rule ageing ratios (handoff/E2_bou
 Re-run E2_2020, E2_2020_jcvi and E2_2047 under the 50+ build: **3 x 02, 21 x 03 (3 scenarios x 7 regions),
 3 x 04, 3 x 05, 3 x 06**. Then 07-10 again over all 40 scenarios. The 55+ production runs
 (06 20261220-132213-02f67981, -02b08eb5, -03034309) are superseded by D-010 amendment 2 once these land.
+
+## 2026-12-20 (fourth entry): E3 deflated by Flu Watch - desk calculation, no runs
+
+- **Commit:** none yet. Settles the open question in the D-010 amendment ("Flu Watch deflation is an
+  open question again, not closed. Treat E3 as provisional until this is settled").
+- **Input:** Flu Watch (Hayward et al. 2014) appendix Tables S4-S6, pasted into the chat by Thom, with the
+  PDF now in `papers/`. I did not read the PDF - this machine has no PDF text tool - so every number used
+  comes from the paste, and the transcription in `handoff/README_E2_E3_E4_profiles.md` is the record of it.
+  The earlier report that the tables could not be obtained is resolved by this.
+- **Method:** severity overrides do not change transmission, so the England per-draw infections from the
+  production A1 and A2_central runs were reweighted by each candidate curve, exactly as the flat-75+ sizing
+  did. Validation: E3 as built reweighted gives an admissions ageing ratio of 1.28 against the actual E3
+  runs' 1.28. Deaths are indicative (1.56 reweighted against 1.53 actual), because the multiplier applies to
+  admission probability and deaths follow the fitted pathway. Ratios are A1-referenced, as in the earlier
+  sizing; the same-rule versions are COVID 1.47 and E3 1.33.
+- **Deflator:** sample-size-weighted mean over the three pre-pandemic seasons, "Influenza A and B",
+  unvaccinated: 5-15 31.70, 16-44 22.44, 45-64 19.41, 65+ 17.70 per 100 person-seasons. The 2009 and
+  2009/10 pandemic waves are excluded because Matias' rates are seasonal.
+- **The 0-4 gap:** Flu Watch took no serology below age 5, which is where Matias has his second-highest
+  rate. Primary assumption: 0-4 infected at the 5-15 rate. Bracketed at 1.5x and 0.5x; the answer holds.
+- **Band mapping:** 15-19 takes 0.2 x the 5-15 rate + 0.8 x the 16-44 rate (one of its five years is age 15).
+  This differs from `severity_profiles.R`'s 3/5-2/5 blend for Matias because Matias' band is 5-17, not 5-15.
+  Both are right for their own source; neither should be propagated to the other.
+
+### Result: deflation shrinks E3's separating result by about a quarter and does not overturn it
+
+| Curve | admissions ageing ratio | all deaths | % of the COVID-E3 admissions gap surviving |
+|---|---|---|---|
+| COVID (actual runs) | 1.44 (1.37-1.50) | 1.60 (1.48-1.73) | - |
+| E3 as built (actual runs) | 1.28 (1.23-1.33) | 1.53 (1.41-1.65) | 100 |
+| Deflated, 0-4 = 5-15 | 1.32 (1.29-1.35) | 1.57 (1.53-1.61) | 71.9 |
+| Deflated, 0-4 = 1.5x | 1.33 (1.30-1.37) | 1.57 (1.53-1.61) | 65.1 |
+| Deflated, 0-4 = 0.5x | 1.30 (1.27-1.33) | 1.56 (1.52-1.61) | 89.6 |
+| Deflated, + 2010/11 | 1.32 (1.29-1.35) | 1.57 (1.53-1.61) | 74.6 |
+
+- The deflated curve sits below COVID's ageing ratio in every one of the 2,000 draws, as E3 as built does.
+- E3 stays a strongly child-shifted archetype after deflation: share of 2020 admissions in the under-20s
+  is COVID 4.5%, E3 as built 34.9%, deflated 25.1%; at 75+ it is 37.5%, 21.9%, 27.1%. The description
+  "influenza-like age gradient in severe disease" still fits, and "influenza severity" is still wrong.
+- **Recommendation to Thom and the planning chat: do not re-run E3 and do not switch it to the deflated
+  curve.** Keep E3 as built, which rests on one published source with no imputation, and report this
+  calculation as the tested alternative. Deflation buys a cleaner interpretation at the cost of three
+  imputations (the absent 0-4 band, the coarse 65+ band, and seasons whose 65+ samples run to n=10), and it
+  changes neither the direction nor the significance of the result. The SI wording must still say that the
+  target curve embeds influenza's attack-rate gradient, that deflation was tested, and that about 72% of
+  the difference from COVID survives it.
+- **E3 is no longer provisional** once the planning chat accepts this, and `severity_profiles.R`'s
+  "OPEN QUESTION" block should be updated to point at these tables.
+- **Outputs:** `handoff/E3_deflated_multipliers.csv`, `handoff/E3_deflated_ageing_ratios.csv`,
+  `handoff/E3_deflated_gap_vs_covid.csv`, and a new section in `handoff/README_E2_E3_E4_profiles.md`.
