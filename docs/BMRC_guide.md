@@ -132,3 +132,89 @@ Claude Code then runs `Rscript analysis/mc_check.R`, which compares the new runs
 submitted 50,000-iteration runs (A1: 06 `20260630-043809-1a10d56c`; scaled by age, principal 2047:
 06 `20260629-180839-9900efd8`) and writes `handoff/mc_check_summary.csv` and
 `handoff/mc_check_daily_edges.csv`.
+
+---
+
+## 9. The E2 and E3 re-runs (submitted 20 December 2026)
+
+Six scenarios: **E2 moves its susceptibility reduction from 55+ to 50+** (D-010 amendment 2) and
+**E3 switches to the deflated severity curve** (D-010 amendment 3). The undeflated E3 stays as the
+reported sensitivity under the new IDs `E3U_2020`, `E3U_2020_jcvi` and `E3U_2047`, which point at
+the existing 06 runs `20261220-132213-*`, so they must NOT be re-run.
+
+### Step by step
+
+1. **On the laptop** (Claude Code has already committed the code; Thom pushes):
+
+   ```
+   git push origin revision
+   ```
+
+2. **On BMRC**, update the repo and check you are on the right commit:
+
+   ```
+   cd <your copy of sarscov2-demography_WIP>
+   git fetch origin && git checkout revision && git pull
+   git log --oneline -3
+   ```
+
+   The top commit should be the E3 deflation one. If `git pull` reports local changes to
+   `orderly.sqlite`, discard them (`git checkout -- orderly.sqlite`): BMRC keeps its own database.
+
+3. **Dry run** - prints task counts, submits nothing:
+
+   ```
+   module load R
+   bash -c 'IDS="E2_2020,E2_2020_jcvi,E2_2047,E3_2020,E3_2020_jcvi,E3_2047"
+   for f in 02_parameters 03_simulations 04_combine_simulations 05_combine_vaccinations; do
+     Rscript BMRC_${f}_submission.R NA "$IDS"; done'
+   ```
+
+   Expect exactly **6, 42, 6, 6**. Any other number means the registry on BMRC is not the one
+   tested here - stop and check the commit.
+
+4. **Submit** from the repo root on a login node:
+
+   ```
+   bash BMRC_submit.sh "E2_2020,E2_2020_jcvi,E2_2047,E3_2020,E3_2020_jcvi,E3_2047"
+   ```
+
+   It prints `Tasks: 02 = 6, 03 = 42, 04+06 = 6, 05 = 6` and four job IDs. Note them down. The 03
+   array is the long one: about 75 minutes a task at 2,000 iterations, 42 tasks.
+
+5. **Monitor**:
+
+   ```
+   squeue -u $USER
+   sacct -j <03 job id> --format=JobID,State,Elapsed,MaxRSS
+   ```
+
+   If 03 fails on memory, raise `MEM_03` in `BMRC_submit.sh` and resubmit; seeds are explicit, so
+   anything already finished is reproduced exactly.
+
+6. **Copy back** the six `06_parsed_simulations` folders, whole, into the laptop repo's
+   `draft/06_parsed_simulations/`, as in section 7. Check each one's `parameters.txt` shows
+   `param_iterations: 2000` and the expected `severity_assumptions`
+   (`flu_ushape_deflated` for the three E3 runs) and `contact_assumptions`
+   (`flu_2009_susceptibility` for the three E2 runs).
+
+7. **Tell Claude Code** the six IDs. It then regenerates the 07-10 configs (the deflated E3 is
+   left out of them until these runs exist) and re-runs 07, 08, 09 and 10 locally over all 43
+   scenarios.
+
+### What is superseded once these land
+
+| Scenario | Superseded 06 run (55+ build) |
+| --- | --- |
+| E2_2020 | 20261220-132213-02f67981 |
+| E2_2020_jcvi | 20261220-132213-02b08eb5 |
+| E2_2047 | 20261220-132213-03034309 |
+
+The three E3 runs of the same batch are NOT superseded: they are now the undeflated sensitivity
+and keep their outputs under the new IDs.
+
+| Scenario | Its existing 06 run (undeflated curve) |
+| --- | --- |
+| E3U_2020 | 20261220-132212-fd93c05c |
+| E3U_2020_jcvi | 20261220-132213-63be390e |
+| E3U_2047 | 20261220-132213-061ce821 |

@@ -220,21 +220,21 @@ depends:
   - 06_parsed_simulations:
       id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "flu_ushape" && parameter:population_year == 2019 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
       use:
-        runs/E3_2020/per_draw_summary.rds: per_draw_summary.rds
-        runs/E3_2020/per_draw_coverage.rds: per_draw_coverage.rds
-        runs/E3_2020/per_draw_rt_england.rds: per_draw_rt_england.rds
+        runs/E3U_2020/per_draw_summary.rds: per_draw_summary.rds
+        runs/E3U_2020/per_draw_coverage.rds: per_draw_coverage.rds
+        runs/E3U_2020/per_draw_rt_england.rds: per_draw_rt_england.rds
   - 06_parsed_simulations:
       id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "flu_ushape" && parameter:population_year == 2019 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
       use:
-        runs/E3_2020_jcvi/per_draw_summary.rds: per_draw_summary.rds
-        runs/E3_2020_jcvi/per_draw_coverage.rds: per_draw_coverage.rds
-        runs/E3_2020_jcvi/per_draw_rt_england.rds: per_draw_rt_england.rds
+        runs/E3U_2020_jcvi/per_draw_summary.rds: per_draw_summary.rds
+        runs/E3U_2020_jcvi/per_draw_coverage.rds: per_draw_coverage.rds
+        runs/E3U_2020_jcvi/per_draw_rt_england.rds: per_draw_rt_england.rds
   - 06_parsed_simulations:
       id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "flu_ushape" && parameter:population_year == 2047 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
       use:
-        runs/E3_2047/per_draw_summary.rds: per_draw_summary.rds
-        runs/E3_2047/per_draw_coverage.rds: per_draw_coverage.rds
-        runs/E3_2047/per_draw_rt_england.rds: per_draw_rt_england.rds
+        runs/E3U_2047/per_draw_summary.rds: per_draw_summary.rds
+        runs/E3U_2047/per_draw_coverage.rds: per_draw_coverage.rds
+        runs/E3U_2047/per_draw_rt_england.rds: per_draw_rt_england.rds
   - 06_parsed_simulations:
       id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "flu_susceptibility" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2019 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
       use:

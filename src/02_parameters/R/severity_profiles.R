@@ -5,7 +5,12 @@
 ##   covid_via_hook  : test only. All multipliers 1; must reproduce the
 ##                     unhooked run exactly
 ##   reweight_80plus : 80+ severity reweighted for its internal age mix (E1)
-##   flu_ushape      : influenza-like age gradient in severe disease (E3).
+##   flu_ushape_deflated : influenza-like age gradient in severe disease, with
+##                     the published population-burden curve deflated by
+##                     age-specific infection rates (E3; D-010 amendment 3).
+##   flu_ushape      : the same curve WITHOUT deflation, i.e. as built before
+##                     D-010 amendment 3. Retained as the reported sensitivity;
+##                     its production runs are E3U_2020, E3U_2020_jcvi, E3U_2047.
 ##                     NOT "influenza severity": see the note at E3 below.
 ##
 ## There is no flu_2009 severity option. E2 was redefined as a susceptibility
@@ -26,7 +31,8 @@
 ## see the structural reason recorded with the E3 data below.
 
 severity_assumption_options <- c("covid_fit", "covid_via_hook",
-                                 "reweight_80plus", "flu_ushape")
+                                 "reweight_80plus", "flu_ushape",
+                                 "flu_ushape_deflated")
 
 severity_hosp_rows <- "p_H"
 severity_death_rows <- c("p_H_D", "p_ICU_D", "p_W_D", "p_G_D")
@@ -141,8 +147,10 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## E3: U-shaped influenza-like age gradient in severe disease.
 ##
 ## SOURCE. Matias et al. 2016, BMC Public Health, doi 10.1186/s12889-016-3128-4,
-## Table 3, column "Hospitalisations (HES)": UK influenza-A-attributable
-## respiratory hospitalisation rate per 100,000 per season, by age band:
+## "Modelling estimates of age-specific influenza-related hospitalisation and
+## mortality in the United Kingdom", Table 3, column "Hospitalisations (HES)":
+## influenza-attributable hospitalisation rate per 100,000 population per
+## season, by age band:
 ##   0-4: 93, 5-17: 20, 18-49: 15, 50-64: 39, 65-74: 101, 75+: 252.
 ## The U-shape is in this row: high in infants, a trough through childhood and
 ## adulthood, rising steeply after 65. The model's 15-19 group straddles two
@@ -184,27 +192,50 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## severity". Call it an influenza-like age gradient in severe disease, and
 ## state in the SI that the target curve embeds both ingredients.
 ##
-## Deflating the Matias rates by an England age-specific influenza attack rate
-## is an OPEN QUESTION, not a closed one. Flu Watch (Hayward et al. 2014,
-## doi 10.1016/S2213-2600(14)70034-7) is the England community cohort with
-## serological infection rates, and its supplementary appendix DOES tabulate
-## them: Tables S4 and S5 give seroconversion per 100 person-seasons in
-## unvaccinated individuals, by age band, for influenza A, influenza B and the
-## two combined, over three pre-pandemic seasons and the pandemic waves.
+## DEFLATION IS NOW APPLIED (D-010 amendment 3). E3 runs on
+## flu_ushape_deflated: the Matias rates divided by Flu Watch age-specific
+## infection rates, giving a per-infection severity curve. The undeflated
+## curve remains available as flu_ushape and is the reported sensitivity.
+## Thom decided this against my recommendation to keep the undeflated curve
+## primary; my reasoning is in the decision entry and the handoff README. The
+## two arguments that carried it: E2 was redefined from severity to
+## susceptibility because of this same conflation (D-010), so leaving an
+## attack-rate gradient inside E3 would be internally inconsistent; and Module
+## E only reads as a set if each scenario changes one pathogen characteristic.
 ##
-## (An earlier version of this comment said the rates were published only in a
-## figure. That was written after reading the main paper alone and is wrong.)
+## The deflator source is Flu Watch (Hayward et al. 2014,
+## doi 10.1016/S2213-2600(14)70034-7), the England community cohort, appendix
+## Tables S4 and S5: seroconversion per 100 person-seasons in UNVACCINATED
+## individuals, by age band, column -Influenza A and B-. The values used below
+## are the sample-size-weighted mean over the three PRE-PANDEMIC seasons
+## (2006/7, 2007/8, 2008/9); the 2009 and 2009/10 pandemic waves are excluded
+## because the Matias rates are seasonal. The pasted tables were independently
+## verified against papers/FluWatch_SI.pdf by the planning chat, deflator by
+## deflator.
 ##
-## The appendix's limitations are reasons to report a deflated curve as an
-## alternative, not to dismiss the source: (a) no serological specimens were
-## taken below age 5, so 0-4 is absent, where Matias has its second-highest
-## rate; (b) the published weighting applies the 5-15 rate to the whole 0-15
-## population; and (c) its bands (5-15, 16-44, 45-64, 65+) are coarser than
-## Matias' at both ends, with no split of 65-74 from 75+.
+## A AND B, NOT A ALONE, is the right pairing, and this was confirmed from the
+## source rather than assumed: Matias Table 3 carries no influenza-type label,
+## but its values equal the sums of the separate A and B rows in Table 2
+## (5-17: A 8 + B 12 = 20; 18-49: 13 + 2 = 15; the other four bands have
+## B = 0), so the column is influenza-attributable overall. The A-only
+## deflators (28.29, 20.07, 18.27, 16.03) leave the result unchanged in any
+## case: 71.9 percent of the COVID-E3 gap survives either way.
 ##
-## Whether to deflate is a decision for the planning chat, and it matters: the
-## conflation bites hardest at the child end (see the next block). E3 is
-## PROVISIONAL until it is settled.
+## THREE IMPUTATIONS, all to be disclosed in the SI:
+## (a) 0-4 has no Flu Watch data, because no serological specimens were taken
+##     below age 5, and it is where Matias has the second-highest rate. It is
+##     assumed to be infected at the 5-15 rate. Bracketing it at 1.5x and 0.5x
+##     leaves 65 and 90 percent of the COVID-E3 admissions gap (72 at 1.0x).
+## (b) 65+ rests on three seasons with n = 21, 10 and 29, and the n = 10
+##     season (36.36) takes 34 percent of the weighted deflator. Bracketing it
+##     from 13.97 (that season dropped) to 20.86 (equal weight per season)
+##     leaves 58 to 81 percent of the admissions gap and 43 to 95 percent of
+##     the deaths gap. The deaths share is the sensitive one; the direction is
+##     not: in every variant tested E3 stays below COVID in all 2,000 draws.
+## (c) The Flu Watch bands (5-15, 16-44, 45-64, 65+) are coarser than the
+##     Matias bands at both ends, with no split of 65-74 from 75+.
+## handoff/E3_deflated_*.csv and analysis/e3_deflation_check.R hold the
+## arithmetic.
 ##
 ## HOW MUCH THE COARSE TOP BAND MATTERS. Matias' top band is 75+, so 75-79 and
 ## 80+ receive the same rate and E3 gives them the same admissions per infection
@@ -228,6 +259,16 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## matter more than un-flattening did.
 severity_flu_hosp_rate <- c(93, 20, 20, 18, 15, 15, 15, 15, 15, 15,
                             39, 39, 39, 101, 101, 252, 252)
+## Flu Watch deflator, mapped to the 17 model groups. Band rates per 100
+## person-seasons: 5-15 31.70, 16-44 22.44, 45-64 19.41, 65+ 17.70. The 15-19
+## group straddles two Flu Watch bands and takes 0.2 x 31.70 + 0.8 x 22.44,
+## because ONE of its five years (age 15) falls in the 5-15 band. This is NOT
+## the 3/5-2/5 blend used above for Matias, whose band is 5-17 rather than
+## 5-15: each blend is right for its own source, and neither may be propagated
+## to the other.
+severity_flu_watch_attack_rate <-
+  c(31.70, 31.70, 31.70, 0.2 * 31.70 + 0.8 * 22.44,
+    rep(22.44, 5), rep(19.41, 4), rep(17.70, 4))
 severity_covid_admissions_per_infection <-
   c(0.00332479, 0.000601236, 0.00088472, 0.00182929, 0.00433375, 0.00626125,
     0.00813565, 0.00730656, 0.00761679, 0.00904181, 0.0144552, 0.0192874,
@@ -237,19 +278,28 @@ severity_covid_admissions <- c(8401, 2827, 3982, 6539, 11388, 17161, 20951,
                                19976, 19349, 21634, 27420, 31625, 33312,
                                33472, 42154, 47179, 132973)
 
-severity_multipliers_flu_ushape <- function() {
+severity_multipliers_flu_ushape <- function(deflate) {
   stopifnot(length(severity_flu_hosp_rate) == 17,
+            length(severity_flu_watch_attack_rate) == 17,
             length(severity_covid_admissions_per_infection) == 17,
-            length(severity_covid_admissions) == 17)
+            length(severity_covid_admissions) == 17,
+            is.logical(deflate), length(deflate) == 1)
   share <- function(x) x / sum(x)
-  shape <- share(severity_flu_hosp_rate) /
-    share(severity_covid_admissions_per_infection)
+  ## Deflated: the published rate is per 100,000 POPULATION, so dividing by the
+  ## age-specific infection rate turns it into a per-infection severity curve.
+  rate <- if (deflate) {
+    severity_flu_hosp_rate / severity_flu_watch_attack_rate
+  } else {
+    severity_flu_hosp_rate
+  }
+  shape <- share(rate) / share(severity_covid_admissions_per_infection)
   w <- severity_covid_admissions
   c_hosp <- sum(w) / sum(w * shape)
   m <- c_hosp * shape
   ## Overall 2020 severity is unchanged by construction; assert it.
   stopifnot(abs(sum(w * m) / sum(w) - 1) < 1e-10, all(is.finite(m)), m > 0)
-  message(sprintf("  - E3 influenza-like severity gradient (population-burden curve):\n      c_hosp %.4f, multipliers %.2f to %.2f",
+  message(sprintf("  - E3 influenza-like severity gradient (%s):\n      c_hosp %.4f, multipliers %.2f to %.2f",
+                  if (deflate) "deflated, per-infection" else "undeflated, population-burden",
                   c_hosp, min(m), max(m)))
   setNames(list(m), severity_hosp_rows)
 }
@@ -268,5 +318,6 @@ build_severity_multipliers <- function(severity_assumptions, region,
     covid_via_hook = setNames(rep(list(rep(1, 17)), length(rows)), rows),
     reweight_80plus = severity_multipliers_80plus(region, population_assumptions,
                                                   population_year),
-    flu_ushape = severity_multipliers_flu_ushape())
+    flu_ushape = severity_multipliers_flu_ushape(deflate = FALSE),
+    flu_ushape_deflated = severity_multipliers_flu_ushape(deflate = TRUE))
 }

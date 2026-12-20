@@ -1550,3 +1550,59 @@ Re-run E2_2020, E2_2020_jcvi and E2_2047 under the 50+ build: **3 x 02, 21 x 03 
   "OPEN QUESTION" block should be updated to point at these tables.
 - **Outputs:** `handoff/E3_deflated_multipliers.csv`, `handoff/E3_deflated_ageing_ratios.csv`,
   `handoff/E3_deflated_gap_vs_covid.csv`, and a new section in `handoff/README_E2_E3_E4_profiles.md`.
+
+## 2026-12-20 (fifth entry): E3 switched to the deflated curve (D-010 amendment 3)
+
+- **Commit:** none yet. Implements D-010 amendment 3, against my own recommendation in the previous
+  entry; Thom's two arguments (internal consistency with E2's redefinition, and Module E changing one
+  pathogen characteristic at a time) are recorded in the code comment and the decision entry.
+- **Code.** `severity_profiles.R` gains `severity_flu_watch_attack_rate` (17 groups) and a new option
+  `flu_ushape_deflated`, which divides the Matias rates by it before building the shape.
+  `severity_multipliers_flu_ushape()` now takes `deflate`. The undeflated curve stays as `flu_ushape`.
+- **Registry.** E3_2020, E3_2020_jcvi and E3_2047 move to `flu_ushape_deflated`. Three rows are added
+  for the undeflated sensitivity - E3U_2020, E3U_2020_jcvi, E3U_2047 - pointing at the production runs
+  that already exist (06 20261220-132212-fd93c05c, -132213-63be390e, -132213-061ce821), so they need no
+  new jobs. 43 scenarios. Same pattern as D1 and D1A for Reconnect C and A.
+- **Tests.** The built multipliers reproduce the desk calculation to the 4 decimal places the handoff CSV
+  stores; total 2020 admissions are preserved by construction for both curves (asserted in the function);
+  and `severity_assumption_options` now lists five values. 02 runs 20261220-204027 (2020) and -204116
+  (2047); 03 dev runs 20261220-204158-4bf104f7 and -204242-66175280, one R process each.
+- **Dev result (south_west, 20 shared draws), as predicted by the desk calculation.** Admissions ageing
+  ratio: COVID 1.53, E3 undeflated 1.34, E3 deflated 1.40, so 67% of the gap survives here against the
+  desk estimate of 72% at England scale. Share of 2020 admissions in the under-20s: A1 5.6%, undeflated
+  40.4%, deflated 29.5%.
+- **One thing the desk calculation assumed and the runs let me check.** Severity overrides are not
+  supposed to touch transmission, but they do slightly, through the hospitalisation and death pathways.
+  At England production scale the effect on total infections is 0.1% (E3 as built against A1, mean over
+  2,000 draws), which is why the reweighting reproduced the as-built ageing ratio exactly. In the dev
+  configuration the paired difference between the two E3 builds is 1.2% on 20 draws, i.e. noise. The
+  approximation is sound at the scale it was used.
+- **Matias is influenza-attributable overall, not influenza A alone** (the check the planning chat asked
+  for). Confirmed from the source: Table 3 carries no type label, but its values are the sums of Table 2's
+  separate A and B rows (5-17: 8 + 12 = 20; 18-49: 13 + 2 = 15; B is 0 in the other four bands). So
+  pairing it with Flu Watch's "Influenza A and B" column is right. The A-only deflators leave 71.9% of the
+  gap, the same as A+B. Two errors in the committed comment are corrected: it described the rates as
+  "influenza-A-attributable" and the paper title was wrong.
+- **65+ bracket (the planning chat's request), handoff/E3_deflated_65plus_bracket.csv.** The 65+ deflator
+  rests on three seasons with n = 21, 10 and 29, and the n = 10 season takes 34% of it. Bracketing from
+  13.97 (that season dropped) to 20.86 (equal weight per season) leaves 58% to 81% of the admissions gap
+  and 43% to 95% of the deaths gap. E3 stays below COVID in all 2,000 draws in every variant. The deaths
+  share is genuinely sensitive to this band and the SI must say so; the direction is not.
+- **Band-mapping warning kept and now in the code.** Flu Watch's 0.2/0.8 blend for 15-19 and Matias'
+  3/5-2/5 blend are each right for their own source, because the bands are 5-15 and 5-17 respectively.
+  Neither may be propagated to the other.
+- **07-10 configs regenerated.** The deflated E3 is left out of them until its runs exist, which the
+  prepare script reports and handles; E3U is already wired to the existing runs. Regenerate again when
+  the runs land, before re-running 07-10.
+
+### For Thom: the BMRC submission
+
+Both re-runs go in one submission - E2 (D-010 amendment 2) and E3 (D-010 amendment 3):
+
+```
+bash BMRC_submit.sh "E2_2020,E2_2020_jcvi,E2_2047,E3_2020,E3_2020_jcvi,E3_2047"
+```
+
+**6 x 02, 42 x 03, 6 x 04+06, 6 x 05**, confirmed by running the four wrappers' dry runs locally.
+Step-by-step instructions, the dry-run check, what to copy back and which runs are superseded are in
+`docs/BMRC_guide.md` section 9. E3U must not be re-run.
