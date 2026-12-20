@@ -1348,3 +1348,85 @@ Same-rule ageing ratios, 20 shared draws (handoff/D1_dev_config_south_west_20_dr
 - **Share denominator:** the shares are of A2_central - A1, not of the same-rule headline excess
   (A2_central - B1), which also includes the grey bar.
 - **Jobs for Thom:** `B6,B7,B8`: 3 x 02, 21 x 03, 3 x 04+06, 3 x 05.
+
+## 2026-12-20: 12 production runs in (E2, E3, E4; B6, B7, B8): checks, Module E results, Shapley values
+
+- **Commit:** none yet. Implements D-010 (E2-E4) and D-011 (Shapley corners).
+- **Status of the numbers:** computed in scratch from the 06 files with 07's own `contrasts.R` functions.
+  07-10 have NOT been re-run, so there is no 07 ID to cite yet. Recheck against 07 before quoting.
+- **06 runs** (20261220-): E2_2020 132213-02f67981, E2_2020_jcvi 132213-02b08eb5, E2_2047 132213-03034309,
+  E3_2020 132212-fd93c05c, E3_2020_jcvi 132213-63be390e, E3_2047 132213-061ce821, E4_2020 132514-95c5b16e,
+  E4_2020_jcvi 132514-95fa713b, E4_2047 132546-8a8ab30e, B6 141903-24befbf5, B7 141903-0fe4f234, B8 141903-09051be3.
+  Thom expected 15; 12 are in `draft/`, and 12 is what the registry was waiting for.
+
+### Checks (all passed)
+- 2,000 draws, 1,000 posterior rows, 7 regions + England, no missing values, same draws as A1, built from 5bdbde9.
+- Answers D-011 amendment's open question on mixing commits: draw 1 of each production run equals draw 1 of the local
+  dev run (south_west, same posterior row and seed) in all 440 cells, for all eight corners and six E runs, although
+  the corners come from commits 7ce648d, 445b517, b8897f5 and 5bdbde9. The single-region production-scale
+  re-run suggested there was not done; this covers one draw in one region.
+- Corner definitions: populations identical within each pair (B7 = B3, B8 = B6); B6 totals equal 2020's; coverage
+  equal within 0.4 points where it should be. The four size-only pairs (B3/A1, B7/B1, A2_scaled_by_age/B6, A2_central/B8)
+  have per-capita outcomes within 1.1% in every region, as a frequency-dependent model requires.
+- The eight corners are sufficient: no further runs are needed for Fig. 3.
+
+### Module E, England, whole period, 2047 vs 2020 under the same allocation rule
+| Profile | admissions | all deaths | all deaths per 100,000 | excess deaths | dynamic share, deaths |
+|---|---|---|---|---|---|
+| COVID (A2_central/B1) | 1.47 (1.41-1.54) | 1.64 (1.51-1.77) | 1.44 (1.33-1.56) | 99.2k | 7% (-14, 23) |
+| E2 2009-like susceptibility | 1.38 (1.34-1.41) | 1.52 (1.44-1.62) | 1.34 (1.26-1.42) | 8.5k | 12% (-5, 25) |
+| E3 severity gradient | 1.33 (1.27-1.38) | 1.57 (1.44-1.70) | 1.38 (1.27-1.50) | 56.5k | 9% (-16, 26) |
+| E4 child susceptibility | 1.46 (1.40-1.52) | 1.62 (1.51-1.73) | 1.42 (1.33-1.52) | 49.5k | 5% (-14, 20) |
+
+- Paired against the COVID ratio: admissions E2 0.93 (0.89-0.98), E3 0.90 (0.85-0.95), E4 0.99 (0.93-1.05);
+  all deaths E2 0.93 (0.85-1.02), E3 0.96 (0.87-1.05), E4 0.99 (0.89-1.09).
+- **D-010's framing does not hold at production scale.** "Severity moves the ageing effect, who is infected barely
+  does" came from 20 draws. E2 and E3 lower the admissions ratio by similar amounts (E2/E3 1.04, 0.99-1.09).
+  E4 does not, and E2/E4 is 0.94 (0.90-0.99), so it is prior immunity in older adults that matters, not child susceptibility.
+- What is robust: deaths rise by 52-64% under every profile, and static standardisation accounts for the deaths excess
+  under every profile. What is not: the absolute excess, which varies 12-fold.
+- 2020 levels against A1, all deaths: E2 0.10, E3 0.64, E4 0.51. Matching R (E2, E4) or total admissions (E3) does
+  not match 2020 deaths. E3's admissions match in total (1.01) but not by period (pre-Delta 0.81, Delta 1.51).
+- E2 relative attack rates, England 2020: 5-14 3.09 (2009: 2.63), 45-64 0.32 (0.57), 65+ 0.04 (0.07).
+  Overshoots as in dev.
+
+### Shapley values, England, whole period (share of A2_central - A1)
+| Factor | admissions | all deaths | infections |
+|---|---|---|---|
+| Size | 73.8k (56.1-92.0), 35% | 26.5k (15.4-37.6), 28% | 5.32M (4.84-5.81), 69% |
+| Age structure | 118.6k (101.6-136.8), 57% | 68.0k (57.9-78.8), 71% | 0.59M (0.13-1.06), 8% |
+| Vaccine supply and timing | 16.7k (12.7-20.9), 8% | 0.8k (-0.4 to 1.9), 1% | 1.80M (1.50-2.13), 23% |
+| Total | 209.1k | 95.2k | 7.72M |
+- The vaccine term ranges over the six orders from -14.4k to +48.0k admissions and -4.6k to +5.8k deaths.
+  By period: deaths +1.7k pre-Delta, -2.3k Delta, +1.4k Omicron.
+
+### For the planning chat: statements in writing_notes.md / decisions.md these results contradict
+1. "Age structure beats size in every ordering": true for deaths (Pr at least 0.98 in each). For admissions it is a tie when age
+   structure comes first (83.3k against 83.1k and 77.8k). The Shapley age value does exceed size (by 44.8k, 20.0-69.6k).
+2. "Size first gives size its smallest value": the smallest is vaccine > size > age (64.7k admissions against 67.0k).
+3. "Infections should be almost entirely the population-size component": size is 69%, vaccine 23%, age 8%.
+4. D-010's severity-not-susceptibility claim (above).
+
+- **Open questions for Thom:** (1) Was a 15-run batch submitted, and if so which three are missing? (2) E3 stays provisional until the Flu Watch
+  deflation is decided, and E2's 55 or 65 boundary is still open (the 65 variant has dev runs only).
+- **Next, needs agreement:** regenerate the 07-10 configs for all 40 scenarios, run them, then move Fig. 3 panels A-C
+  from `decomposition.csv` to `shapley.csv`.
+
+## 2026-12-20 (later): 07-10 re-run over all scenarios; Fig. 3 switched to Shapley values
+
+- **Commit:** none yet. Implements D-011 and its amendment, and the Fig. 3 notes in `docs/writing_notes.md`.
+- **Runs:** 07 `20261220-163433-24869a0f`, 08 `20261220-164313-d873df10`, 09 `20261220-170133-0e0c1e3f` (40 scenarios
+  each), 10 `20261220-170237-29a05526` (37). Configs regenerated with `analysis/prepare_07_contrasts.R`.
+- **Checks:** every row from the previous 28-scenario runs is unchanged (max difference 0): all of 07's scenario summaries,
+  08's headline table, 09's contrasts and 10. 07's Shapley values equal those in the previous entry, so its numbers can now be cited to this 07 run.
+- **10 covers 37 scenarios:** the 02 runs of E2_2020_jcvi, E3_2020_jcvi and E4_2020_jcvi were not copied from BMRC. Their
+  vaccine settings and population are B1's, so B1's row applies.
+- **Fig. 3:** run `20261220-165519-f6db0781` (`src/Fig03_Drivers_Of_Excess`, still untracked in git). Panels A-C read `shapley.csv`;
+  the grey allocation-rule bar (A1 - B1) and the total (A2_central - B1) still come from `decomposition.csv`. A adds infections
+  and shows each factor's contribution in all six orders as open circles. C has separate scales for 0-74 and 75+. D is unchanged.
+  The script stops unless the four components sum to the Fig. 2 excess in every period and age group.
+  The proposed caption is rewritten at the top of `script.R`.
+- **By period (Shapley):** the vaccine component is negative in Delta (admissions -4.7k, deaths -2.3k) and the grey bar is
+  positive there (+17.4k admissions). The two are built from the same difference (B1 - A1), so do not read them separately.
+- **Open questions:** as in the previous entry (15 or 12 runs; Flu Watch deflation for E3; E2 boundary; D-010's wording).
+- **Outputs:** `handoff/07_*`, `08_*`, `09_*`, `10_*` with the IDs above, including `07_shapley_england_*` and `07_shapley_shares_*`.

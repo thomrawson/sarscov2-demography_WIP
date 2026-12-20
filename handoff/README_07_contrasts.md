@@ -4,11 +4,12 @@ File names end with the orderly ID of the task. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
-| **All 07, 08 and 09 files below** | | **Provisional since D-006:** B1, A2_central, A3_2027, A3_2037, A4_low_central, A4_high_central, C2, C3 and C4 are being re-run, so every row that uses one of them will change (South West test: B1 by 0.02%, C2-C4 by up to 2.3% of admissions) |
-| 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | **Current** |
-| 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | **Current** |
-| 20261217-150535-6913fd9d (09) | Hospital occupancy at intervention dates, same 20 scenarios | **Current** |
-| 20261217-163531-f6036b71 (10) | Booster feasibility under the D-006 rules, the 18 vaccinated scenarios | **Current** |
+| 20261220-163433-24869a0f (07); 08 20261220-164313-d873df10; 09 20261220-170133-0e0c1e3f; 10 20261220-170237-29a05526 | All 40 scenarios (10: 37): adds E2-E4 and the Shapley corners B6-B8 | CURRENT. Rows for the 28 earlier scenarios are identical to 20261218-090004 |
+| **The 20261217 and earlier 07, 08 and 09 files below** | | Superseded: they predate the D-006 re-runs, which are in every file from 20261218-013327 on |
+| 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | Replaced by 20261220 |
+| 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | Replaced by 20261220 |
+| 20261217-150535-6913fd9d (09) | Hospital occupancy at intervention dates, same 20 scenarios | Replaced by 20261220 |
+| 20261217-163531-f6036b71 (10) | Booster feasibility under the D-006 rules, the 18 vaccinated scenarios | Replaced by 20261220 |
 | 20261217-160857-9cc2b8f2 (10) | Same schedules as 163531, without the split by cause | Replaced by 163531 |
 | 20261217-152954-3dcf4eea (10) | Schedules before D-006 | Superseded by D-006; kept as the "before" table |
 | 20261217-135702-ce4674e0 (07) | As 144222, without C2 vs C1 and the factorial | Still valid; replaced by 144222. Its decomposition and coverage files are identical to the new ones and were not copied again |
@@ -17,6 +18,8 @@ File names end with the orderly ID of the task. Use the newest ID.
 Files:
 - `07_headline_contrasts_*`: England, all ages, whole period. Start here.
 - `07_decomposition_*`: links of the A2_central - A1 chain, by region, period and age (England) or all ages (regions).
+- `07_shapley_england_*`: Shapley values (D-011), England only. `order = shapley` is the value; the other orders give each factor's contribution in that order. They sum to A2_central - A1.
+- `07_shapley_shares_*`: each factor's % of A2_central - A1, as a ratio of means.
 - `07_coverage_summary_*`: final vaccine coverage by region, age and dose (dose 3 = booster).
 - `07_module_c_factorial_*`: supply x allocation in the 2047 population: effect of the order under each supply, of supply under each order, and the interaction (counts and peak beds; England by age, regions for all ages).
 - `08_headline_static_benchmark_*`: B5, England, all ages, by period. `static_pct_change` is what the reference's rates per person by region and age predict for the scenario's population; `simulated_pct_change` is the model. `simulated_excess` = `static_excess` + `dynamic_excess`. `dynamic_share` is the dynamic part in % of the simulated excess, blank where the interval of the excess includes 0. For the share use `ratio_of_means`: the per-draw share is unstable when the excess is small (e.g. 2027).
