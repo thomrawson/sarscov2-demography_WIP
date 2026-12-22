@@ -223,8 +223,9 @@ and keep their outputs under the new IDs.
 
 ## 10. Vaccine scenarios C2-C10 (D-012 and the under-50s-first change, December 2026)
 
-One submission: C5-C10 are new; C2, C3 and C4 are re-runs with ages 5-14 last in the under-50s-first
-order. Their earlier runs stay on BMRC but are superseded.
+One submission: C5-C10 are new; C2, C3 and C4 are re-runs with a corrected under-50s-first order
+(under-50s, ages 15-49, ahead of 50-69s; ages 5-14 vaccinated as under oldest first). Their earlier
+runs stay on BMRC but are superseded.
 
 1. **Laptop:**
 
@@ -237,11 +238,11 @@ order. Their earlier runs stay on BMRC but are superseded.
    ```
    git fetch origin && git checkout revision && git pull
    git log --oneline -5
-   grep -c "split_children" src/02_parameters/R/schedule.R
+   grep -c "child_bands" src/02_parameters/R/schedule.R
    ```
 
-   The log must include "Under-50s-first order: ages 5-14 go last, after 50-54", and `grep` must
-   print 2. If `git pull` complains about `orderly.sqlite`, follow section 9, step 2.
+   The top line must be "Under-50s-first order: ages 5-14 vaccinated as under oldest first", and
+   `grep` must print 6. If `git pull` complains about `orderly.sqlite`, follow section 9, step 2.
 3. **Dry run** (submits nothing). Expect **9, 63, 9, 9**. "NAs introduced by coercion" is normal:
 
    ```

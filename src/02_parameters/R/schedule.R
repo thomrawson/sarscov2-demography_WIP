@@ -22,10 +22,12 @@
 ##     jcvi          : JCVI queue, oldest first (Q1)
 ##     younger_first : under-50s (ages 15-49) ahead of 50-69s (Q2). JCVI groups
 ##                     1-4 and at-risk 16-64, then 40-49, 30-39, 15-29, then
-##                     65-69, 60-64, 55-59, 50-54, and ages 5-14 last
-##   Neither queue has a start date for children. jcvi reaches ages 10-14 earlier
-##   than the real rollout did; so does younger_first when doses are plentiful. In
-##   younger_first, ages 15-17 go with 18-29: the 15-19 band cannot separate them.
+##                     65-69, 60-64, 55-59, 50-54. Ages 5-14 are vaccinated as
+##                     under oldest first: the same doses on the same days as in
+##                     jcvi, so that the two orders differ only at ages 15+
+##   Neither queue has a start date for children, so both reach ages 10-14 earlier
+##   than the real rollout did. In younger_first, ages 15-17 go with 18-29: the
+##   model's 15-19 band cannot separate them.
 ##
 ## Old vaccine_assumptions values map to:
 ##   baseline                           = observed      x observed
@@ -42,14 +44,8 @@ vaccine_allocation_options <- c("observed", "jcvi", "younger_first")
 ##  1 care homes, 2 80+ and health workers, 3 75-79, 4 70-74 and CEV,
 ##  5 65-69, 6 at-risk 16-64, 7 60-64, 8 55-59, 9 50-54,
 ## 10 40-49, 11 30-39, 12 everyone else under 30 (ages 5-29 here)
-## younger_first splits ages 5-14 out of group 12, as a group 13 that goes last
-priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9, 13)
-split_children <- function(priority_population) {
-  children <- seq_along(priority_population[, 1]) <= 3 # 0-4, 5-9, 10-14
-  last <- ncol(priority_population)
-  cbind(priority_population * !(children & col(priority_population) == last),
-        priority_population[, last] * children)
-}
+priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9)
+child_bands <- 1:3 # 0-4, 5-9, 10-14: outside the younger_first queue
 
 
 ## Queue uptake ceilings (D-002): observed first-dose coverage by the end
@@ -271,11 +267,25 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   priority_population <-
     round(sircovid::vaccine_priority_proportion(uptake = uptake) *
             c(population_scenario, 0, 0))
-  stopifnot(ncol(priority_population) == 12)
+  stopifnot(ncol(priority_population) == length(priority_order_younger_first))
 
+  booster_supply <- sum(booster_daily_doses_value)
+  child_doses <- array(0, dim(doses[child_bands, , ]))
   if (allocation == "younger_first") {
+    ## Children get exactly their jcvi doses; the queue shares out the rest
+    child_doses <- build_schedule(
+      schedule_observed, supply, "jcvi", region, population, queue_uptake,
+      queue_booster_proportion, vaccine_eligibility_min_age,
+      mean_days_between_doses)$doses[child_bands, , ]
+    child_daily <- colSums(child_doses, dims = 1L)
+    daily_doses_value <- daily_doses_value - colSums(child_daily[1:2, ])
+    booster_daily_doses_value <- booster_daily_doses_value - child_daily[3, ]
+    if (any(daily_doses_value < 0) || any(booster_daily_doses_value < 0)) {
+      stop("Children's doses exceed the day's supply: ", region)
+    }
+    priority_population[child_bands, ] <- 0
     priority_population <-
-      split_children(priority_population)[, priority_order_younger_first]
+      priority_population[, priority_order_younger_first, drop = FALSE]
   }
 
   schedule <- sircovid::vaccine_schedule_future(
@@ -298,9 +308,14 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   }
   ## Totals for 10_booster_feasibility, with the number that could have been
   ## allocated if no minimum interval applied (dose 2 still required)
-  booster_allocation <- c(supplied = sum(booster_daily_doses_value),
-                          allocated_without_interval = sum(boosters(interval_days = c(0, 0))))
+  booster_allocation <- c(supplied = booster_supply,
+                          allocated_without_interval = sum(boosters(interval_days = c(0, 0))) +
+                            sum(child_doses[, 3, ]))
   schedule$doses[, 3, ] <- boosters()
+  if (allocation == "younger_first") {
+    stopifnot(sum(schedule$doses[child_bands, , ]) == 0)
+    schedule$doses[child_bands, , ] <- child_doses
+  }
   attr(schedule, "booster_allocation") <- booster_allocation
   schedule
 }

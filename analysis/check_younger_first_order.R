@@ -1,19 +1,28 @@
-## Checks on moving ages 5-14 to the end of the younger_first order (decision of
-## 2026-12-22): compares the schedule code before (a git commit) and after, for every
-## scenario in scenarios.csv. No simulation. Usage, from the repo root:
+## Checks on ages 5-14 in the younger_first order (decision of 2026-12-22), for every
+## scenario in scenarios.csv. Compares three versions of the schedule code:
+##   original : ages 5-29 together, so children went ahead of 50-69s
+##   last     : ages 5-14 after 50-54 (replaced: it vaccinated fewer children
+##              than oldest first does)
+##   after    : the current code. Ages 5-14 get the doses they get under jcvi
+## No simulation. Usage, from the repo root:
 ##   Rscript analysis/check_younger_first_order.R
-## 1. Schedules of every other allocation are identical
-## 2. The younger_first scenarios have the same doses supplied each day
+## 1. Schedules of every other allocation are identical in all three
+## 2. The younger_first scenarios are supplied the same doses each day, give the
+##    same doses 1+2 in total, and give ages 0-14 the doses, by day and dose, of
+##    the jcvi scenario with the same supply and population
 ## 3. handoff/younger_first_before_after_timing.csv: first doses at ages 10-14
 ##    handoff/younger_first_before_after_coverage.csv: final coverage by age
+## 4. Coverage matches the planning chat's independent prototype
 
 suppressMessages(library(sircovid))
-commit_before <- "b440d8d"
-before <- new.env()
-eval(parse(text = system2("git", c("show", paste0(commit_before, ":src/02_parameters/R/schedule.R")), stdout = TRUE)), before)
+code_at <- function(commit) {
+  e <- new.env()
+  eval(parse(text = system2("git", c("show", paste0(commit, ":src/02_parameters/R/schedule.R")), stdout = TRUE)), e)
+  e
+}
 after <- new.env()
 source("src/02_parameters/R/schedule.R", local = after)
-code <- list(before = before, after = after)
+code <- list(original = code_at("b440d8d"), last = code_at("ac89a34"), after = after)
 
 runs_dir <- "draft/10_booster_feasibility/20261222-121544-61850bb6/runs"
 registry <- read.csv("scenarios.csv", stringsAsFactors = FALSE)
@@ -52,8 +61,9 @@ supply <- function(version, i, r) {
 others <- which(registry$vaccine_allocation != "younger_first")
 combinations <- others[!duplicated(paste(population_key, registry$vaccine_supply, registry$vaccine_allocation)[others])]
 stopifnot(vapply(combinations, function(i) all(vapply(regions, function(r)
-  identical(schedule("before", i, r), schedule("after", i, r)), TRUE)), TRUE))
-message("1. Identical before and after: all ", length(others), " scenarios without the younger_first order (",
+  identical(schedule("original", i, r), schedule("after", i, r)) &&
+    identical(schedule("last", i, r), schedule("after", i, r)), TRUE)), TRUE))
+message("1. Identical in all three versions: all ", length(others), " scenarios without the younger_first order (",
         length(combinations), " distinct population x supply x allocation)")
 
 younger <- which(registry$vaccine_allocation == "younger_first")
@@ -61,8 +71,23 @@ built <- lapply(setNames(younger, registry$scenario_id[younger]), function(i)
   lapply(setNames(names(code), names(code)), function(v)
     lapply(setNames(regions, regions), function(r) schedule(v, i, r)$doses)))
 stopifnot(vapply(younger, function(i) all(vapply(regions, function(r)
-  identical(supply("before", i, r), supply("after", i, r)), TRUE)), TRUE))
+  identical(supply("original", i, r), supply("after", i, r)), TRUE)), TRUE))
 message("2. Same doses supplied every day, in every region: ", paste(names(built), collapse = ", "))
+jcvi_pair <- c(C2 = "C1", C3 = "A2_central", C4 = "B1", C6 = "C5", C8 = "C7", C10 = "C9")
+stopifnot(setequal(names(jcvi_pair), names(built)))
+for (id in names(built)) {
+  pair <- which(registry$scenario_id == jcvi_pair[[id]])
+  stopifnot(registry$vaccine_allocation[pair] == "jcvi")
+  for (r in regions) {
+    stopifnot(identical(built[[id]]$after[[r]][1:3, , ], schedule("after", pair, r)$doses[1:3, , ]),
+              min(built[[id]]$after[[r]]) >= 0)
+  }
+  given <- vapply(built[[id]], function(d) sum(vapply(d, function(x) sum(x[, 1:2, ]), 1)), 1)
+  message("   ", id, ": ages 0-14 as in ", jcvi_pair[[id]], "; doses 1+2 given, after minus last: ",
+          given[["after"]] - given[["last"]])
+  ## Sharing a day's doses between ages rounds, so a few doses either way
+  stopifnot(abs(given[["after"]] - given[["last"]]) < 1000)
+}
 
 ## 3
 people_of <- function(id) {
@@ -94,7 +119,18 @@ coverage <- each(function(id, d) {
 write.csv(timing, "handoff/younger_first_before_after_timing.csv", row.names = FALSE)
 write.csv(coverage, "handoff/younger_first_before_after_coverage.csv", row.names = FALSE)
 message("3. Tables written to handoff/; real rollout at 10-14 starts ", dates[real_start])
-options(width = 200)
+prototype <- data.frame(scenario_id = c("C2", "C3", "C4", "C6", "C8", "C10"),
+                        `10-14` = c(1.5, 22.9, 32.8, 32.6, 33.1, 36.7),
+                        `50-54` = c(26.9, 34.3, 75.4, 76.5, 78.1, 96.1), check.names = FALSE)
+for (band in c("10-14", "50-54")) {
+  x <- coverage[coverage$version == "after" & coverage$age_group == band, ]
+  prototype[[paste(band, "here")]] <- x$first_dose_pct[match(prototype$scenario_id, x$scenario_id)]
+}
+print(prototype, row.names = FALSE)
+matches <- abs(prototype[["10-14"]] - prototype[["10-14 here"]]) < 0.11 &
+  abs(prototype[["50-54"]] - prototype[["50-54 here"]]) < 0.11
+message("4. Matches the planning chat's prototype: ", sum(matches), " of 6")
+options(width = 240)
 print(timing, row.names = FALSE)
 for (dose in c("first_dose_pct", "booster_pct")) {
   message(dose)

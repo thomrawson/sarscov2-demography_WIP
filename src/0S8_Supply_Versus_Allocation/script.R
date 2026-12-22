@@ -13,7 +13,7 @@
 ##
 ## The programmes are supply (doses grow with the total population, or the
 ## historic number) x order (the JCVI queue, or under-50s, ages 15-49, ahead of
-## 50-69s, with ages 5-14 last): A2_central, C3, C1, C2. Both orders start the same
+## 50-69s; ages 5-14 vaccinated as under oldest first): A2_central, C3, C1, C2. Both start the same
 ## way (health workers, 70+, clinically vulnerable), so "younger adults first" would
 ## mislead. The model cannot separate 15-17s from 18-19s, so they move with the adults.
 ## C4 and B1 are the two orders in the 2020 population.
@@ -36,8 +36,8 @@
 ## population or stay at the number given historically [(12% fewer)]. Both
 ## orders begin with health workers, people aged 70 and over and those who are
 ## clinically vulnerable; they differ in whether people aged 50-69 or people aged
-## 15-49 come next. Ages 5-14 come last in both, alongside other under-30s when
-## the oldest go first; neither order has a later start for children. Orange: people who would have accepted a vaccine, at the
+## 15-49 come next. Ages 5-14 get the same doses on the same days in both, and
+## neither order has a later start for children. Orange: people who would have accepted a vaccine, at the
 ## uptake seen by February 2022, but had not been reached. The top-left programme
 ## is the central 2047 scenario used in the rest of the paper. (B) Additional
 ## hospital admissions and deaths (any setting) relative to that programme. With

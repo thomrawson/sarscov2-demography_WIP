@@ -1808,3 +1808,35 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
   C3 `20261217-163408-d902d5aa`, C4 `20261217-163411-08c4db3d`; today's first builds of C6 `20261222-203132-7cf05213`, C8 `20261222-203135-05611109`, C10
   `20261222-203137-7953e854`; and the 03-05 runs made from them. The current 07-10 runs and the 0S8 figure use the old C2-C4 until re-run.
 - **Next:** Thom pushes and submits (`docs/BMRC_guide.md`, section 10). Then 07 contrasts, 07-10, 0S8 and Fig. 4.
+
+## 2026-12-22 (eighth entry): option 2 replaced, ages 5-14 get the same doses under both orders
+
+- **Why:** option 2 (seventh entry, commit ac89a34) put ages 5-14 strictly last under under-50s-first, but under oldest first they share the last
+  group with 15-29s. So it vaccinated fewer children than its comparator, and the cost of the order included that. Found by the planning
+  chat, which found no code errors in C1-C10.
+- **Now:** in `younger_first`, ages 0-14 get exactly their doses 1, 2 and 3 from the `jcvi` schedule with the same supply, region and population. These are
+  taken off each day's supply (it stops if a day goes negative; none does) and the queue shares out the rest at ages 15+, in the order before option 2.
+  `split_children()` is gone. Label: "under-50s (ages 15-49) ahead of 50-69s; ages 5-14 vaccinated as under oldest first".
+- **Schedule checks, all regions, all passed** (`analysis/check_younger_first_order.R`): the 43 scenarios without this order are identical; ages 0-14 have identical doses by day
+  and dose in C2/C1, C3/A2_central, C4/B1, C6/C5, C8/C7 and C10/C9; doses 1+2 given are the same as under option 2, to the dose. Final coverage at 10-14 and
+  50-54 equals the planning chat's prototype to 0.1 points in 6 of 6. `booster_allocation.csv` agrees with the schedules; no booster goes to anyone not eligible.
+- **Dev runs** (South West, 20 draws, `handoff/younger_first_cost_dev_south_west_20_draws.csv`): six runs plus B1, no errors, no NAs beyond the known 0/0
+  in the `ihr`, `hfr` and `ifr` rows. Cost of the order, mean (95% interval):
+
+  | Supply | Infections | Admissions | All deaths |
+  |---|---|---|---|
+  | C4 - B1 (2020 population) | 272,730 (115,710 to 476,942) | 3,251 (1,336 to 5,714) | 191 (-135 to 684) |
+  | C2 - C1 | -1,032,278 (-1,276,260 to -868,874) | 12,408 (7,710 to 17,741) | 2,446 (1,656 to 3,552) |
+  | C3 - A2_central | -13,567 (-175,164 to 103,196) | 5,679 (3,039 to 8,262) | 660 (121 to 1,145) |
+  | C6 - C5 | 224,450 (28,606 to 451,335) | 3,196 (-38 to 5,828) | 108 (-756 to 728) |
+  | C8 - C7 | 275,944 (117,885 to 434,658) | 4,272 (1,216 to 6,770) | 422 (-109 to 884) |
+  | C10 - C9 | -111,969 (-369,093 to 104,784) | -892 (-2,538 to 1,485) | -391 (-828 to 113) |
+
+  C2 is the same as under option 2 here because C1 reaches no under-15s in the South West.
+- **Superseded, kept, not to be used**, besides those in the seventh entry: option 2 builds, 02 C2 `20261222-205753-29165835`, C3 `20261222-205754-b508b4a0`, C4 `20261222-205756-67f040b2`,
+  C6 `20261222-205758-05aeb8f7`, C8 `20261222-205759-9b596665`, C10 `20261222-205801-449fc3ad`; their dev 03 runs C2 `20261222-205848-7c14902c`, C3 `20261222-205850-3fa6013f`,
+  C4 `20261222-205852-62845708`, C6 `20261222-205853-e1fab9c6`, C8 `20261222-205855-39de3197`, C10 `20261222-205957-6c31a327`; and
+  `handoff/younger_first_before_after_dev_south_west_20_draws.csv`, whose "after" is option 2.
+- **Current 02 builds:** C2 `20261222-212021-b54d2066`, C3 `20261222-212023-33a4e2e9`, C4 `20261222-212024-e6d50839`, C6 `20261222-212026-7625c0b5`, C8 `20261222-212028-06615498`,
+  C10 `20261222-212029-b4ca7674`; C5, C7 and C9 as in the fifth entry.
+- **Next:** Thom pushes and submits C2-C10 (`docs/BMRC_guide.md`, section 10). Nothing has been submitted under option 2.

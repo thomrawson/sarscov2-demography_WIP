@@ -12,7 +12,7 @@
 ##    with the real rollout (A1) for reference
 ## 4. handoff/vaccine_under20_timing.csv: when the queue reaches ages 10-14 and
 ##    15-19, against the real rollout. Neither queue has a later start for
-##    under-18s: oldest first, ages 5-29 go together, last
+##    under-18s: ages 5-29 go together, last, and 5-14 are the same in both orders
 ## "Unused" is supply that no willing, eligible person was left to take. Both
 ## tables are what is scheduled; the model gives very slightly more (0.4-0.9
 ## coverage points).
@@ -43,7 +43,7 @@ rebuild <- function(r, supply, allocation, population) {
 same <- function(x, y) isTRUE(all.equal(unname(x), unname(y), tolerance = 0, check.attributes = FALSE))
 
 ## 1. Existing scenarios
-## The stored younger_first runs (C2, C3, C4) had ages 5-14 ahead of 50-69s; they are
+## The stored younger_first runs (C2, C3, C4) had ages 5-14 ahead of 50-69s: they are
 ## superseded and left out until 10 is re-run (see check_younger_first_order.R)
 old_order <- registry$scenario_id[registry$vaccine_allocation == "younger_first"]
 if (task10 > "20261222-121544-61850bb6") old_order <- character(0)
