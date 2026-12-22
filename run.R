@@ -28,7 +28,8 @@ orderly_commit(parsed_data_task)
 #                           more doses given than in 2020-22, the rest unused), "none"
 #                           (no vaccination)
 #   vaccine_allocation:     "observed" (historic age pattern), "jcvi" (JCVI queue, oldest
-#                           first), "younger_first" (18-49 before 50-69)
+#                           first), "younger_first" (under-50s, ages 15-49, ahead of
+#                           50-69s; ages 5-14 last)
 #   contact_assumptions:    "polymod" (default); sensitivities in R/contacts.R
 #   severity_assumptions:   "covid_fit" (default); sensitivities in R/severity_profiles.R
 # The submitted scenarios map to: historic vaccinations = observed x observed;

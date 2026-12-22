@@ -12,9 +12,10 @@
 ## A separate panel for the SI gives the effect of the order by age group.
 ##
 ## The programmes are supply (doses grow with the total population, or the
-## historic number) x order (the JCVI queue, or adults under 50 ahead of those
-## aged 50-69): A2_central, C3, C1, C2. Both orders start the same way (health
-## workers, 70+, clinically vulnerable), so "younger adults first" would mislead.
+## historic number) x order (the JCVI queue, or under-50s, ages 15-49, ahead of
+## 50-69s, with ages 5-14 last): A2_central, C3, C1, C2. Both orders start the same
+## way (health workers, 70+, clinically vulnerable), so "younger adults first" would
+## mislead. The model cannot separate 15-17s from 18-19s, so they move with the adults.
 ## C4 and B1 are the two orders in the 2020 population.
 ##
 ## Effects are computed per draw in 07 and then summarised, the extra cost of
@@ -34,14 +35,15 @@
 ## population, under four vaccination programmes. Doses either grow with the total
 ## population or stay at the number given historically [(12% fewer)]. Both
 ## orders begin with health workers, people aged 70 and over and those who are
-## clinically vulnerable; they differ in whether people aged 50-69 or adults
-## under 50 come next. Orange: people who would have accepted a vaccine, at the
+## clinically vulnerable; they differ in whether people aged 50-69 or people aged
+## 15-49 come next. Ages 5-14 come last in both, alongside other under-30s when
+## the oldest go first; neither order has a later start for children. Orange: people who would have accepted a vaccine, at the
 ## uptake seen by February 2022, but had not been reached. The top-left programme
 ## is the central 2047 scenario used in the rest of the paper. (B) Additional
 ## hospital admissions and deaths (any setting) relative to that programme. With
 ## both changes the total exceeds the sum of the two separate effects; the excess
 ## is shown in purple. (C) Percentage change in cumulative infections, admissions
-## and deaths when adults under 50 are vaccinated ahead of those aged 50-69, for
+## and deaths when people aged 15-49 are vaccinated ahead of those aged 50-69, for
 ## the same population and number of doses. Bars and points are means and lines
 ## 95% intervals over 2,000 paired simulations.
 
@@ -54,7 +56,7 @@ col_missed <- "#e6550d"
 
 programmes <- c("A2_central", "C3", "C1", "C2")
 supply_labels <- c("Doses grow with\nthe population", "Same number of\ndoses as 2020-22")
-order_labels <- c("Oldest first (the order used in 2021)", "Under-50s ahead of 50-69s")
+order_labels <- c("Oldest first (the order used in 2021)", "Ages 15-49 ahead of 50-69s")
 supply_of <- setNames(factor(supply_labels[c(1, 1, 2, 2)], supply_labels), programmes)
 order_of <- setNames(factor(order_labels[c(1, 2, 1, 2)], order_labels), programmes)
 age_levels <- c(paste0(seq(0, 75, 5), "-", seq(4, 79, 5)), "80+")
@@ -124,9 +126,9 @@ panel_a <- ggplot(a_long, aes(age_group, value)) +
 ## ------------------------------------------------------------- panel B ----
 outcomes_b <- c(admissions = "Extra hospital admissions (thousands)",
                 all_deaths = "Extra deaths (thousands)")
-rows_b <- c(supply = "Same number of\ndoses as 2020-22", order = "Under-50s ahead\nof 50-69s",
+rows_b <- c(supply = "Same number of\ndoses as 2020-22", order = "Ages 15-49 ahead\nof 50-69s",
             both = "Both changes")
-parts_b <- c(supply = "Same number of doses as 2020-22", order = "Under-50s ahead of 50-69s",
+parts_b <- c(supply = "Same number of doses as 2020-22", order = "Ages 15-49 ahead of 50-69s",
              extra = "Extra cost of doing both")
 pick <- function(effect, outcome) {
   x <- factorial[factorial$effect == effect & factorial$age_group == "all" &
@@ -193,7 +195,7 @@ panel_c <- ggplot(c_data, aes(mean, setting)) +
   scale_x_continuous(limits = c(-20, 34), breaks = c(-10, 0, 10, 20),
                      labels = function(x) sprintf("%+d%%", as.integer(x)) %>% sub("+0%", "0", ., fixed = TRUE)) +
   scale_y_discrete(expand = expansion(add = 0.5)) +
-  labs(x = "Change when under-50s are vaccinated ahead of 50-69s", y = NULL,
+  labs(x = "Change when ages 15-49 are vaccinated ahead of 50-69s", y = NULL,
        title = "C  The order matters most when doses are short: fewer infections, but more deaths",
        subtitle = "Same population and same number of doses; only the order changes. Points to the right of the line are worse.") +
   fig_theme +
@@ -214,7 +216,7 @@ panel_si <- ggplot(si, aes(age_group, mean / 1e3)) +
   geom_hline(yintercept = 0, linewidth = 0.4, colour = "grey45") +
   facet_grid(facet ~ supply, scales = "free_y") +
   labs(x = "Age group (years)", y = "Change (thousands)",
-       title = "Vaccinating under-50s ahead of 50-69s: who gains and who loses",
+       title = "Vaccinating ages 15-49 ahead of 50-69s: who gains and who loses",
        subtitle = "2047 population") +
   fig_theme +
   theme(panel.grid.major.x = element_blank(), axis.text.x = element_text(angle = 60, hjust = 1))

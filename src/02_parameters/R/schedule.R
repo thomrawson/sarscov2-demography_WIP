@@ -20,8 +20,12 @@
 ##   allocation - who receives them
 ##     observed      : keep the observed age-by-day pattern
 ##     jcvi          : JCVI queue, oldest first (Q1)
-##     younger_first : JCVI groups 1-4 and at-risk 16-64, then 40-49, 30-39,
-##                     18-29, then 65-69, 60-64, 55-59, 50-54 (Q2)
+##     younger_first : under-50s (ages 15-49) ahead of 50-69s (Q2). JCVI groups
+##                     1-4 and at-risk 16-64, then 40-49, 30-39, 15-29, then
+##                     65-69, 60-64, 55-59, 50-54, and ages 5-14 last
+##   Neither queue has a start date for children. jcvi reaches ages 10-14 earlier
+##   than the real rollout did; so does younger_first when doses are plentiful. In
+##   younger_first, ages 15-17 go with 18-29: the 15-19 band cannot separate them.
 ##
 ## Old vaccine_assumptions values map to:
 ##   baseline                           = observed      x observed
@@ -37,8 +41,15 @@ vaccine_allocation_options <- c("observed", "jcvi", "younger_first")
 ## Columns of sircovid::vaccine_priority_proportion(), in JCVI order:
 ##  1 care homes, 2 80+ and health workers, 3 75-79, 4 70-74 and CEV,
 ##  5 65-69, 6 at-risk 16-64, 7 60-64, 8 55-59, 9 50-54,
-## 10 40-49, 11 30-39, 12 18-29
-priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9)
+## 10 40-49, 11 30-39, 12 everyone else under 30 (ages 5-29 here)
+## younger_first splits ages 5-14 out of group 12, as a group 13 that goes last
+priority_order_younger_first <- c(1, 2, 3, 4, 6, 10, 11, 12, 5, 7, 8, 9, 13)
+split_children <- function(priority_population) {
+  children <- seq_along(priority_population[, 1]) <= 3 # 0-4, 5-9, 10-14
+  last <- ncol(priority_population)
+  cbind(priority_population * !(children & col(priority_population) == last),
+        priority_population[, last] * children)
+}
 
 
 ## Queue uptake ceilings (D-002): observed first-dose coverage by the end
@@ -260,11 +271,11 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   priority_population <-
     round(sircovid::vaccine_priority_proportion(uptake = uptake) *
             c(population_scenario, 0, 0))
-  stopifnot(ncol(priority_population) == length(priority_order_younger_first))
+  stopifnot(ncol(priority_population) == 12)
 
   if (allocation == "younger_first") {
     priority_population <-
-      priority_population[, priority_order_younger_first, drop = FALSE]
+      split_children(priority_population)[, priority_order_younger_first]
   }
 
   schedule <- sircovid::vaccine_schedule_future(

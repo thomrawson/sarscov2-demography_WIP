@@ -228,7 +228,7 @@ shapley_shares <- function(shapley) {
 }
 
 ## Module C in the 2047 population: supply (historic S1, scaled S2) x allocation
-## (JCVI queue Q1, younger adults first Q2). Paired differences; the interaction
+## (JCVI queue Q1, under-50s ahead of 50-69s Q2). Paired differences; the interaction
 ## is how much larger the effect of the order is under historic than scaled supply.
 module_c_factorial <- function(runs) {
   cells <- c(S1Q1 = "C1", S1Q2 = "C2", S2Q1 = "A2_central", S2Q2 = "C3")

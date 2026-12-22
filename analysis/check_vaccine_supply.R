@@ -11,8 +11,8 @@
 ##    handoff/vaccine_early_coverage.csv: scheduled first-dose coverage by age,
 ##    with the real rollout (A1) for reference
 ## 4. handoff/vaccine_under20_timing.csv: when the queue reaches ages 10-14 and
-##    15-19, against the real rollout. sircovid's last priority group is everyone
-##    aged 5-29 together, so the queue has no later start for under-18s
+##    15-19, against the real rollout. Neither queue has a later start for
+##    under-18s: oldest first, ages 5-29 go together, last
 ## "Unused" is supply that no willing, eligible person was left to take. Both
 ## tables are what is scheduled; the model gives very slightly more (0.4-0.9
 ## coverage points).
@@ -43,7 +43,11 @@ rebuild <- function(r, supply, allocation, population) {
 same <- function(x, y) isTRUE(all.equal(unname(x), unname(y), tolerance = 0, check.attributes = FALSE))
 
 ## 1. Existing scenarios
-stored <- intersect(list.files(runs_dir), registry$scenario_id)
+## The stored younger_first runs (C2, C3, C4) had ages 5-14 ahead of 50-69s; they are
+## superseded and left out until 10 is re-run (see check_younger_first_order.R)
+old_order <- registry$scenario_id[registry$vaccine_allocation == "younger_first"]
+if (task10 > "20261222-121544-61850bb6") old_order <- character(0)
+stored <- setdiff(intersect(list.files(runs_dir), registry$scenario_id), old_order)
 ok <- vapply(stored, function(id) {
   s <- registry[registry$scenario_id == id, ]
   b <- base_of(id)
