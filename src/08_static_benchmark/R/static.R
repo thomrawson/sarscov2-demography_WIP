@@ -4,9 +4,10 @@
 ## One scenario's counts as a matrix: one row per draw, one column per region x
 ## age group x period x outcome. Peaks are left out: they have no age-specific
 ## rate to standardise.
-read_counts <- function(id, dir) {
+## `label` is the scenario_id stored in the run's files (run_label in the registry).
+read_counts <- function(id, dir, label = id) {
   x <- readRDS(file.path(dir, "per_draw_summary.rds"))
-  if (!identical(unique(x$scenario_id), id)) {
+  if (!identical(unique(x$scenario_id), label)) {
     stop("runs/", id, " holds scenario ", paste(unique(x$scenario_id), collapse = ", "))
   }
   x <- x[x$region != "england" & x$age_group != "all", ]

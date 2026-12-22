@@ -11,6 +11,10 @@
 ## decomposition.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
+## run_label: the scenario_id stored in the files of a run made under another ID
+## (E3U reuses the runs made as E3); blank where it is the scenario's own
+run_label <- setNames(ifelse(is.na(scenarios$run_label), scenarios$scenario_id, scenarios$run_label),
+                      scenarios$scenario_id)
 ## Refuse runs on projected populations made before D-005, as in 07_contrasts
 seeding_cutoff <- "20261216-203000"
 used <- orderly1::orderly_run_info()$depends
@@ -60,7 +64,7 @@ population_of <- function(id) {
 pairs <- pairs[population_of(pairs$id) != population_of(pairs$ref), ]
 
 ids <- unique(c(pairs$id, pairs$ref))
-runs <- lapply(setNames(ids, ids), function(id) read_counts(id, file.path("runs", id)))
+runs <- lapply(setNames(ids, ids), function(id) read_counts(id, file.path("runs", id), run_label[[id]]))
 stopifnot(all(vapply(runs, function(s) nrow(s$draws), 1L) == param_iterations))
 
 benchmark <- do.call(rbind, lapply(seq_len(nrow(pairs)), function(i) {

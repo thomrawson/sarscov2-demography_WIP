@@ -20,6 +20,10 @@
 ## comparisons that are not in the registry (C2 vs C1) have both FALSE.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
+## run_label: the scenario_id stored in the files of a run made under another ID
+## (E3U reuses the runs made as E3); blank where it is the scenario's own
+run_label <- setNames(ifelse(is.na(scenarios$run_label), scenarios$scenario_id, scenarios$run_label),
+                      scenarios$scenario_id)
 ## Runs on projected populations made before D-005 used infection seeding from
 ## the 2020 population and are superseded: refuse them. The cut-off is on the
 ## 06 run's ID (a timestamp); no valid run was parsed before it.
@@ -46,7 +50,7 @@ if (nrow(superseded) > 0) {
 }
 
 runs <- lapply(setNames(scenarios$scenario_id, scenarios$scenario_id),
-               function(id) read_scenario(id, file.path("runs", id)))
+               function(id) read_scenario(id, file.path("runs", id), run_label[[id]]))
 stopifnot(all(vapply(runs, function(s) nrow(s$draws), 1L) == param_iterations))
 
 ## Contrasts to make; those whose reference was not run are listed and skipped

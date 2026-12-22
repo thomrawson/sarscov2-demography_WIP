@@ -12,6 +12,10 @@
 ## sum ("all_beds") has a mean but no interval, for the same reason.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
+## run_label: the scenario_id stored in the files of a run made under another ID
+## (E3U reuses the runs made as E3); blank where it is the scenario's own
+run_label <- setNames(ifelse(is.na(scenarios$run_label), scenarios$scenario_id, scenarios$run_label),
+                      scenarios$scenario_id)
 interventions <- read.csv("interventions.csv", stringsAsFactors = FALSE)
 interventions$date <- as.Date(interventions$date)
 ## Refuse runs on projected populations made before D-005, as in 07_contrasts
@@ -52,7 +56,7 @@ read_occupancy <- function(id) {
                      cri_lower = NA_real_, cri_upper = NA_real_)
   x <- rbind(x, both)
   cv <- readRDS(file.path("runs", id, "per_draw_coverage.rds"))
-  if (!identical(unique(cv$scenario_id), id)) stop("runs/", id, " holds another scenario")
+  if (!identical(unique(cv$scenario_id), run_label[[id]])) stop("runs/", id, " holds another scenario")
   population <- sum(cv$population[cv$region == "england" & cv$dose == 1 &
                                     cv$iteration == min(cv$iteration)])
   x[paste0(stats, "_per_100k")] <- x[stats] / population * 1e5

@@ -28,9 +28,11 @@ summarise_draws <- function(m, null = NULL) {
 
 ## One scenario's counts and peaks. Kept: England by age group, and every
 ## region for all ages together.
-read_scenario <- function(id, dir) {
+## `label` is the scenario_id stored in the run's files. It differs from `id` only
+## where a scenario reuses a run made under another ID (run_label in the registry).
+read_scenario <- function(id, dir, label = id) {
   x <- readRDS(file.path(dir, "per_draw_summary.rds"))
-  if (!identical(unique(x$scenario_id), id)) {
+  if (!identical(unique(x$scenario_id), label)) {
     stop("runs/", id, " holds scenario ", paste(unique(x$scenario_id), collapse = ", "))
   }
   x <- x[x$region == "england" | x$age_group == "all", ]
