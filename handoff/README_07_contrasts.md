@@ -4,7 +4,8 @@ File names end with the orderly ID of the task. Use the newest ID.
 
 | ID | Scenarios | Status |
 |---|---|---|
-| 20261220-163433-24869a0f (07); 08 20261220-164313-d873df10; 09 20261220-170133-0e0c1e3f; 10 20261220-170237-29a05526 | All 40 scenarios (10: 37): adds E2-E4 and the Shapley corners B6-B8 | CURRENT. Rows for the 28 earlier scenarios are identical to 20261218-090004 |
+| 20261222-121449-d8ce88fe (07); 08 20261222-121449-b4453614; 09 20261222-121447-cd31e717; 10 20261222-121544-61850bb6 | All 43 scenarios (10: 37): E2 with immunity from 50+, E3 on the deflated curve, and E3U (the earlier, undeflated E3 runs) | CURRENT. Every row not involving E2 or E3 is identical to 20261220. The decomposition, Shapley and Module C files are byte-identical and were not copied again: use the 20261220 ones |
+| 20261220-163433-24869a0f (07); 08 20261220-164313-d873df10; 09 20261220-170133-0e0c1e3f; 10 20261220-170237-29a05526 | All 40 scenarios (10: 37): adds E2-E4 and the Shapley corners B6-B8 | Replaced by 20261222: **its E2 rows (55+ boundary) are superseded, and its E3 rows are now E3U.** Its decomposition, Shapley and Module C files are still current. Rows for the 28 earlier scenarios are identical to 20261218-090004 |
 | **The 20261217 and earlier 07, 08 and 09 files below** | | Superseded: they predate the D-006 re-runs, which are in every file from 20261218-013327 on |
 | 20261217-144222-2310f075 (07) | All 20 ready scenarios (2,000 iterations, 7 regions, D-005 seeding); adds C2 vs C1 and the Module C factorial | Replaced by 20261220 |
 | 20261217-144600-f28e2f6a (08) | Static benchmark (B5), same 20 scenarios | Replaced by 20261220 |

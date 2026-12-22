@@ -1606,3 +1606,117 @@ bash BMRC_submit.sh "E2_2020,E2_2020_jcvi,E2_2047,E3_2020,E3_2020_jcvi,E3_2047"
 **6 x 02, 42 x 03, 6 x 04+06, 6 x 05**, confirmed by running the four wrappers' dry runs locally.
 Step-by-step instructions, the dry-run check, what to copy back and which runs are superseded are in
 `docs/BMRC_guide.md` section 9. E3U must not be re-run.
+
+## 2026-12-20 (sixth entry): Figure 4, supply versus allocation
+
+- **Commit:** none yet. New task `src/Fig04_Supply_Versus_Allocation`, run `20261220-213335-4adfe79c`, reading 07
+  `20261220-163433-24869a0f`. Nothing it uses is in the E2/E3 batch now on BMRC, and re-running 07
+  left every pre-existing row identical, so it will not need rebuilding beyond the 07 run ID.
+- **Panels.** A: the 2 x 2 in 2047, with the 2020 counterparts as open circles. B: the factorial
+  effects, supply first, with the 2020 order effect (C4 - B1) on the same axis, per Thom's steer.
+  C: final first-dose coverage by age, which the plan requires beside every Module C result.
+  D: the order effect by age group under each supply.
+- **The interaction is per draw**, as asked: 07 computes `(C2 - C1) - (C3 - A2_central)` on the
+  per-draw matrices and only then summarises, which is algebraically identical to
+  `(A2_central - C1) - (C3 - C2)`. The script asserts that the interaction equals the difference of
+  the two order effects to within 1%.
+- **Colour scheme**, consistent across the figure: the blue family is the allocation order and the
+  red family is supply, each a dark/light pair separable by lightness as well as hue; purple marks
+  the interaction, which belongs to neither dimension. The dataviz skill's validator is a node
+  script and node is not installed here, so these are taken from the Lancet palette already used in
+  Figs 1-3 rather than re-validated.
+
+### Numbers (England, whole period, 2,000 paired draws; handoff/fig4_values_20261220-213335-4adfe79c.csv)
+
+| Effect | Admissions (000s) | All deaths (000s) |
+|---|---|---|
+| Historic vs scaled supply, JCVI order | +143.4 (131.1-155.7) | +19.6 (17.1-22.3) |
+| Historic vs scaled supply, younger first | +223.4 (206.2-240.9) | +43.5 (38.7-48.4) |
+| Younger first vs JCVI, historic supply | +138.0 (121.9-154.8) | +29.8 (25.2-34.5) |
+| Younger first vs JCVI, scaled supply | +58.0 (43.8-70.9) | +5.9 (2.7-9.2) |
+| Younger first vs JCVI, 2020 population | +35.6 (26.1-45.1) | +2.6 (0.6-4.6) |
+| Interaction | +80.0 (62.5-97.6) | +23.9 (19.4-28.4) |
+
+- **Three findings for the Results.** (1) Supply is the larger lever: holding supply at its historic
+  absolute level costs more than changing the order does, under either order. (2) The cost of the
+  order depends on supply, and the interaction is as large as the whole order effect under scaled
+  supply. (3) The same change of order costs about twice as much per head in 2047 as in 2020
+  (9.2 against 4.6 deaths per 100,000), so ageing changes the answer, not just the magnitude.
+- **The better order differs by outcome**, as the plan anticipated: younger adults first averts
+  9.0 million infections under historic supply while adding 138,000 admissions and 29,800 deaths.
+  Any sentence about prioritisation has to name the outcome.
+- **Mechanism, panels C and D.** Under historic supply the queue runs out: C1 leaves 5-29-year-olds
+  at 0.02-20% first-dose coverage, and C2 leaves 50-64-year-olds at 27-35%. The order effect lands
+  almost entirely on ages 50-69 (+80,900 admissions at 60-64 under historic supply) and is negative
+  at 80+ (-25,500), who are vaccinated early under both orders and benefit from lower transmission.
+  I checked both panels against the underlying tables before trusting the plot: the collapses are
+  real, not a plotting artefact.
+- **Correction to an earlier message to Thom, for the record.** I first reported this factorial with
+  the effect rows mislabelled (reading the alphabetically sorted output as if it were in my own
+  order) and an interaction figure I had computed by hand rather than read. Nothing was committed or
+  acted on. The table above is read directly from 07 and verified against fig4_values.csv.
+- **Caption.** A proposed caption is at the top of `script.R` with every number in brackets; all of
+  them were checked against fig4_values.csv after the final render.
+
+## 2026-12-22: six E2/E3 re-runs in (D-010 amendments 2 and 3): checks and results
+
+- **Commit:** none yet. Numbers computed in scratch from the 06 files; 07-10 have NOT been re-run, so recheck against
+  07 before quoting. The same script reproduces 07 `20261220-163433-24869a0f` for the earlier E2, E3 and E4 runs.
+- **06 runs** (20261221-): E2_2020 000538-55a87ff5, E2_2020_jcvi 000538-5a8c4c1f, E2_2047 000538-55f5d1ef,
+  E3_2020 000540-fb16c5d0, E3_2020_jcvi 000540-1c4d7b66, E3_2047 000541-163be1db. All built from 111799c.
+- **Superseded:** the 55+ E2 runs, 06 20261220-132213-02f67981, -02b08eb5, -03034309. Still in `draft/`, not deleted.
+
+### Checks (all passed)
+- Parameters match the registry; 2,000 draws, 1,000 posterior rows, no missing or duplicated values; periods, regions and
+  ages sum exactly; same draws as A1.
+- Draw 1 equals the local dev run in all 440 cells for E2_2020, E2_2047, E3_2020 and E3_2047 (the `_jcvi` pair has no dev run).
+- Rt at the first three saved dates equals the covid_fit run's (1.0000) for all four 2020 runs. E3 leaves infections unchanged (1.00).
+- E3's realised admissions per infection match the built multipliers (within 0.03 by age); total 2020 admissions 1.01 x A1.
+
+### Same-rule ageing ratios, England, whole period (handoff/ModuleE_rerun_ageing_ratios_20261221.csv)
+| Profile | admissions | all deaths | excess deaths | admissions vs COVID, paired | deaths vs COVID, paired |
+|---|---|---|---|---|---|
+| COVID | 1.47 (1.41-1.54) | 1.64 (1.51-1.77) | 99.2k | - | - |
+| E2, 50+ (was 55+) | 1.39 (1.36-1.42) (was 1.38) | 1.55 (1.47-1.64) (was 1.52) | 8.0k (was 8.5k) | 0.94 (0.90-0.99) | 0.95 (0.86-1.04) |
+| E3, deflated | 1.37 (1.31-1.43) | 1.58 (1.46-1.71) | 69.0k | 0.93 (0.88-0.98) | 0.97 (0.88-1.06) |
+| E3U, undeflated | 1.33 (1.27-1.38) | 1.57 (1.44-1.70) | 56.5k | 0.90 (0.85-0.95) | 0.96 (0.87-1.05) |
+| E4, unchanged | 1.46 (1.40-1.52) | 1.62 (1.51-1.73) | 49.5k | 0.99 (0.93-1.05) | 0.99 (0.89-1.09) |
+
+- Dynamic share (ratio of means): admissions E2 57%, E3 33%, COVID 23%; deaths E2 12%, E3 9%, COVID 7%, all three deaths
+  intervals including 0.
+- **E2:** moving to 50+ did not dampen the ageing effect further, as amendment 2 expected: E2 50+/55+ is 1.01 (0.98-1.04)
+  for admissions and 1.02 (0.94-1.10) for deaths. The boundary does not matter to the result.
+- **E3:** 71% of the admissions gap to COVID survives deflation, as the desk calculation gave (72%). It is below COVID in
+  1,991 of 2,000 draws, not in all of them as the desk calculation had it.
+- 2020 all deaths against A1: E2 0.09, E3 0.77 (E3U 0.64 against B1). E3's admissions by period: 0.88, 1.34, 1.09.
+- E2 relative attack rates, England 2020: 5-14 3.19 (2009: 2.63), 45-64 0.22 (0.57), 65+ 0.04 (0.07).
+
+### For the planning chat: statements in writing_notes.md to update
+1. "Deaths rise 52-64% under every profile" is now 55-64% (E3U is inside that range). The 12-fold range in excess stands.
+2. "The only thing that dampens the effect is prior immunity in older adults" is not supported. E3 lowers the admissions
+   ratio as much as E2 (E2/E3 1.01, 0.97-1.06), and for deaths no profile is distinguishable from COVID.
+3. E2/E4 for admissions is now 0.952 (0.908-0.998), so "older-adult immunity, not child susceptibility" is borderline.
+   For deaths it is 0.96 (0.88-1.05).
+4. E2's 45-64 relative attack rate is 0.22, not 0.28.
+5. "Dampens" holds for cumulative admissions, not for peaks: E2's peak general-bed ratio is 1.68 (1.47-1.94) against COVID's 1.42
+   (1.14-1.76), although the paired comparison includes 1 (1.20, 0.92-1.54).
+
+- **Unaffected:** the headline, decomposition, Module C and Figs 1-4 use no E2 or E3 run. Fig. 5 is not built yet.
+- **Blocker for 07-09, correcting the 2026-12-20 (fifth entry) statement that E3U is "already wired":** the E3U rows point at runs
+  whose files hold scenario_id `E3_*`, and 07, 08 and 09 stop when the label differs from the ID. Needs a small code change; not made.
+- **Next, needs agreement:** that fix, then regenerate the 07-10 configs and re-run all four.
+
+## 2026-12-22 (later): run_label alias for E3U; 07-10 re-run over all 43 scenarios
+
+- **Commit:** none yet. Clears the blocker in the previous entry. The Module E numbers there can now be cited to this 07 run:
+  all 60 England whole-period ratios and excesses (total counts and peaks) match it exactly.
+- **Runs:** 07 `20261222-121449-d8ce88fe`, 08 `20261222-121449-b4453614`, 09 `20261222-121447-cd31e717` (43 scenarios each), 10 `20261222-121544-61850bb6` (37).
+- **Code:** new column `run_label` in `scenarios.csv`: the scenario_id stored in the files of a run made under another ID.
+  Filled only for the three E3U rows (`E3_*`), blank elsewhere. 07, 08 and 09 compare the files with it; a mismatch
+  without an alias still stops. No other registry column changed. Configs regenerated.
+- **Regression against the 20261220 runs:** every row not involving E2 or E3 is identical in all four tasks; decomposition, Shapley,
+  shares and Module C tables are byte-identical; E3U's scenario values, and its same-rule contrasts, equal the old E3's.
+- **10 leaves out** E2_2020_jcvi, E3_2020_jcvi, E3U_2020_jcvi and E4_2020_jcvi (02 runs not copied from BMRC; B1's row applies) and
+  the two no-vaccination runs. E2, E3 and E3U schedules equal A1's and A2_central's.
+- **Outputs:** `handoff/07_*`, `08_*`, `09_*`, `10_*` with the IDs above; `README_07_contrasts.md` says which are current.
+- **Next:** Figs 2-4 need no rebuild for results (their inputs are unchanged). Fig. 5 can now be built.
