@@ -560,3 +560,796 @@ as sensitivity: the same-rule pair (D1_2047, D1_2020_jcvi) is sufficient, 14 job
   demonstration of the copying artefact being fixed (R1.7, R3.3).
 - Note in the Discussion that modelling a pandemic under contemporary contact intensity would
   require re-fitting transmission, and is a separate study.
+
+## D-008 amendment: within-band allocation is the empirical age mix, not population share (2026-12-17, approved)
+ 
+**Why this amendment exists.** D-008 decision 3 specifies that each aggregate contact is split
+across ages in its band "in the proportions observed among the exact-age contacts of that band".
+The task message sent to Claude Code instead said to split by each single year's share of the band
+population. That was an error in the task message, not in D-008. Claude Code built the
+population-share version, spotted the conflict and stopped before submitting to BMRC. D-008
+decision 3 stands unchanged; the population-share build is to be replaced.
+ 
+**The two builds.** Per-capita contact rate relative to POLYMOD, England:
+ 
+| Within-band allocation | 70-74 | 75-79 | 80+ | 75-79 -> 80+ step |
+|---|---|---|---|---|
+| Empirical age mix (D-008, adopted) | 1.25 | 1.31 | 1.09 | -19.8% |
+| Population share (rejected) | 1.27 | 1.36 | 1.17 | -14.2% |
+ 
+**Reasons for the empirical mix.**
+1. Allocating in proportion to population makes the per-capita rate flat across the band by
+   construction (contacts proportional to N, so contacts/N constant). The aggregate band is 65-91,
+   spanning 65-69, 70-74, 75-79 and 80+, and a large share of all contacts are aggregate. The
+   build would therefore assume equal per-capita contact from 65 to 91 — POLYMOD's copied-down
+   70+ artefact over a wider age range, which is the assumption D1 exists to remove and which
+   R1.7 asks us to fix.
+2. The contact's exact age is missing data. The defensible imputation is the observed conditional
+   distribution of that variable within its band, not a population marginal that is not a
+   distribution of contacts at all.
+3. Aggregate reports are mass contacts at "other places", i.e. strangers. The oldest ages, and
+   care-home residents in particular, are present there at well below their population share, so
+   population weighting over-allocates aggregate contacts to them. The empirical mix errs in the
+   same direction as that selection; population weighting errs against it.
+4. Consistency with decision 2: C leads *because* it is the conservative ordering. Population
+   weighting raises 80+ contact and so enlarges the ageing effect. Preferring it while citing
+   conservatism as the reason for C over A would be incoherent.
+ 
+**No extra runs.** The population-share 80+ row (1.169) lies between empirical C (1.093) and
+treatment A (1.484), much nearer C, and the A sensitivity already brackets it by a wide margin
+(dev-config all-deaths ageing ratio 3.64 under C against 5.09 under A). The referee response
+should state that both within-band allocations were tested and both fall inside the range spanned
+by the reported sensitivity. Keep the numbers above for that purpose.
+ 
+**Open question for Claude Code.** Whether the empirical mix is estimated globally or conditional
+on participant age. Contact is strongly age-assortative, so a single global mix flattens
+assortativity in the aggregate portion — a different distortion in the other dimension of the
+matrix. Report which was built, and if global, say what conditioning on the participant's reported
+band would cost in sample size before changing it.
+ 
+**Flag raised by the dev-config results, not yet a decision.** `handoff/D1_dev_config_south_west_20_draws.csv`
+gives the all-deaths ageing ratio as 1.77 under POLYMOD and 3.64 under Reconnect C
+(non-overlapping intervals: 1.42-2.28 against 2.71-4.48), with the attack-rate table showing a
+flat ageing multiplier by age under POLYMOD (1.13-1.49) against a steeply rising one under
+Reconnect (2.04-2.17 at 60+). Reconnect C roughly doubles the estimated effect of ageing. If that
+holds at 2,000 iterations across all regions, D1 is not a sensitivity in the ordinary sense and
+the manuscript cannot present it as one. Needs a decision, and Pablo and Melinda should see it.
+## D-009 Normalise the Reconnect matrix on the model's reproduction number; matrix built on the scenario population (2026-12-18, approved)
+
+**Two corrections to the D1 implementation, both found by Claude Code's own audit of commit f406fef.**
+
+**1. The contact matrix is built on the scenario's population, not pinned to 2020.** f406fef
+asserted that sircovid always builds the POLYMOD matrix from the 2020 population and pinned the
+Reconnect matrix to 2020 to match. That is wrong: in a fresh R process, which is every BMRC job,
+the cache is empty and sircovid builds from whatever population it is handed, and `transform.R`
+hands it the scenario population. As committed, D1_2047 against D1_2020_jcvi would have differed
+from the POLYMOD contrast in two ways at once — Reconnect instead of POLYMOD, and a matrix frozen
+at 2020 instead of reprojected onto the scenario population. f406fef is reverted; the earlier code
+was correct and matches the submitted runs. The test that passed it was itself caught by the rule 5
+cache trap: running several scenarios in one process, it compared the hook against a cached 2020
+matrix rather than against what a production job builds. Every D1 test from here uses one R process
+per scenario, not `clear_cache()`.
+
+Reprojection moves individual matrix cells by about 35% but the dominant eigenvalue by only 0.75%:
+it is mostly a redistribution between cells, so structure changes materially while overall
+transmissibility barely does.
+
+**2. Normalise on the model's own reproduction number, not the contact-matrix eigenvalue.** With
+the contact eigenvalue matched exactly, the model's R in 2020 was still 4.1% below POLYMOD under
+treatment C and 2.7% above under A. The model weights transmission by age — children transmit about
+40% less than adults — so the next-generation matrix is not the contact matrix, and two matrices
+with the same contact eigenvalue but different child shares give different R. Reconnect C puts
+relatively more contact in children, hence the shortfall, and that shortfall is why 2020 deaths
+came out at 0.89 of the POLYMOD run.
+
+D-008 decision 4 justifies normalising for one stated purpose: to protect the validated 2020 replay,
+because beta(t) was fitted with POLYMOD contacts. A normalisation leaving R 4% out does not serve
+that purpose. R is linear in the matrix, so a single scalar matches it exactly.
+
+Conditions on the scalar:
+- Computed once on the 2020 population and held fixed across every scenario. It is never
+  recomputed per scenario: the effect of ageing on R is part of the estimand, and renormalising in
+  2047 would scale it away.
+- Both scalars reported in the SI. The matrix is scaled to hold the model's R0 fixed, which leaves
+  its contact eigenvalue about 4% above POLYMOD's. Matching the contact eigenvalue is the
+  conventional choice, so declining it has to be explained rather than discovered.
+
+Rejected alternative: keep contact-eigenvalue normalisation and report the 4% R shift as a
+limitation. 4% in R is roughly 11% in deaths, which is not compatible with claiming a validated
+replay.
+
+## D-008 amendment 2: rebuilt D1 results; the escalation flag is struck (2026-12-18, approved)
+
+**The flag at the end of the D-008 amendment is withdrawn.** It reported that Reconnect C roughly
+doubled the ageing effect (all-deaths ratio 3.64 against POLYMOD's 1.77) and said Pablo and Melinda
+should see it. Those figures came from runs built two different ways, per D-009 correction 1, and
+are void. Nothing in that paragraph survives; do not quote 3.64 or 5.09 again anywhere.
+
+**Rebuilt dev-configuration results** (south_west, 20 shared draws, both arms built identically,
+model-R normalisation). Same-rule ageing ratios, 2047 against 2020:
+
+| Contact data | admissions | hospital deaths | all deaths |
+|---|---|---|---|
+| POLYMOD (A2_central / B1) | 1.65 (1.46-1.89) | 1.71 (1.40-2.17) | 1.77 (1.42-2.28) |
+| Reconnect C | 1.46 (1.35-1.62) | 1.54 (1.32-1.83) | 1.59 (1.29-1.87) |
+| Reconnect A | 1.59 (1.46-1.83) | 1.70 (1.42-2.17) | 1.75 (1.43-2.30) |
+
+D1 is a mild sensitivity, as the plan originally assumed. Correcting POLYMOD's extrapolation
+*reduces* the estimated ageing effect by about 10% under C and leaves it effectively unchanged
+under A, with intervals overlapping the headline heavily.
+
+**Decision 2's ordering survives but its rhetoric does not.** C still gives a smaller ageing effect
+than A, so C-before-A stands. But decision 2 called A the "if anything, larger" sensitivity and said
+a referee preferring the survey authors' approach "only strengthens the result". Both C and A now
+sit at or below the POLYMOD headline, so A merely matches it rather than exceeding it. Do not write
+the strengthens-the-result sentence into the response to referees.
+
+**2020 replay is preserved for deaths, not for admissions or infections.** Reconnect C against the
+POLYMOD run in 2020: all deaths 1.02, hospital deaths 1.04, admissions 1.11, infections 1.12. One
+scalar cannot match more than one quantity, and D-009 chose R and therefore deaths. The phrase
+"validated replay" belongs to the POLYMOD arm only; the D1 arm is an R-matched counterfactual whose
+admissions sit about 11% above the fitted baseline, reflecting the higher contemporary contact at
+70-79. This must be stated, because a referee comparing replay figures will see it.
+
+**Mechanism, and it is the artefact being corrected.** The reduction does not come through R:
+ageing raises R by 0.77% under POLYMOD and 0.04% under Reconnect C. It comes through the age
+distribution of infection. The 2047/2020 infection multiplier under Reconnect falls below 1 at the
+top — 0.95 at 75-79 and 0.88 at 80+ — against POLYMOD's 1.15 and 1.19. Reconnect's per-capita
+contact drops steeply above 80, so as the population ages the oldest become a larger share while
+staying weakly connected, and infection per head among them falls. POLYMOD's copied-down 70+ rate
+keeps them as connected as 70-74, so infection per head rises. The extrapolation artefact therefore
+has a predictable direction: it overstates how much infection reaches the oldest in an older
+population. That is a finding for R1.7 and R3.3, not merely a sensitivity.
+
+**The open question is answered: the within-band mix is global, not conditional on participant age.**
+Conditioning would rest on tens of contacts in the older cells (handoff/D1_within_band_weights.csv).
+The reason is sound, but the choice has a direction that must be disclosed: the global mix is
+estimated 65% from the 65+ contacts of participants aged 50 and over (2,819 of 4,338), while 74% of
+the aggregate contacts it is applied to come from participants under 50 (7,772 of 10,529). Contact
+is age-assortative, so older participants' 65+ contacts skew older within 65-91, and the global mix
+is therefore expected to over-allocate younger participants' aggregate contacts toward the oldest
+ages. That bias pushes Reconnect's ageing effect up, i.e. toward POLYMOD, so the present build
+understates the gap rather than exaggerating it. Required before this is cited: a static comparison
+of the mix estimated from under-50 participants against that from 50+ participants, to size the
+bias. No model runs needed.
+
+**Outstanding before production.** D1 is not yet in `run.R` or the figure tasks, and the matrix is
+not yet saved as an SI figure (R1.7 asks to see it). Separately, the Fig3 and Fig6 configs still
+query the retired `vaccine_assumptions` parameter; per the 02/03 `latest(parameter:...)` contract
+they will either fail or silently match the wrong 02 run, so they must be fixed before any figure
+is regenerated.
+
+## D-010 Module E: E2 is a susceptibility scenario, E3 carries the admission gradient only (2026-12-18, approved)
+
+Supersedes the Module E rows of `docs/revision_plan.md`, which have been corrected in the master
+plan doc on claude.ai to match this entry.
+
+**1. E2 is redefined from a severity scenario to a susceptibility scenario.** The plan distinguished
+E2 ("2009-like: relatively higher in children and younger adults") from E3 (U-shaped). That
+distinction does not survive the England evidence: Presanis et al. 2011 find the 2009 case-severity
+ratios are U-shaped, which is E3's shape. What marked 2009 out was who was infected — an infection
+attack rate of 29.5% in 5-14-year-olds against 0.8% in the over-65s, from pre-existing immunity in
+older people. That is susceptibility, not severity. E2 is therefore implemented as POLYMOD rows
+scaled by relative susceptibility (1.96 for the young, 0.17 for older adults; Cauchemez et al. 2009,
+doi 10.1056/NEJMoa0905498), renormalised so the model's 2020 R is unchanged. The severity option
+`flu_2009` is retired.
+
+Both values verified against the source: Cauchemez reports relative susceptibility 1.96 (95% CrI
+1.05-3.78) for household contacts aged 18 or younger against those 19-50, and 0.17 (0.02-0.92) for
+contacts older than 50, with infectivity not varying by age. Applying susceptibility only, and not
+infectivity, is faithful to that source.
+
+**2. E2 and E4 are split.** E4 applies the child elevation without the over-50 reduction, so the two
+together separate "children are more susceptible" from "older people are already immune". Reported
+as two scenarios, not one.
+
+**3. E3 imposes the admission gradient alone.** The published influenza admission and death curves
+cannot both be imposed in this model. Influenza mortality is more concentrated in the oldest ages
+than COVID's; relative to the admission curve the Dutch case-fatality curve is 2.75 times as skewed
+at 80+, and because every death here flows from a severe case, imposing both needs a
+death-given-severe multiplier of 2.75 at 80+, which puts p_G_D at 1.92 — impossible for a
+probability. E3 therefore imposes the admission gradient and lets deaths follow through the fitted
+pathway.
+
+**4. The earlier static finding is withdrawn.** An earlier note said influenza-like severity leaves
+the ageing effect on deaths unchanged or slightly higher, from a static reweighting giving 1.78
+against COVID's 1.68. That used the Dutch death curve, which point 3 shows is not implementable.
+Do not quote 1.78. In the dev configuration E3's deaths ratio is indistinguishable from COVID's.
+
+### Review findings from the planning chat, to resolve before production
+
+Verified independently: the total-admissions normalisation is exact (reweighted A1 2020 admissions
+480,341 against 480,343 baseline, ratio 1.0000); the E3 multiplier is exactly proportional to
+`flu_admission_rate / covid_admissions_per_infection` (implied constant 3.4721e-4 to 3.4726e-4
+across all 17 groups); and both Cauchemez values and the Presanis attack rates match their sources.
+Four problems follow from that proportionality, and two from the age bands.
+
+**(a) E3's gradient is a population-burden gradient, not a severity gradient.** Because the
+multiplier is proportional to the Matias rate divided by the model's own admissions per infection,
+E3's realised admissions per infection comes out proportional to the Matias rate itself — and that
+rate is per 100,000 *population*, which is attack rate multiplied by per-infection risk. Influenza
+attack rates are much higher in children, so E3 attributes influenza's attack-rate gradient to
+severity. This is the same conflation that justified redefining E2, arriving through the
+denominator. E3 remains a well-defined model experiment — the gradient of severity by age is
+genuinely what changes in the model — but it must not be described as "influenza severity", and the
+SI must say the target curve embeds both ingredients. If an England age-specific seasonal influenza
+attack rate can be sourced (Flu Watch is the obvious candidate), deflating the Matias rates by it
+would give a cleaner severity curve; if not, the scenario stands with the description corrected.
+
+**(b) E3 removes the severity step at the top of the age range.** Matias' top band is 75+, so
+75-79 and 80+ both take 252 per 100,000 and E3's realised admissions per infection is identical in
+the two (0.0875 against COVID's 0.0945 and 0.1892 — a 2x step under COVID, none under E3). Since
+almost all of the 2047 population growth is in those groups, flattening severity there must reduce
+the ageing effect on admissions mechanically, and E3's 1.34 against COVID's 1.53 is the one result
+that separates. Required before that result is quoted: because severity overrides do not change
+transmission, this is a desk calculation — reweight the existing per-draw infections with a variant
+of E3 that preserves COVID's 75-79 to 80+ step and report how much of the 1.34 survives. A paper
+whose central argument is that coarse top age bands create artefacts cannot rest a finding on a
+severity curve with a flat 75+ band without saying so.
+
+**(c) E2's age boundaries do not match Cauchemez's, which `contacts.R` documents.** Cauchemez's
+groups are 18 and under, and older than 50; E2 applies 1.96 to 0-19 and 0.17 to 55+, leaving 50-54
+at the adult reference although four of that band's five years are over 50. Both choices are stated
+in the code comments, so this is a choice to report rather than an error, but the 50-54 one
+under-applies the older-age immunity that is E2's whole point and belongs in the SI alongside the
+values. One small correction to the comment: it says 15-19 is assigned to the 18-or-under band on
+"3 of its 5 years", where ages 15 to 18 make it 4 of 5.
+
+**(d) E2 has not been validated against what it is meant to reproduce.** The susceptibility is
+correctly applied to ROW i of the transmission matrix, which is the rate at which group i acquires
+infection, and `contacts.R` states that rationale explicitly; an earlier version of this entry
+questioned the dimension and was wrong. What is still missing is face validity. E2's entire
+justification is 2009's infection pattern, so the check that matters is the realised attack rate by
+age: does it move toward 29.5% in school-age children and near-zero in the over-65s? The dev run
+already exists, so this is a table, not a new run.
+
+**(e) The susceptibility values are point estimates with very wide credible intervals** (1.05-3.78
+and 0.02-0.92, the latter spanning almost no reduction to near-total). E2 and E4 are illustrative
+scenarios, not estimates, and the SI must say so.
+
+**(g) Two misleading names in `contacts.R`.** The function `ngm_eigenvalue()` computes
+`eigen(population * m)`, which is the population-weighted contact eigenvalue and not the
+next-generation matrix: the NGM is `diag(w * N) %*% m`, and the real normalisation in `transform.R`
+uses that. Its result is then stored as `scale_contact_eigenvalue`, which is retained for reporting
+only and no longer applied. So one name overstates what it computes and the other understates it.
+Rename both. The f406fef episode came from a comment that asserted something the code did not do,
+and this is the same failure mode waiting to happen.
+
+**(f) Citation precision.** The explicit "u-shaped" characterisation of the 2009 case-severity
+risks appears in Presanis et al. 2014 (Ann Appl Stat, doi 10.1214/14-AOAS775), currently listed as
+consulted-but-unused. Check which paper the SI should cite for that statement before it is written.
+
+**Framing that follows.** The defensible claim for ED.1 and R3.6 is about the model, not about
+influenza: changing the age gradient of severity moves the ageing effect, while changing the age
+gradient of susceptibility barely does. That claim is robust to how E3's particular curve was
+derived, and it is the sharper answer. Do not claim that an influenza-like pathogen would show a
+smaller ageing effect until (a) and (b) are resolved.
+
+## D-008 amendment 3: production D1 results; the contact-data range is a main result with its own figure (2026-12-18, approved)
+
+**Supersedes the dev-configuration figures in D-008 amendment 2 and in handoff/README_D1_contacts.md.**
+Those were 20 draws in one region. The production run is 2,000 draws across all seven regions and
+England (06 runs 20261218-075913/14; 07 20261218-090004-ca65c506).
+
+**Corrected numbers.** Same-rule ageing ratios, England, total period:
+
+| Contact data | admissions | all deaths | excess deaths |
+|---|---|---|---|
+| POLYMOD (A2_central) | 1.47 (1.41-1.54) | 1.64 (1.51-1.77) | 99,200 |
+| Reconnect C (D1_2047) | 1.33 (1.28-1.37) | 1.41 (1.32-1.51) | 64,200 |
+| Reconnect A (D1A_2047) | 1.44 (1.39-1.48) | 1.57 (1.49-1.66) | 78,300 |
+
+Paired against POLYMOD, Reconnect C gives all deaths x0.86 (0.78-0.95) and admissions x0.90
+(0.85-0.95), in the same direction in all seven regions and all three periods. A is not
+distinguishable from POLYMOD (x0.96, 0.87-1.05). C and A differ from each other (x0.90, 0.83-0.98).
+Mechanism, 80+ infections per person 2047 against 2020: POLYMOD 1.05, C 0.84, A 0.99; excess deaths
+at 80+ 78,700, 48,100 and 78,300.
+
+**The characterisation "a mild sensitivity, about a 10% reduction" is withdrawn.** At production
+scale Reconnect C removes about a third of the excess deaths. The ratio shift looks modest because
+the paper's quantity is the excess, which is (ratio - 1): 0.64 against 0.41.
+
+**Corrected 2020 replay.** R-matching holds the total but not the time course. D1_2020 against A1,
+all deaths: total 1.00 (0.93-1.08), but pre-Delta 0.96, Delta 1.23 (1.14-1.31), Omicron 1.12
+(1.04-1.19); peak ICU 0.74 (0.57-0.97); admissions 1.06; infections 1.08. D1A_2020_jcvi against B1,
+all deaths 1.11 (1.03-1.20). The earlier claim that the replay is "preserved for deaths" holds only
+for the period total and must be stated that way.
+
+**Decision: POLYMOD stays the primary estimate, and the contact-data range is reported openly as a
+main result with its own figure.** Not a supplementary sensitivity.
+
+- POLYMOD remains primary because beta(t) was fitted with POLYMOD contacts, so it is the internally
+  consistent arm and the only one that reproduces the observed epidemic's time course.
+- The range is stated in the abstract: ageing raises deaths by 41-64% depending on which contact
+  survey is used. It appears in the Results in its own right, not only as a robustness note.
+- It gets a figure (the robustness forest plot already planned as Fig. 5): one row per assumption
+  set, point and 95% interval on the ageing ratio for all deaths, the primary estimate marked, and
+  a column of excess deaths beside each row so both metrics are visible at once. Reconnect C and A
+  both appear as separate rows, because they differ from each other.
+- Framed as a finding, not a caveat: POLYMOD's copied-down 70+ contact rate overstates how much
+  infection reaches the oldest in an older population, and the size of that overstatement is itself
+  worth reporting. This is the substantive answer to R1.7 and R3.3.
+
+**Metric discipline.** The shift reads as modest in ratios and large in excess deaths. Both are
+reported together everywhere the comparison appears, in the abstract, the figure and the text. The
+choice of metric must never be what makes the inconvenient number look small.
+
+**Consequence for the within-band placement.** Because C and A are distinguishable, how the
+aggregate contacts are placed is now a front-page methodological choice, not an SI detail. The
+two-group conditional mix and its rationale (D-008 amendment, D-008 amendment 2) belong in the
+Methods, with the global-mix and population-share variants named as tested alternatives.
+
+## D-008 amendment 4: the within-band mix is two-group conditional (2026-12-18, approved)
+
+Recorded late. D-008 amendment 2 answered the open question with "the mix is global, not conditional
+on participant age", which was true when written. It was then changed: Claude Code measured the two
+sub-mixes, the planning chat recommended the conditional version, Thom approved it, and commit
+582a3f8 implemented it. No decision entry was written at the time, so amendment 2 has been the
+standing record since and is wrong on this point. The implemented behaviour is the two-group
+conditional mix.
+
+**What is built.** The within-band age mix is estimated separately for participants under 50 and
+participants aged 50 or over, and each group's aggregate contacts are split by its own mix. Counts
+behind the two groups: 1,519 and 2,819 individually reported contacts aged 65+. Finer conditioning
+remains rejected as too thin.
+
+**Why.** The global mix was estimated 65% from the 65+ contacts of participants aged 50 and over
+(2,819 of 4,338) while being applied to aggregate contacts that are 74% from participants under 50
+(7,772 of 10,529). Contact is age-assortative, so the global mix over-allocated younger
+participants' aggregate contacts to the oldest ages. The 80+ share of the band differs by about half
+in relative terms between the two sub-mixes (0.155 against 0.234). The change is small in the matrix
+(R-matched 80+ rate 1.130 to 1.087 of POLYMOD; scalar 1.3328 to 1.3259) and moves the result away
+from POLYMOD, so adopting it costs us something, which is the strongest argument for it.
+
+**For the write-up.** The global mix and the population-share allocation are both named as tested
+alternatives. Because C and A are distinguishable at production scale (D-008 amendment 3), this
+belongs in the Methods rather than the SI.
+
+## D-010 amendment: three of the planning chat's five review items resolved against it (2026-12-18, approved)
+
+Claude Code worked through the review findings in D-010. Three outcomes correct the record. The
+answers are in docs/progress_log.md under "Answers to the planning chat's review of the same day".
+
+**Finding (b), the flat 75+ band, is withdrawn.** D-010 predicted that E3's flat 75-79/80+ severity
+would mechanically damp the ageing effect on admissions and might account for the one result that
+separates from COVID, and told nobody to quote that result until it was sized. It was sized, by
+reweighting the England production per-draw infections, and the prediction was wrong. Admissions
+ageing ratio: COVID 1.438, E3 as built 1.279, E3 with the 75+ band un-flattened to COVID's own
+within-band ratio 1.293, E3 with every band un-flattened 1.291. **91% of the gap survives
+un-flattening the top band and 92% survives un-flattening all of them**, so E3's separating result
+is not an artefact of the coarse top band and its specification stands. The result may be quoted.
+The flat band is still disclosed in the SI, but as a limitation rather than an explanation.
+
+Note on the reason, not the result: the committed log, README and code comment explain the 91% by
+saying 75+ holds few infections (3.1% in 2020, 4.5% in 2047). That is true but is not the
+explanation, because 75+ holds 37.5% of COVID admissions and 21.9% of E3's. The gap comes from the
+between-band contrast and, above all, from the child end: E3 puts 34.9% of 2020 admissions in the
+under-20s against COVID's 4.5%, and infections in the under-15s barely grow by 2047. The wrong
+reason needs correcting wherever it is committed.
+
+**Finding (f), the U-shape citation, is withdrawn.** The "clear U shape" wording was verified
+verbatim in Presanis et al. 2011 (doi 10.1136/bmj.d5408). The citation as originally written stands
+and 2011 is the paper to cite. D-010's claim that the wording belonged to the 2014 paper was wrong.
+
+**Finding (c) applies to `contacts.R` only.** Ages 15 to 18 are 4 of the 15-19 group's 5 years, now
+corrected there. The separate "3 of 5" in `severity_profiles.R` is correct and must be left alone:
+Matias' band is 5-17, not 18 and under. Do not propagate the correction.
+
+**Findings (a), (d), (e) and (g) stand and are actioned.** E3 is no longer described as "influenza
+severity" anywhere in the code or `scenarios.csv`, and `severity_profiles.R` now states that the
+realised admissions per infection is proportional to a per-100,000-population rate and so embeds
+influenza's attack-rate gradient. `ngm_eigenvalue()` is renamed `unweighted_contact_eigenvalue()`
+and `scale_contact_eigenvalue` to `scale_unweighted_contact`, with a regression confirming identical
+values in all seven regions. E2 face validity is measured (below).
+
+**Flu Watch deflation is an open question again, not closed.** The committed text says age-specific
+influenza infection rates could not be sourced to deflate the Matias curve, because Flu Watch
+publishes them only in a figure. That was written after reading the main paper only; the
+supplementary appendix tabulates seroconversion rates by age in Tables S4 and S5. The committed
+statement in `severity_profiles.R`, the README and the log is therefore wrong and must be corrected
+whatever is decided. Whether to deflate E3's curve is now a live choice, and it matters more than
+it did: the child end is where the conflation bites, and deflating could shrink E3's effect
+noticeably. **Treat E3 as provisional until this is settled.** The appendix's known weaknesses — no
+serology below age 5, the 5-15 rate applied to the whole 0-15 population, and bands coarser than
+Matias' at both ends — are reasons to report the deflated curve as an alternative rather than to
+dismiss the source.
+
+**E2 face validity: reproduces the 2009 signature, overshoots at both ends.** Realised attack rate
+by age in the dev run, each age relative to its own run's all-ages rate, against Presanis Table 4
+under the same normalisation. 65+: England 2009 0.07, POLYMOD 0.38, E2 0.04. 5-14: 2009 2.63,
+POLYMOD 2.30, E2 3.54. 45-64: 2009 0.57, E2 0.28. So E2 does move the infection distribution toward
+2009's shape, which is what it exists to do, but the older-age reduction bites too hard and too
+young. Cause: Cauchemez's reduction applies from age 50 while England's 2009 drop was concentrated
+at 65+.
+
+**Open question, not yet decided: should E2's reduction start at 55 or 65?** The planning chat's
+recommendation is to build the 65+ variant and compare before choosing, rather than change blind.
+The direction is predictable, because the reported figures are relative to each run's own all-ages
+rate: lifting the reduction off 55-64 raises that denominator, which should pull the 65+ figure up
+toward 2009's 0.07 and the children's figure down toward 2.63, so one change may close both
+overshoots. Claude Code's caveat that the boundary may not explain the child overshoot is probably
+too pessimistic for that reason. Do not invent a graded or intermediate value for 50-64: with
+Cauchemez's 0.17 carrying a credible interval of 0.02-0.92 there is no basis for one, and tuning a
+free parameter to the target would turn a scenario into a calibration. Whichever boundary is chosen,
+the other is reported in the SI with its numbers, and E2 is described as reproducing 2009's infection
+*pattern* rather than as an estimate of 2009.
+
+## D-011 The decomposition is reported as full three-factor Shapley values (2026-12-19, approved)
+
+**Problem.** Figure 3 panel A decomposes the excess as a sequential chain: size, then age structure,
+then vaccine supply and timing, with a fourth bar closing the gap between A1 and B1. A sequential
+decomposition is path-dependent. Each bar is "the further effect of this change, given the ones
+already made", and a different order gives different bars. Thom pushed on this and was right to.
+
+**The specific reason it matters.** The order currently used is the one most favourable to our own
+conclusion. In a multiplicative illustration with factors of 1.14 (size), 1.45 (age) and 1.04
+(vaccine) on a baseline of 100, the size component takes the values 14.0, 20.3, 14.0, 21.1, 14.6
+and 21.1 across the six orderings. The minimum, 14.0, occurs exactly when size is applied first,
+which is what the chain does. Our headline is that age structure dominates size, so we are printing
+the split that flatters it. A referee looking for a weak point would look here first.
+
+**Decision: report Shapley values over all three factors.** A Shapley value is the average of a
+factor's marginal contribution across every ordering of the factors. It is the unique attribution
+that is order-free, sums exactly to the total, gives equal factors equal shares and gives nothing to
+a factor that contributes nothing. Three factors give 3! = 6 orderings, but only 2^3 = 8 model runs,
+because orderings share corners.
+
+The eight corners, by which factors are switched on:
+
+| Corner | Scenario | Status |
+|---|---|---|
+| none | A1 | exists |
+| size | B3 | exists |
+| age structure | — | **build** |
+| vaccine | B1 | exists |
+| size + age | A2_scaled_by_age | exists |
+| size + vaccine | — | **build** |
+| age + vaccine | — | **build** |
+| all three | A2_central | exists |
+
+**Three new scenarios, about 21 jobs.** Definitions, following the existing supply/allocation
+grammar:
+- **age structure alone**: the 2047 age structure at the 2020 total population, supply
+  `scaled_by_age`, allocation `observed`.
+- **size + vaccine**: B3's population (2020 age structure at 2047 regional totals), supply
+  `scaled_total`, allocation `jcvi`.
+- **age + vaccine**: the age-structure-alone population, supply `scaled_total`, allocation `jcvi`.
+
+**Why full three-factor rather than two.** An earlier recommendation was to hold the vaccine step
+last and average only over the two orderings of size and age structure, which needs one new scenario
+and is the exact Shapley value for those two. The toy shows why that is not enough. Holding a factor
+last applies it to the largest base, so it inflates that factor: in the illustration the vaccine term
+is 6.6 held last against 5.3 under full Shapley, 26% larger. The demographic terms barely move
+(about 2%), so the two-factor version would have been adequate for the contested claim, but it
+biases the vaccine term upward and the full version costs only two scenarios more than the plan
+already had. The qualitative conclusion is not at risk either way: age structure beats size in every
+ordering, overwhelmingly so for deaths.
+
+Note the direction, because it is worth stating in the SI: holding the vaccine step last gives
+vaccination the most generous share it can have, and it still loses heavily to age structure. Moving
+to full Shapley shrinks the vaccine bar and strengthens the paper's claim rather than weakening it.
+
+**Shapley assumes nothing about functional form.** It evaluates the model at the corners and
+averages. The multiplicative illustration above was used only to show the mechanism and to estimate
+how much the components would move; the runs supersede that estimate. If burden were exactly
+multiplicative the values could be computed on paper and the runs skipped.
+
+**Presentation.** Figure 3 panel A shows Shapley values. The text says "we report Shapley values",
+with the definition in Methods and the per-ordering numbers and the corner lattice in the SI. The
+sequential chain stays in the SI for transparency, as the diagram agreed for it. This also simplifies
+the exposition: it replaces explaining a chain and then defending its order.
+
+**The allocation-rule bar is not a factor** and does not enter the Shapley calculation. It is the
+difference between two 2020 scenarios, A1 minus B1, which closes the gap between the chain's starting
+point and the headline reference. It stays a separate grey bar (D-008 amendment 2 reasoning, and
+Thom's own preference).
+
+**To verify when the runs land.** B3's population must be exactly the 2020 population times a
+regional scalar for `scaled_total` and `scaled_by_age` to coincide there, which is what makes the
+A1-to-B3 step a clean size step. `population_ref` in `build_schedule()` is sircovid's internal 2020
+population while B3 is built in `00_population_projections` from ONS data; confirm they share a base.
+The existing arithmetic is reassuring: the size component is 13.9% of A1's admissions and 14.1% of
+A1's deaths, against a population growth factor of 1.14.
+
+## D-011 amendment: the grey bar is inside the calculation, and the vaccine factor changes sign (2026-12-19, approved)
+
+Two corrections from the implementation, both raised by Claude Code, plus the outcome of the check
+D-011 asked for.
+
+**1. "The allocation-rule bar is not a factor and does not enter the Shapley calculation" is wrong.**
+B1 *is* the vaccine-alone corner, because total supply scaling is 1 at the 2020 population, so
+`scaled_total x jcvi` reduces to `observed x jcvi`. That makes B1 - A1 the vaccine factor's marginal
+contribution in the two orderings where vaccine comes first, carrying weight 1/3. The grey bar, A1 -
+B1, then adds the same quantity back with the opposite sign to turn the A1-anchored total into the
+B1-anchored one. The sums remain exact, but the grey bar and the vaccine bar are built from the same
+difference and the text must not describe them as independent.
+
+**2. The vaccine factor changes sign with the order, and D-011's expectation was wrong.** D-011 said
+full Shapley would shrink the vaccine component modestly, about 26% in the illustration. The
+production corners already show the two ends: for deaths, -3.9k when vaccine is applied first and
++5.8k when applied last; for admissions, -12.1k first and +48.0k last. The dev-config Shapley value
+for deaths is -95 (-372 to 213), essentially zero.
+
+The illustration could not have revealed this. It used multiplicative factors all greater than one,
+and such a model cannot produce a sign flip in any ordering. That is a limitation of the toy, not of
+Shapley, and it is the one place the toy actively misled.
+
+**What it means.** The flip is a genuine age-structure-by-vaccine interaction. In a 2020-shaped
+population the modelled vaccine package slightly reduces burden, because the idealised queue
+outperforms the real rollout. In a 2047-shaped population it increases burden, because supply scaled
+to the total population does not give a much larger older population the coverage it had before.
+Shapley splits that interaction between the two factors, which is what it is designed to do, but it
+means the vaccine bar is an average of two opposite effects.
+
+**Presentation.** Shapley values stay the headline, because they are order-free and sum exactly. In
+addition:
+- show the range across the six orderings alongside each bar, or at minimum state the vaccine
+  factor's range in the caption;
+- state the interaction in Results as a finding in its own right: the adequacy of a vaccine
+  programme degrades as the population ages;
+- never let a near-zero vaccine bar be read as "vaccination is irrelevant to the ageing effect".
+  Fig. 3D shows it matters during Delta, and the near-zero value is cancellation, not absence.
+
+**3. The B3 check D-011 asked for came back clean, and the brief was wrong about where B3 is built.**
+B3 is the model's 2020 population times one scalar per region (1.080 to 1.177), matching to within
+0.61 people per age band in the production runs of all seven regions, and `scaled_total` and
+`scaled_by_age` differ there by at most 1 dose per cell and 2 per region. So the A1-to-B3 step is a
+clean size step, as assumed. B3 is built in `baseline.R` from `sircovid:::sircovid_population()`, not
+in `00_population_projections` from ONS data as D-011 stated; the new `ONS_NHS_region_age_only`
+population was correctly placed beside it so both share the base that `build_schedule()` divides by.
+No new scenario arguments were needed, so the 02 and 03 parameters and the 03 dependency query are
+unchanged.
+
+**4. An integer overflow was found and fixed in the new population branch.** Multiplying the age
+vector by `sum(population_2020)` before dividing exceeded R's integer range and silently produced
+NA populations; computing the scalar first fixes it, and a `stopifnot(!anyNA())` now guards it. The
+existing `size_only` branch divides first and was never affected. Worth remembering as a class of
+bug: integer times integer in R overflows to NA with only a warning.
+
+**Open before 07 is run over all eight corners.** The five existing corners were produced at commit
+cb79c7d, before the Module D and E renames; rebuilding B3 now yields an object differing only in
+renamed contact-matrix bookkeeping fields. That was checked at the 02 parameter level. It has not
+been checked that 07 reads the five corners' *stored 06 outputs* correctly alongside newly named
+ones. Confirm that before running the combined contrasts, and run one existing corner at production
+scale in a single region from the current commit and diff it against the stored output.
+
+## D-010 amendment 2: E2's older-adult reduction applies from 50+ (2026-12-20, approved)
+
+**Decision.** In E2, Cauchemez's relative susceptibility of 0.17 applies to the 50-54 band and every
+band above it, not from 55+ as built. Flat 0.17, no population weighting of the straddling band. The
+under-19 elevation of 1.96 is unchanged. E4 is unchanged, so the E2/E4 pair still isolates
+older-adult prior immunity from child susceptibility.
+
+**Why not a weighted 50-54 band.** Cauchemez's group is "older than 50", so a five-year band
+straddles the cut and an exactly faithful rendering would be 0.8 x 0.17 + 0.2 x 1 = 0.336 for 50-54.
+Thom's call, and the right one: Module E scenarios are **archetypes inspired by historic epidemics,
+not reconstructions of specific pathogens**. A weighted straddle is false precision in a scenario
+whose susceptibility estimate carries a credible interval of 0.02 to 0.92. 50+ is the nearest whole
+band to the source and that is sufficient.
+
+**Why not 65+, which the planning chat had recommended.** The boundary test compared 55+ and 65+
+against England's 2009 attack rates by age and found 65+ closer in every band (summed absolute error
+1.97 against 2.33). That recommendation is withdrawn. Attack rate is susceptibility multiplied by
+contacts, so England's sharp drop at 65+ does not locate the *susceptibility* boundary at 65: people
+aged 65+ also have far fewer contacts than 50-64-year-olds. The model already contains the contact
+structure, so setting susceptibility to fall at 50 should generate the observed shape; moving the
+boundary to 65 would hand-correct something the contact matrix is meant to produce, and would hide
+rather than diagnose the discrepancy. Both independent lines of evidence point to about 50:
+Cauchemez's ">50", and the pre-1957 birth cohorts who carried cross-reactive immunity and were 52 or
+older in 2009.
+
+**The 50-64 mismatch is reported as a limitation, not fixed.** With the reduction from 55, E2 gives
+a relative attack rate of 0.28 in 45-64 against England's 0.57, so the model over-suppresses that
+band. State it as what it is: a susceptibility reduction measured within households does not
+transfer cleanly to population-level mixing. That is a known caveat of household transmission
+studies and is more useful to a reader than a tuned boundary.
+
+**Expected direction, flagged in advance.** 50+ applies more immunity than 55+, so E2's ageing
+effect will probably dampen further and the Module E finding that older-adult prior immunity
+dampens the ageing effect will probably strengthen. The argument above does not depend on that, and
+would have been made had it gone the other way, but the result should be reported with the
+direction noted.
+
+**Scope.** Re-run E2_2020, E2_2020_jcvi and E2_2047: 3 x 02, 21 x 03, 3 x 04+06, 3 x 05. The 55+
+figures are superseded, not kept as a sensitivity; the 65+ variant, which exists only in dev, is
+dropped. Supersedes the open boundary question in the D-010 amendment.
+
+## D-010 amendment 3: E3 switches to the Flu-Watch-deflated curve (2026-12-20, approved)
+
+**Decision.** E3's target curve becomes the deflated one: Matias' per-100,000-population influenza
+hospitalisation rates divided by Flu Watch's age-specific seroconversion rates, giving a
+per-infection severity gradient. Re-run E3_2020, E3_2020_jcvi and E3_2047. E3 as built becomes the
+reported sensitivity, the reverse of the previous arrangement. This closes the open Flu Watch
+question and E3 is no longer provisional.
+
+Taken against Claude Code's recommendation, which was to keep E3 as built and fix only the wording
+on the grounds that E3 then rests on one published source with no imputation, and that deflation
+changes neither direction nor significance.
+
+**Why deflate anyway.**
+1. **Consistency.** E2 was redefined from a severity to a susceptibility scenario because of this
+   exact conflation (D-010 decision 1). Leaving the attack-rate gradient inside E3's severity curve
+   while citing that reasoning for E2 is internally inconsistent, and a referee reading both will
+   see it.
+2. **Module E's design is one pathogen characteristic at a time.** That is what makes E2, E3 and E4
+   interpretable as a set, and what supported the conclusion that older-adult prior immunity rather
+   than child susceptibility dampens the ageing effect. E3 has to be severity alone for that
+   comparison to stand.
+3. The result survives: about 72% of the COVID-E3 admissions gap, and the deflated curve is below
+   COVID's ageing ratio in every one of the 2,000 draws, as E3 as built is.
+4. Thom is not constrained on cluster time, and the wording burden of carrying the conflation
+   caveat through the main text, the SI and the referee response is recurring rather than one-off.
+
+**Deflators verified against the source.** Read from `papers/FluWatch_SI.pdf`, Table S4, "Influenza
+A and B", unvaccinated, the three pre-pandemic seasons, sample-size weighted. All four match what
+was programmed: 5-15 = 2409.32/76 = 31.70; 16-44 = 9043.69/403 = 22.44; 45-64 = 9726.14/501 =
+19.41; 65+ = 1062.17/60 = 17.70. Flu Watch genuinely has no band below age 5, so the 0-4 gap is
+real and not a transcription error.
+
+**The 65+ deflator must be bracketed before this becomes primary.** Its three seasonal values are
+7.69 (n=21), 36.36 (n=10) and 18.52 (n=29), with intervals of 1.73-34.26, 16.40-80.62 and
+7.79-44.00 - the rate is essentially unresolved by this dataset. Sample-size weighting gives the
+n=10 season 34% of the deflator (363.6 of 1062.17). Dropping that season alone takes the deflator
+to 13.97, 21% lower. A lower deflator raises deflated severity at 65+, concentrating burden in the
+oldest and pushing E3's ageing ratio toward COVID's, so the uncertainty runs in the direction that
+weakens E3's separating result, in the band the paper depends on most. Bracket it as 0-4 was
+bracketed, roughly 14 to 21, and report how much of the gap survives.
+
+**Open check, probably immaterial.** Matias reports influenza-A-attributable hospitalisations while
+the deflator uses the "Influenza A and B" column, so A-attributable admissions would be divided by
+A-and-B infections. The A-only deflators are 28.29, 20.07, 18.27 and 16.03, which run 6-11% below
+the A+B values fairly uniformly; since the multiplier is renormalised to preserve total 2020
+admissions, only relative shape matters and the curve shifts by at most about 5%. Confirm which
+Matias reports, but it will not change the answer.
+
+**Also required before it becomes primary.** Use the primary 0-4 assumption (infected at the 5-15
+rate; bracketing it 0.5x to 1.5x left 65-90% of the gap). The SI must state that deflation was
+applied, name the imputations, and report that the undeflated version leaves direction and
+significance unchanged. Keep the band-mapping warning: Flu Watch's 5-15 takes a 0.2/0.8 blend into
+15-19 while Matias' 5-17 takes 3/5-2/5, each correct for its own source and neither to be
+propagated to the other.
+
+**Scope.** 3 x 02, 21 x 03, 3 x 04+06, 3 x 05. Even deflated, E3 puts 25.1% of 2020 admissions in
+the under-20s against COVID's 4.5%, so it remains a strongly child-shifted archetype and
+"influenza-like age gradient in severe disease" stays the right description (D-010 amendment 2's
+archetype framing).
+
+## D-010 amendment 4: the two open checks in amendment 3 are closed (2026-12-20, approved)
+
+**The Matias check resolves in favour of what was built.** Table 3 carries no influenza-type label,
+but its values are the sums of Table 2's separate A and B rows (5-17: 8 + 12 = 20; 18-49: 13 + 2 =
+15, with B zero in the other four bands), so the column is influenza-attributable overall and
+pairing it with Flu Watch's "Influenza A and B" is correct. The A-only deflators leave 71.9% of the
+gap, identical to A+B. The planning chat's inference that Matias was A-attributable was wrong; the
+check was still worth doing, because it converts an assumption into a verified pairing. Two
+committed errors were corrected along the way: the comment describing the rates as
+"influenza-A-attributable", and the recorded paper title, which is "Modelling estimates of
+age-specific influenza-related hospitalisation and mortality in the United Kingdom".
+
+**New limitation for the SI.** Matias' outcome is respiratory disease broadly defined - ICD-10 J
+codes plus cough, abnormalities of breathing, non-specific viral infections and sepsis - not
+hospitalisation for influenza, and not the same outcome as the model's admission probability, which
+is fitted to COVID admissions. This is a mismatch of outcome definition, separate from the
+attack-rate conflation. It does not invalidate an archetype but it belongs in the limitations.
+
+**The 65+ bracket, and how to report it.**
+
+| 65+ deflator | admissions ratio | % of admissions gap | % of deaths gap |
+|---|---|---|---|
+| 13.97 (n=10 season dropped) | 1.34 | 58.0 | 42.8 |
+| 17.70 (primary) | 1.32 | 71.9 | 72.0 |
+| 20.86 (equal weight per season) | 1.31 | 81.4 | 95.2 |
+
+E3 stays below COVID in all 2,000 draws under every variant, so the direction is safe.
+
+**The 43-95% deaths band is far less alarming than it looks, and must not be reported that way.**
+It is a percentage of a percentage: COVID's deaths ageing ratio is 1.60 and undeflated E3's is 1.53,
+so the gap being shared out is only 0.07. Across the bracket the deflated E3 deaths ratio moves from
+about 1.533 to 1.570 - a spread of 0.037 on a ratio of roughly 1.55. Expressing a small difference
+as a share of an even smaller one manufactures instability that is not in the underlying quantity.
+
+Reporting rule that follows: **for deaths, report E3's ageing ratio and its interval, not the
+percentage of the gap surviving.** The gap-share framing is fine for admissions, where the gap
+(1.44 against 1.28) is large relative to the ratios, and misleading for deaths. Give the 65+
+bracket as a range on the ratio.
+
+**E3U costs no jobs.** The undeflated curve survives as E3U_2020, E3U_2020_jcvi and E3U_2047,
+pointing at the production runs that already exist, the same pattern as D1/D1A. Registry goes to 43
+scenarios. Amendment 3's scope of 21 jobs stands for the deflated re-run alone.
+
+## D-012 Fig. 4 asks how vaccine supply must grow for the 2047 population; six new scenarios (2026-12-22, approved)
+
+**Decision.** Fig. 4 is no longer the C1-C4 supply-by-allocation factorial. It asks how vaccine
+provision needs to change for an older, larger population, comparing an attainable goal (grow every
+day's doses with total population, +14%) with a much harder one (grow them with each age group).
+Replaces the Fig. 4 row in the plan's Figures section. Both Claude Code drafts (runs
+20261220-213335-4adfe79c and 20261222-123728-2b17f596) are superseded; keep them, do not delete.
+
+**Baseline.** C1: the 2047 population with the 2020-22 daily doses, re-allocated oldest first.
+`A2_observed` (the 2021 schedule repeated age group by age group) is not used in the main figure. It
+leaves 80+ first-dose coverage at 51%, and no real programme would stop there.
+
+**Why the earlier drafts were dropped.** They explained a design rather than a finding. Their two
+claims were already withdrawn (progress_log, 2026-12-22, third entry).
+
+### What the existing runs show (07 run 20261222-121449-d8ce88fe; England, whole period, means)
+
+| Supply in 2047 | Scenario | Doses vs 2020-22 | Extra deaths over B1 | Extra admissions over B1 |
+|---|---|---|---|---|
+| As 2020-22, oldest first | C1 | - | 118.8k | 364.6k |
+| Grown with total population, oldest first | A2_central | +14% | 99.2k | 221.2k |
+| Grown with each age group (placeholder) | A2_scaled_by_age | +20% | 93.3k | 173.2k |
+
+- C1 to A2_central avoids 19.6k deaths (17.1-22.3) and 143.4k admissions (131.1-155.7).
+- A2_central to A2_scaled_by_age avoids 5.8k deaths (3.5-8.3) and 48.0k admissions (39.4-56.7), of
+  which 31.3k admissions fall in Omicron.
+- Pre-Delta deaths are 203-210k under every 2047 programme in the figure, about 80% of the total.
+- Putting under-50s ahead of 50-69s costs 29.8k deaths with 2020-22 doses and 5.9k with 14% more.
+- Age-scaled supply is front-loaded: about 65% more doses in late December 2020, 50% in
+  mid-January 2021 and 44% more in total by 31 January. This is not a doubling: the 80+ group grows
+  by 86%, but many early doses went to other groups. Computed in the planning chat from
+  `data_vaccination.csv` and regional growth by age; recheck against the built schedules.
+
+**Why new runs are needed.** `scaled_by_age` runs only with `observed` allocation, so the last row
+of the table changes supply and allocation together, and is compared with B1 although its own
+same-rule reference is A1. It cannot say what age-scaled supply is worth, and the true gain could be
+larger or smaller. It is a placeholder until C5 lands and must not be quoted as the supply effect.
+
+### What to implement
+
+New supply options in `build_schedule()`:
+
+1. `scaled_by_age` also allowed with `jcvi` and `younger_first`: scale by age, pool each day's doses
+   across ages, then pass them to the queue.
+2. `scaled_by_age_even`: observed daily doses times one constant per region, chosen so the total
+   equals that region's `scaled_by_age` total, separately for doses 1+2 and for boosters. Same
+   number of doses as option 1, with the 2020-22 timing.
+3. `scaled_total_plus30`: `scaled_total` x 1.3 every day, about +48% on 2020-22. Tests whether the
+   benefit levels off.
+
+| ID | Supply | Allocation | reference_id | same_rule_reference_id |
+|---|---|---|---|---|
+| C5 | scaled_by_age | jcvi | A2_central | B1 |
+| C6 | scaled_by_age | younger_first | A2_central | C4 |
+| C7 | scaled_by_age_even | jcvi | A2_central | B1 |
+| C8 | scaled_by_age_even | younger_first | A2_central | C4 |
+| C9 | scaled_total_plus30 | jcvi | A2_central | B1 |
+| C10 | scaled_total_plus30 | younger_first | A2_central | C4 |
+
+All use the 2047 central population, all regions, 2,000 iterations: 42 regional jobs, registry 43 to
+49. Uptake ceilings (D-002, D-003), booster eligibility (D-006) and the dose interval are unchanged.
+The Shapley decomposition (D-011) and the headline do not change.
+
+**Contrasts in 07, per draw then summarised:** A2_central - C1 (value of growing doses with
+population); C5 - A2_central (further value of age-scaled supply); C5 - C7 (value of having the same
+doses early); C7 - A2_central (value of the extra doses alone); C9 - A2_central (levelling off); each
+of C1, A2_central, C5, C7 and C9 against B1; and younger-first against oldest-first at each supply.
+
+### How to test
+
+- Every existing supply x allocation combination gives an identical schedule to now.
+- C5 and C7 have equal regional totals, to rounding, for doses 1+2 and for boosters.
+- In the 2020 population, `scaled_by_age` x `jcvi` equals B1.
+- Report doses supplied, given and unused by region. C9 and C10 may run out of willing people.
+- Dev runs for all six before production, one scenario per R process.
+
+### The figure
+
+- **a** Extra doses against 2020-22 (%) over time, for the two supply goals.
+- **b** Infections against deaths, one path per priority order in order of supply, with the 2020
+  population as a reference point.
+- **c** Extra deaths and admissions over B1 that remain under each supply rule, with intervals.
+
+Short titles and direct labels; no interaction panel. The C1-C4 factorial with its interaction,
+coverage by age, and peak beds go to Extended Data.
+
+### Manuscript and response consequences
+
+- Working message, **to be confirmed by C5-C10**: growing supply with the population is worth doing;
+  going further gains much less for deaths; neither removes most of the extra deaths that come with
+  ageing. If C5 shows a large gain, the message changes. Do not draft Results text before then.
+- "Much less" is about deaths. On present evidence admissions still fall materially, so the text
+  must name the outcome.
+- R1.19 and R3.5 (partly: one alternative order, not an optimisation) are answered by panel b; R1.20
+  by the new baseline, C1; R3.4 by panels b and c with the factorial in Extended Data.
+- Key message 3 in `writing_notes.md` is on hold until these runs are in.
