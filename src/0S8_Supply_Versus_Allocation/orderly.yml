@@ -1,0 +1,42 @@
+script: script.R
+
+## Supplementary figure: vaccine supply versus allocation order, in the 2020 and 2047
+## populations (was Fig. 4 until 2026-12-22; answers R1.19, R1.20, R3.4, R3.5).
+## Everything comes from the finished 07 tables: the 2 x 2 factorial, the paired
+## contrasts, and the final coverage by age that the plan requires beside every
+## Module C result.
+## New in the revision; it does not replace a submitted figure.
+
+parameters:
+  param_iterations:
+    default: 2000
+
+artefacts:
+  - staticgraph:
+      description: Figure, panels and whole
+      filenames:
+        - Supply_Versus_Allocation.png
+        - Supply_Versus_Allocation.pdf
+        - panels/A_who_is_reached.png
+        - panels/B_cost.png
+        - panels/C_order.png
+        - panels/D_order_by_age.png
+  - data:
+      description: Values plotted, for the caption and the text
+      filenames:
+        - supply_versus_allocation_values.csv
+
+packages:
+  - dplyr
+  - ggplot2
+  - scales
+  - patchwork
+  - ggsci
+
+depends:
+  - 07_contrasts:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        module_c_factorial.csv: module_c_factorial.csv
+        headline_contrasts.csv: headline_contrasts.csv
+        coverage_summary.csv: coverage_summary.csv

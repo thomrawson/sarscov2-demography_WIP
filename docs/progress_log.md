@@ -1720,3 +1720,27 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
   the two no-vaccination runs. E2, E3 and E3U schedules equal A1's and A2_central's.
 - **Outputs:** `handoff/07_*`, `08_*`, `09_*`, `10_*` with the IDs above; `README_07_contrasts.md` says which are current.
 - **Next:** Figs 2-4 need no rebuild for results (their inputs are unchanged). Fig. 5 can now be built.
+
+## 2026-12-22 (third entry): Fig. 4 redrawn for a first-time reader
+
+- **Commit:** none yet. `src/Fig04_Supply_Versus_Allocation`, run `20261222-123728-2b17f596`, reading 07 `20261222-121449-d8ce88fe`.
+- **Why:** Thom could not follow the first version. It showed four cells, six contrasts and an interaction before saying what the programmes were.
+- **Now three panels.** A: the four programmes as coverage by age, with who is not reached. B: extra admissions and deaths from the central
+  programme, for each change and for both. C: % change in infections, admissions and deaths from the order alone, in 2020 and in 2047 with and
+  without enough doses. The order effect by age is now a separate SI panel. Proposed caption at the top of `script.R`.
+- **Wording:** "younger adults first" becomes "under-50s ahead of 50-69s", because both orders start with health workers, 70+ and the clinically vulnerable.
+- **Two claims in the 2026-12-20 (sixth entry) are withdrawn** (paired draws, England, whole period):
+  1. "Supply is the larger lever ... under either order" holds only from the central programme (deaths +19.6k against +5.9k). Once doses are
+     short, the order costs more deaths than the shortage: 10.2k more (4.9k to 15.7k). For admissions the two are alike (143k, 138k).
+  2. "The same change of order costs about twice as much per head in 2047, so ageing changes the answer." In % it does not: deaths +1.7% in 2020,
+     +2.3% in 2047 (difference 0.7 points, -0.8 to 2.3). Per 100,000 the gap in deaths is 4.6 (-0.3 to 9.7). What raises the cost is the
+     shortage: +10.9% (9.2 to 12.8).
+- **Also for the text:** with historic supply, putting under-50s first lowers infections (-16%) and peak general beds (-21%, -34 to -5) while
+  raising admissions (+17%) and deaths (+11%). The figure does not show the peak result, so the text must.
+- **Outputs:** `handoff/fig4_values_20261222-123728-2b17f596.csv`; replaces `fig4_values_20261220-213335-4adfe79c.csv`.
+
+## 2026-12-22 (fourth entry): that figure becomes an SI task, 0S8
+
+- Agreed with Thom: Fig. 4 will be rebuilt around how vaccine supply must change (new scenarios C5-C10). The figure of the previous entry
+  is the starting point for Extended Data, as `src/0S8_Supply_Versus_Allocation`, run `20261222-202916-ac045519`.
+  Values and image are identical to run `20261222-123728-2b17f596` of the old task name; only file names changed.

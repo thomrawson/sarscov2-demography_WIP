@@ -1,0 +1,155 @@
+"panel","item","outcome","mean","cri_lower","cri_upper"
+"A","Doses grow with the population | Oldest first (the order used in 2021)","people_not_reached",3646575.27643416,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021)","people_not_reached",9654471.13193416,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s","people_not_reached",9600748.46489858,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s","people_not_reached",3642671.52339858,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 10-14","first_dose_coverage",0.23129727641823,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 15-19","first_dose_coverage",0.50673197677297,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 20-24","first_dose_coverage",0.573166281294354,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 25-29","first_dose_coverage",0.576613497506195,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 30-34","first_dose_coverage",0.89192022507343,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 35-39","first_dose_coverage",0.909480316831898,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 40-44","first_dose_coverage",0.950305668313836,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 45-49","first_dose_coverage",0.933005637405328,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 50-54","first_dose_coverage",0.967732129722477,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 55-59","first_dose_coverage",0.977426439361412,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 60-64","first_dose_coverage",0.990382004324288,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 65-69","first_dose_coverage",0.9725643433553,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 70-74","first_dose_coverage",0.974850904438298,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 75-79","first_dose_coverage",0.983054369763887,NA,NA
+"A","Doses grow with the population | Oldest first (the order used in 2021) | 80+","first_dose_coverage",0.956731823977078,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 10-14","first_dose_coverage",0.0156722774405214,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 15-19","first_dose_coverage",0.0362336304851581,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 20-24","first_dose_coverage",0.196213081433545,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 25-29","first_dose_coverage",0.200282134926651,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 30-34","first_dose_coverage",0.773908879929127,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 35-39","first_dose_coverage",0.784606659544005,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 40-44","first_dose_coverage",0.949310050297294,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 45-49","first_dose_coverage",0.932129802822262,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 50-54","first_dose_coverage",0.968637545632639,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 55-59","first_dose_coverage",0.978852189570664,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 60-64","first_dose_coverage",0.990311430975906,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 65-69","first_dose_coverage",0.973284190214674,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 70-74","first_dose_coverage",0.975262561290081,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 75-79","first_dose_coverage",0.983017409140922,NA,NA
+"A","Same number of doses as 2020-22 | Oldest first (the order used in 2021) | 80+","first_dose_coverage",0.956937281664532,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 10-14","first_dose_coverage",0.371729523003529,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 15-19","first_dose_coverage",0.816042758401513,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 20-24","first_dose_coverage",0.828213839183224,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 25-29","first_dose_coverage",0.83461144704406,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 30-34","first_dose_coverage",0.89347534338894,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 35-39","first_dose_coverage",0.911058920211727,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 40-44","first_dose_coverage",0.949208687621799,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 45-49","first_dose_coverage",0.931968173239646,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 50-54","first_dose_coverage",0.273256418701201,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 55-59","first_dose_coverage",0.276245696408843,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 60-64","first_dose_coverage",0.354754489326857,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 65-69","first_dose_coverage",0.69661897229463,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 70-74","first_dose_coverage",0.975262909369592,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 75-79","first_dose_coverage",0.983017409140922,NA,NA
+"A","Same number of doses as 2020-22 | Under-50s ahead of 50-69s | 80+","first_dose_coverage",0.956937281382961,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 10-14","first_dose_coverage",0.371675070668991,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 15-19","first_dose_coverage",0.816185384410229,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 20-24","first_dose_coverage",0.82787300069162,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 25-29","first_dose_coverage",0.834284112262643,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 30-34","first_dose_coverage",0.892073303453739,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 35-39","first_dose_coverage",0.909662374883398,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 40-44","first_dose_coverage",0.949101353853392,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 45-49","first_dose_coverage",0.931791664592181,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 50-54","first_dose_coverage",0.28458289227719,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 55-59","first_dose_coverage",0.891660740952536,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 60-64","first_dose_coverage",0.990606519914803,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 65-69","first_dose_coverage",0.973115829818683,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 70-74","first_dose_coverage",0.974849967198271,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 75-79","first_dose_coverage",0.983054367103007,NA,NA
+"A","Doses grow with the population | Under-50s ahead of 50-69s | 80+","first_dose_coverage",0.956731824164792,NA,NA
+"A","Doses given, historic number relative to scaled","ratio",0.877568337585675,NA,NA
+"B","supply | supply","admissions",143390.127,131076.35,155675.8
+"B","order | order","admissions",57978.476,43807,70901.025
+"B","both | supply","admissions",143390.127,131076.35,155675.8
+"B","both | order","admissions",57978.476,43807,70901.025
+"B","both | extra","admissions",80021.9015,62524.9,97557.65
+"B","total | total","admissions",281390.5045,264557.6,298018.575
+"B","supply | supply","all_deaths",19631.338,17066.775,22262.125
+"B","order | order","all_deaths",5938.4975,2742.925,9168.325
+"B","both | supply","all_deaths",19631.338,17066.775,22262.125
+"B","both | order","all_deaths",5938.4975,2742.925,9168.325
+"B","both | extra","all_deaths",23894.349,19412.65,28367.225
+"B","total | total","all_deaths",49464.1845,44136,54881.05
+"C","2047, doses grow with the population","infections_pct_change",-3.13667601991709,-4.98797970707115,-1.14754162602474
+"C","2047, doses grow with the population","admissions_pct_change",8.42326461600137,6.27913323780719,10.564882163488
+"C","2047, doses grow with the population","all_deaths_pct_change",2.34489998486999,1.02524784289227,3.7125638258678
+"C","2020 population","infections_pct_change",4.68377218350571,2.39484706368679,7.01972990020851
+"C","2020 population","admissions_pct_change",7.62195135198364,5.47882847398349,9.92601072890784
+"C","2020 population","all_deaths_pct_change",1.67881654029578,0.3952885642382,3.06650329293961
+"C","2047, same number of doses as 2020-22","infections_pct_change",-15.5834289942035,-17.1073317341908,-13.6677278433523
+"C","2047, same number of doses as 2020-22","admissions_pct_change",16.5806609701715,14.5859757596638,18.8866717804008
+"C","2047, same number of doses as 2020-22","all_deaths_pct_change",10.8882157207174,9.2356613796506,12.8305233766719
+"SI","Same number of doses as 2020-22 | 0-4","admissions",-1128.5895,-1459.05,-788
+"SI","Same number of doses as 2020-22 | 5-9","admissions",-141.655,-280,-4
+"SI","Same number of doses as 2020-22 | 10-14","admissions",-1207.2175,-1383.025,-1033
+"SI","Same number of doses as 2020-22 | 15-19","admissions",-6121.264,-6576.075,-5672.975
+"SI","Same number of doses as 2020-22 | 20-24","admissions",-13013.3415,-13945.15,-12155.9
+"SI","Same number of doses as 2020-22 | 25-29","admissions",-20150.368,-21538.2,-18782.75
+"SI","Same number of doses as 2020-22 | 30-34","admissions",-19925.128,-21324.05,-18328.8
+"SI","Same number of doses as 2020-22 | 35-39","admissions",-21298.499,-22757.2,-19655.9
+"SI","Same number of doses as 2020-22 | 40-44","admissions",-9721.4955,-10907.075,-8530.925
+"SI","Same number of doses as 2020-22 | 45-49","admissions",-9862.845,-11053.35,-8640.8
+"SI","Same number of doses as 2020-22 | 50-54","admissions",46003.903,43715.3,48508.05
+"SI","Same number of doses as 2020-22 | 55-59","admissions",69485.1755,66064.775,72908.45
+"SI","Same number of doses as 2020-22 | 60-64","admissions",80857.049,76827.35,84921.325
+"SI","Same number of doses as 2020-22 | 65-69","admissions",71367.449,67580.575,75315.45
+"SI","Same number of doses as 2020-22 | 70-74","admissions",436.182,-470.225,1515.025
+"SI","Same number of doses as 2020-22 | 75-79","admissions",-2090.178,-3450.175,-579.925
+"SI","Same number of doses as 2020-22 | 80+","admissions",-25488.8,-31178.975,-20306.25
+"SI","Same number of doses as 2020-22 | 0-4","all_deaths",-9.6225,-39,20.0249999999999
+"SI","Same number of doses as 2020-22 | 5-9","all_deaths",-0.2155,-16,16
+"SI","Same number of doses as 2020-22 | 10-14","all_deaths",-14.0435,-31,3
+"SI","Same number of doses as 2020-22 | 15-19","all_deaths",-84.9,-114,-57
+"SI","Same number of doses as 2020-22 | 20-24","all_deaths",-191.427,-239.025,-148
+"SI","Same number of doses as 2020-22 | 25-29","all_deaths",-321.039,-388,-261.975
+"SI","Same number of doses as 2020-22 | 30-34","all_deaths",-482.1985,-558.025,-410.975
+"SI","Same number of doses as 2020-22 | 35-39","all_deaths",-673.654,-772,-578.975
+"SI","Same number of doses as 2020-22 | 40-44","all_deaths",-417.618,-510,-329.975
+"SI","Same number of doses as 2020-22 | 45-49","all_deaths",-551.1535,-660.025,-444
+"SI","Same number of doses as 2020-22 | 50-54","all_deaths",3610.505,3226.975,3954
+"SI","Same number of doses as 2020-22 | 55-59","all_deaths",7566.72,6820.95,8206.025
+"SI","Same number of doses as 2020-22 | 60-64","all_deaths",11871.889,10783.975,12904.025
+"SI","Same number of doses as 2020-22 | 65-69","all_deaths",14279.1795,12984,15613.15
+"SI","Same number of doses as 2020-22 | 70-74","all_deaths",450.0725,154.925,753.025
+"SI","Same number of doses as 2020-22 | 75-79","all_deaths",105.0125,-341.025,557
+"SI","Same number of doses as 2020-22 | 80+","all_deaths",-5304.6605,-7150.325,-3488.8
+"SI","Doses grow with the population | 0-4","admissions",353.9555,-120.1,778.075
+"SI","Doses grow with the population | 5-9","admissions",111.947,-48.025,270
+"SI","Doses grow with the population | 10-14","admissions",-637.829,-814.05,-472.975
+"SI","Doses grow with the population | 15-19","admissions",-3974.158,-4260.025,-3653.975
+"SI","Doses grow with the population | 20-24","admissions",-7370.3145,-7868.05,-6848.975
+"SI","Doses grow with the population | 25-29","admissions",-11158.9555,-11868.025,-10400.9
+"SI","Doses grow with the population | 30-34","admissions",-4020.7225,-4741.15,-3282.925
+"SI","Doses grow with the population | 35-39","admissions",-4668.8125,-5439.15,-3890.95
+"SI","Doses grow with the population | 40-44","admissions",-1501.505,-2040.1,-991
+"SI","Doses grow with the population | 45-49","admissions",-1443.654,-2074,-846.825000000001
+"SI","Doses grow with the population | 50-54","admissions",48082.871,44449.875,51300.2
+"SI","Doses grow with the population | 55-59","admissions",38168.57,35467.925,40581.05
+"SI","Doses grow with the population | 60-64","admissions",8233.1525,6959.825,9527.1
+"SI","Doses grow with the population | 65-69","admissions",4289.337,3171,5368.225
+"SI","Doses grow with the population | 70-74","admissions",878.8185,-160.025,2016.2
+"SI","Doses grow with the population | 75-79","admissions",-814.8885,-2032.125,612.249999999999
+"SI","Doses grow with the population | 80+","admissions",-6549.336,-10296.15,-2877.825
+"SI","Doses grow with the population | 0-4","all_deaths",5.288,-22,33
+"SI","Doses grow with the population | 5-9","all_deaths",1.853,-14,17
+"SI","Doses grow with the population | 10-14","all_deaths",-10.598,-27,6
+"SI","Doses grow with the population | 15-19","all_deaths",-68.4405,-92,-45
+"SI","Doses grow with the population | 20-24","all_deaths",-129.0165,-165,-93
+"SI","Doses grow with the population | 25-29","all_deaths",-209.049,-258,-160
+"SI","Doses grow with the population | 30-34","all_deaths",-118.837,-172.025,-68
+"SI","Doses grow with the population | 35-39","all_deaths",-177.1595,-241,-116
+"SI","Doses grow with the population | 40-44","all_deaths",-79.5525,-135,-22
+"SI","Doses grow with the population | 45-49","all_deaths",-99.8405,-172,-28
+"SI","Doses grow with the population | 50-54","all_deaths",3500.0155,3087,3911.025
+"SI","Doses grow with the population | 55-59","all_deaths",3913.633,3470.95,4392.025
+"SI","Doses grow with the population | 60-64","all_deaths",1120.551,865.975,1385.025
+"SI","Doses grow with the population | 65-69","all_deaths",1081.903,772.9,1391.025
+"SI","Doses grow with the population | 70-74","all_deaths",210.5865,-106.025,513.075
+"SI","Doses grow with the population | 75-79","all_deaths",-257.122,-718.1,187.075
+"SI","Doses grow with the population | 80+","all_deaths",-2745.717,-4485.3,-1046.45
