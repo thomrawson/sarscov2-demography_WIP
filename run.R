@@ -23,7 +23,10 @@ orderly_commit(parsed_data_task)
 #   population_year:        2019 for rtm_baseline; otherwise 2027, 2037 or 2047
 #   vaccine_supply:         "observed" (historic daily doses), "scaled_total" (x total
 #                           population growth), "scaled_by_age" (x age-specific growth),
-#                           "none" (no vaccination)
+#                           "scaled_by_age_even" (as many doses as scaled_by_age, observed
+#                           timing), "scaled_total_plus30" (scaled_total x 1.3; about 23%
+#                           more doses given than in 2020-22, the rest unused), "none"
+#                           (no vaccination)
 #   vaccine_allocation:     "observed" (historic age pattern), "jcvi" (JCVI queue, oldest
 #                           first), "younger_first" (18-49 before 50-69)
 #   contact_assumptions:    "polymod" (default); sensitivities in R/contacts.R

@@ -5,7 +5,17 @@
 ##     observed      : the observed regional schedule (S1, historic supply)
 ##     scaled_total  : observed doses x total population growth (S2)
 ##     scaled_by_age : observed doses x age-specific population growth
-##                     (keeps the observed age pattern; old "baseline_scaled_up")
+##                     (keeps the observed age pattern; old "baseline_scaled_up").
+##                     With a queue, the day's doses are pooled across ages first
+##     scaled_by_age_even  : as many doses as scaled_by_age by the end, in each
+##                     region, with the observed timing: every day's doses x one
+##                     constant (doses 1 and 2 together, boosters separately).
+##                     scaled_by_age is ahead of this early on, because the
+##                     first doses went to the ages that grow most. Queues only
+##     scaled_total_plus30 : scaled_total x 1.3. In 2047 about 23% more doses are
+##                     given than in 2020-22: everyone willing is reached and
+##                     the rest go unused. Shows where extra doses stop being
+##                     used, not the most vaccination could achieve. Queues only
 ##     none          : no vaccination
 ##   allocation - who receives them
 ##     observed      : keep the observed age-by-day pattern
@@ -20,7 +30,8 @@
 ##   baseline_scaled_up                 = scaled_by_age x observed
 ##   baseline_scaled_up_and_reallocated = scaled_total  x jcvi
 
-vaccine_supply_options <- c("observed", "scaled_total", "scaled_by_age", "none")
+vaccine_supply_options <- c("observed", "scaled_total", "scaled_by_age",
+                            "scaled_by_age_even", "scaled_total_plus30", "none")
 vaccine_allocation_options <- c("observed", "jcvi", "younger_first")
 
 ## Columns of sircovid::vaccine_priority_proportion(), in JCVI order:
@@ -163,6 +174,48 @@ share_doses <- function(n, weight, available) {
 }
 
 
+## Multiply a daily series by one constant so that it sums to `total`. Rounded
+## on the cumulative series, so that the total is exact
+scale_to_total <- function(daily, total) {
+  diff(c(0, round(cumsum(daily) * total / sum(daily))))
+}
+
+
+## Supply, step 1: the observed age x dose x day array, scaled
+scale_supply <- function(doses, supply, population_scenario, population_ref) {
+  growth_total <- sum(population_scenario) / sum(population_ref)
+  if (supply == "none") {
+    array(0, dim = dim(doses))
+  } else if (supply %in% c("scaled_by_age", "scaled_by_age_even")) {
+    growth_by_age <- population_scenario / population_ref
+    round(doses * c(growth_by_age, 0, 0)) # CHW and CHR get none
+  } else if (supply == "scaled_total") {
+    round(doses * growth_total)
+  } else if (supply == "scaled_total_plus30") {
+    round(doses * growth_total * 1.3)
+  } else {
+    doses
+  }
+}
+
+
+## Supply, step 2, for the queues: pool the scaled doses over ages into two
+## daily series, doses 1 and 2 together and boosters
+pool_supply <- function(doses, supply, doses_observed) {
+  pool <- function(d) {
+    daily <- colSums(d, dims = 1L)
+    list(primary = colSums(daily[-3, ], dims = 1L), boosters = daily[3, ])
+  }
+  pooled <- pool(doses)
+  if (supply == "scaled_by_age_even") {
+    ## `doses` is scaled by age here: keep its totals, not its timing
+    pooled <- Map(function(observed, by_age) scale_to_total(observed, sum(by_age)),
+                  pool(doses_observed), pooled)
+  }
+  pooled
+}
+
+
 build_schedule <- function(schedule_observed, supply, allocation, region,
                            population, queue_uptake,
                            queue_booster_proportion = rep(1, 17),
@@ -173,8 +226,8 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   if (supply == "none" && allocation != "observed") {
     stop("vaccine_supply 'none' only combines with vaccine_allocation 'observed'")
   }
-  if (supply == "scaled_by_age" && allocation != "observed") {
-    stop("vaccine_supply 'scaled_by_age' only combines with vaccine_allocation 'observed'")
+  if (supply %in% c("scaled_by_age_even", "scaled_total_plus30") && allocation == "observed") {
+    stop("vaccine_supply '", supply, "' only combines with a queue ('jcvi', 'younger_first')")
   }
 
   ## population is NULL for rtm_baseline: the model's own (2020) population
@@ -182,16 +235,7 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   population_scenario <- if (is.null(population)) population_ref else population
 
   ## 1. Supply
-  doses <- schedule_observed$doses
-  if (supply == "none") {
-    doses <- array(0, dim = dim(doses))
-  } else if (supply == "scaled_by_age") {
-    growth_by_age <- population_scenario / population_ref
-    doses <- round(doses * c(growth_by_age, 0, 0)) # CHW and CHR get none
-  } else if (supply == "scaled_total") {
-    growth_total <- sum(population_scenario) / sum(population_ref)
-    doses <- round(doses * growth_total)
-  }
+  doses <- scale_supply(schedule_observed$doses, supply, population_scenario, population_ref)
 
   schedule <- schedule_observed
   schedule$doses <- doses
@@ -200,9 +244,9 @@ build_schedule <- function(schedule_observed, supply, allocation, region,
   }
 
   ## 2. Allocation: pool the daily doses and give them out by priority queue
-  daily_doses_value <- colSums(doses, dims = 1L)
-  booster_daily_doses_value <- daily_doses_value[3, ]
-  daily_doses_value <- colSums(daily_doses_value[-3, ], dims = 1L)
+  pooled <- pool_supply(doses, supply, schedule_observed$doses)
+  daily_doses_value <- pooled$primary
+  booster_daily_doses_value <- pooled$boosters
 
   vaccine_eligibility <- sircovid::vaccine_eligibility(vaccine_eligibility_min_age)
   stopifnot(length(queue_uptake) == 17, all(queue_uptake >= 0 & queue_uptake <= 1))

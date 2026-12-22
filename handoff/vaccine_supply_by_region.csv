@@ -1,0 +1,161 @@
+"scenario_id","supply","allocation","region","dose","observed_2020","supplied","given","unused","supplied_vs_2020_pct","given_vs_2020_pct"
+"C1","observed","jcvi","england","booster",31629063,31629063,31629062,1,0,0
+"C1","observed","jcvi","england","doses 1 and 2",84651928,84651928,84651977,-49,0,0
+"C1","observed","jcvi","east_of_england","doses 1 and 2",10049178,10049178,10049176,2,0,0
+"C1","observed","jcvi","east_of_england","booster",3857542,3857542,3857544,-2,0,0
+"C1","observed","jcvi","london","doses 1 and 2",12393302,12393302,12393311,-9,0,0
+"C1","observed","jcvi","london","booster",4169110,4169110,4169109,1,0,0
+"C1","observed","jcvi","midlands","doses 1 and 2",15788300,15788300,15788292,8,0,0
+"C1","observed","jcvi","midlands","booster",5887454,5887454,5887448,6,0,0
+"C1","observed","jcvi","north_east_and_yorkshire","doses 1 and 2",12967812,12967812,12967862,-50,0,0
+"C1","observed","jcvi","north_east_and_yorkshire","booster",4870798,4870798,4870796,2,0,0
+"C1","observed","jcvi","north_west","doses 1 and 2",10486544,10486544,10486542,2,0,0
+"C1","observed","jcvi","north_west","booster",3794036,3794036,3794036,0,0,0
+"C1","observed","jcvi","south_east","doses 1 and 2",13917298,13917298,13917313,-15,0,0
+"C1","observed","jcvi","south_east","booster",5440493,5440493,5440500,-7,0,0
+"C1","observed","jcvi","south_west","doses 1 and 2",9049494,9049494,9049481,13,0,0
+"C1","observed","jcvi","south_west","booster",3609630,3609630,3609629,1,0,0
+"A2_central","scaled_total","jcvi","england","booster",31629063,36061822,36061816,6,14,14
+"A2_central","scaled_total","jcvi","england","doses 1 and 2",84651928,96448219,96448161,58,13.9,13.9
+"A2_central","scaled_total","jcvi","east_of_england","doses 1 and 2",10049178,11729444,11729476,-32,16.7,16.7
+"A2_central","scaled_total","jcvi","east_of_england","booster",3857542,4502460,4502462,-2,16.7,16.7
+"A2_central","scaled_total","jcvi","london","doses 1 and 2",12393302,13730161,13730137,24,10.8,10.8
+"A2_central","scaled_total","jcvi","london","booster",4169110,4618842,4618836,6,10.8,10.8
+"A2_central","scaled_total","jcvi","midlands","doses 1 and 2",15788300,18222050,18222015,35,15.4,15.4
+"A2_central","scaled_total","jcvi","midlands","booster",5887454,6794966,6794967,-1,15.4,15.4
+"A2_central","scaled_total","jcvi","north_east_and_yorkshire","doses 1 and 2",12967812,14009271,14009268,3,8,8
+"A2_central","scaled_total","jcvi","north_east_and_yorkshire","booster",4870798,5262007,5262017,-10,8,8
+"A2_central","scaled_total","jcvi","north_west","doses 1 and 2",10486544,12090507,12090491,16,15.3,15.3
+"A2_central","scaled_total","jcvi","north_west","booster",3794036,4374302,4374319,-17,15.3,15.3
+"A2_central","scaled_total","jcvi","south_east","doses 1 and 2",13917298,16014246,16014269,-23,15.1,15.1
+"A2_central","scaled_total","jcvi","south_east","booster",5440493,6260175,6260152,23,15.1,15.1
+"A2_central","scaled_total","jcvi","south_west","doses 1 and 2",9049494,10652540,10652505,35,17.7,17.7
+"A2_central","scaled_total","jcvi","south_west","booster",3609630,4249070,4249063,7,17.7,17.7
+"C5","scaled_by_age","jcvi","england","booster",31629063,38858303,38694945,163358,22.9,22.3
+"C5","scaled_by_age","jcvi","england","doses 1 and 2",84651928,101150115,101150109,6,19.5,19.5
+"C5","scaled_by_age","jcvi","east_of_england","doses 1 and 2",10049178,12272126,12272124,2,22.1,22.1
+"C5","scaled_by_age","jcvi","east_of_england","booster",3857542,4837248,4821669,15579,25.4,25
+"C5","scaled_by_age","jcvi","london","doses 1 and 2",12393302,14466318,14466330,-12,16.7,16.7
+"C5","scaled_by_age","jcvi","london","booster",4169110,4999633,4950721,48912,19.9,18.7
+"C5","scaled_by_age","jcvi","midlands","doses 1 and 2",15788300,19157454,19157444,10,21.3,21.3
+"C5","scaled_by_age","jcvi","midlands","booster",5887454,7352812,7345304,7508,24.9,24.8
+"C5","scaled_by_age","jcvi","north_east_and_yorkshire","doses 1 and 2",12967812,14709736,14709713,23,13.4,13.4
+"C5","scaled_by_age","jcvi","north_east_and_yorkshire","booster",4870798,5682313,5670195,12118,16.7,16.4
+"C5","scaled_by_age","jcvi","north_west","doses 1 and 2",10486544,12629378,12629365,13,20.4,20.4
+"C5","scaled_by_age","jcvi","north_west","booster",3794036,4668979,4666505,2474,23.1,23
+"C5","scaled_by_age","jcvi","south_east","doses 1 and 2",13917298,16762486,16762514,-28,20.4,20.4
+"C5","scaled_by_age","jcvi","south_east","booster",5440493,6747851,6703979,43872,24,23.2
+"C5","scaled_by_age","jcvi","south_west","doses 1 and 2",9049494,11152617,11152619,-2,23.2,23.2
+"C5","scaled_by_age","jcvi","south_west","booster",3609630,4569467,4536572,32895,26.6,25.7
+"C7","scaled_by_age_even","jcvi","england","booster",31629063,38858303,38605660,252643,22.9,22.1
+"C7","scaled_by_age_even","jcvi","england","doses 1 and 2",84651928,101150115,101150103,12,19.5,19.5
+"C7","scaled_by_age_even","jcvi","east_of_england","doses 1 and 2",10049178,12272126,12272126,0,22.1,22.1
+"C7","scaled_by_age_even","jcvi","east_of_england","booster",3857542,4837248,4806940,30308,25.4,24.6
+"C7","scaled_by_age_even","jcvi","london","doses 1 and 2",12393302,14466318,14466315,3,16.7,16.7
+"C7","scaled_by_age_even","jcvi","london","booster",4169110,4999633,4945887,53746,19.9,18.6
+"C7","scaled_by_age_even","jcvi","midlands","doses 1 and 2",15788300,19157454,19157422,32,21.3,21.3
+"C7","scaled_by_age_even","jcvi","midlands","booster",5887454,7352812,7345304,7508,24.9,24.8
+"C7","scaled_by_age_even","jcvi","north_east_and_yorkshire","doses 1 and 2",12967812,14709736,14709729,7,13.4,13.4
+"C7","scaled_by_age_even","jcvi","north_east_and_yorkshire","booster",4870798,5682313,5670195,12118,16.7,16.4
+"C7","scaled_by_age_even","jcvi","north_west","doses 1 and 2",10486544,12629378,12629382,-4,20.4,20.4
+"C7","scaled_by_age_even","jcvi","north_west","booster",3794036,4668979,4666505,2474,23.1,23
+"C7","scaled_by_age_even","jcvi","south_east","doses 1 and 2",13917298,16762486,16762487,-1,20.4,20.4
+"C7","scaled_by_age_even","jcvi","south_east","booster",5440493,6747851,6669234,78617,24,22.6
+"C7","scaled_by_age_even","jcvi","south_west","doses 1 and 2",9049494,11152617,11152642,-25,23.2,23.2
+"C7","scaled_by_age_even","jcvi","south_west","booster",3609630,4569467,4501595,67872,26.6,24.7
+"C9","scaled_total_plus30","jcvi","england","booster",31629063,46880308,38785764,8094544,48.2,22.6
+"C9","scaled_total_plus30","jcvi","england","doses 1 and 2",84651928,125381798,104125686,21256112,48.1,23
+"C9","scaled_total_plus30","jcvi","east_of_england","doses 1 and 2",10049178,15247830,12595280,2652550,51.7,25.3
+"C9","scaled_total_plus30","jcvi","east_of_england","booster",3857542,5853141,4821669,1031472,51.7,25
+"C9","scaled_total_plus30","jcvi","london","doses 1 and 2",12393302,17849189,15013630,2835559,44,21.1
+"C9","scaled_total_plus30","jcvi","london","booster",4169110,6004504,5000245,1004259,44,19.9
+"C9","scaled_total_plus30","jcvi","midlands","doses 1 and 2",15788300,23689869,19722294,3967575,50,24.9
+"C9","scaled_total_plus30","jcvi","midlands","booster",5887454,8833586,7345304,1488282,50,24.8
+"C9","scaled_total_plus30","jcvi","north_east_and_yorkshire","doses 1 and 2",12967812,18211957,15138848,3073109,40.4,16.7
+"C9","scaled_total_plus30","jcvi","north_east_and_yorkshire","booster",4870798,6840568,5670195,1170373,40.4,16.4
+"C9","scaled_total_plus30","jcvi","north_west","doses 1 and 2",10486544,15716695,13040690,2676005,49.9,24.4
+"C9","scaled_total_plus30","jcvi","north_west","booster",3794036,5686545,4666505,1020040,49.9,23
+"C9","scaled_total_plus30","jcvi","south_east","doses 1 and 2",13917298,20818061,17192674,3625387,49.6,23.5
+"C9","scaled_total_plus30","jcvi","south_east","booster",5440493,8138207,6728248,1409959,49.6,23.7
+"C9","scaled_total_plus30","jcvi","south_west","doses 1 and 2",9049494,13848197,11422270,2425927,53,26.2
+"C9","scaled_total_plus30","jcvi","south_west","booster",3609630,5523757,4553598,970159,53,26.2
+"C2","observed","younger_first","england","booster",31629063,31629063,29335562,2293501,0,-7.3
+"C2","observed","younger_first","england","doses 1 and 2",84651928,84651928,84651988,-60,0,0
+"C2","observed","younger_first","east_of_england","doses 1 and 2",10049178,10049178,10049173,5,0,0
+"C2","observed","younger_first","east_of_england","booster",3857542,3857542,3606473,251069,0,-6.5
+"C2","observed","younger_first","london","doses 1 and 2",12393302,12393302,12393306,-4,0,0
+"C2","observed","younger_first","london","booster",4169110,4169110,3910424,258686,0,-6.2
+"C2","observed","younger_first","midlands","doses 1 and 2",15788300,15788300,15788300,0,0,0
+"C2","observed","younger_first","midlands","booster",5887454,5887454,5465655,421799,0,-7.2
+"C2","observed","younger_first","north_east_and_yorkshire","doses 1 and 2",12967812,12967812,12967844,-32,0,0
+"C2","observed","younger_first","north_east_and_yorkshire","booster",4870798,4870798,4383619,487179,0,-10
+"C2","observed","younger_first","north_west","doses 1 and 2",10486544,10486544,10486548,-4,0,0
+"C2","observed","younger_first","north_west","booster",3794036,3794036,3476319,317717,0,-8.4
+"C2","observed","younger_first","south_east","doses 1 and 2",13917298,13917298,13917328,-30,0,0
+"C2","observed","younger_first","south_east","booster",5440493,5440493,5049739,390754,0,-7.2
+"C2","observed","younger_first","south_west","doses 1 and 2",9049494,9049494,9049489,5,0,0
+"C2","observed","younger_first","south_west","booster",3609630,3609630,3443333,166297,0,-4.6
+"C3","scaled_total","younger_first","england","booster",31629063,36061822,32874770,3187052,14,3.9
+"C3","scaled_total","younger_first","england","doses 1 and 2",84651928,96448219,96448146,73,13.9,13.9
+"C3","scaled_total","younger_first","east_of_england","doses 1 and 2",10049178,11729444,11729464,-20,16.7,16.7
+"C3","scaled_total","younger_first","east_of_england","booster",3857542,4502460,4117639,384821,16.7,6.7
+"C3","scaled_total","younger_first","london","doses 1 and 2",12393302,13730161,13730136,25,10.8,10.8
+"C3","scaled_total","younger_first","london","booster",4169110,4618842,3988568,630274,10.8,-4.3
+"C3","scaled_total","younger_first","midlands","doses 1 and 2",15788300,18222050,18222028,22,15.4,15.4
+"C3","scaled_total","younger_first","midlands","booster",5887454,6794966,6302286,492680,15.4,7
+"C3","scaled_total","younger_first","north_east_and_yorkshire","doses 1 and 2",12967812,14009271,14009256,15,8,8
+"C3","scaled_total","younger_first","north_east_and_yorkshire","booster",4870798,5262007,4847743,414264,8,-0.5
+"C3","scaled_total","younger_first","north_west","doses 1 and 2",10486544,12090507,12090495,12,15.3,15.3
+"C3","scaled_total","younger_first","north_west","booster",3794036,4374302,4017298,357004,15.3,5.9
+"C3","scaled_total","younger_first","south_east","doses 1 and 2",13917298,16014246,16014262,-16,15.1,15.1
+"C3","scaled_total","younger_first","south_east","booster",5440493,6260175,5718141,542034,15.1,5.1
+"C3","scaled_total","younger_first","south_west","doses 1 and 2",9049494,10652540,10652505,35,17.7,17.7
+"C3","scaled_total","younger_first","south_west","booster",3609630,4249070,3883095,365975,17.7,7.6
+"C6","scaled_by_age","younger_first","england","booster",31629063,38858303,35150392,3707911,22.9,11.1
+"C6","scaled_by_age","younger_first","england","doses 1 and 2",84651928,101150115,101150079,36,19.5,19.5
+"C6","scaled_by_age","younger_first","east_of_england","doses 1 and 2",10049178,12272126,12272129,-3,22.1,22.1
+"C6","scaled_by_age","younger_first","east_of_england","booster",3857542,4837248,4398719,438529,25.4,14
+"C6","scaled_by_age","younger_first","london","doses 1 and 2",12393302,14466318,14466314,4,16.7,16.7
+"C6","scaled_by_age","younger_first","london","booster",4169110,4999633,4290629,709004,19.9,2.9
+"C6","scaled_by_age","younger_first","midlands","doses 1 and 2",15788300,19157454,19157439,15,21.3,21.3
+"C6","scaled_by_age","younger_first","midlands","booster",5887454,7352812,6743056,609756,24.9,14.5
+"C6","scaled_by_age","younger_first","north_east_and_yorkshire","doses 1 and 2",12967812,14709736,14709709,27,13.4,13.4
+"C6","scaled_by_age","younger_first","north_east_and_yorkshire","booster",4870798,5682313,5223584,458729,16.7,7.2
+"C6","scaled_by_age","younger_first","north_west","doses 1 and 2",10486544,12629378,12629380,-2,20.4,20.4
+"C6","scaled_by_age","younger_first","north_west","booster",3794036,4668979,4242701,426278,23.1,11.8
+"C6","scaled_by_age","younger_first","south_east","doses 1 and 2",13917298,16762486,16762502,-16,20.4,20.4
+"C6","scaled_by_age","younger_first","south_east","booster",5440493,6747851,6097675,650176,24,12.1
+"C6","scaled_by_age","younger_first","south_west","doses 1 and 2",9049494,11152617,11152606,11,23.2,23.2
+"C6","scaled_by_age","younger_first","south_west","booster",3609630,4569467,4154028,415439,26.6,15.1
+"C8","scaled_by_age_even","younger_first","england","booster",31629063,38858303,34787869,4070434,22.9,10
+"C8","scaled_by_age_even","younger_first","england","doses 1 and 2",84651928,101150115,101150105,10,19.5,19.5
+"C8","scaled_by_age_even","younger_first","east_of_england","doses 1 and 2",10049178,12272126,12272117,9,22.1,22.1
+"C8","scaled_by_age_even","younger_first","east_of_england","booster",3857542,4837248,4340642,496606,25.4,12.5
+"C8","scaled_by_age_even","younger_first","london","doses 1 and 2",12393302,14466318,14466298,20,16.7,16.7
+"C8","scaled_by_age_even","younger_first","london","booster",4169110,4999633,4278979,720654,19.9,2.6
+"C8","scaled_by_age_even","younger_first","midlands","doses 1 and 2",15788300,19157454,19157435,19,21.3,21.3
+"C8","scaled_by_age_even","younger_first","midlands","booster",5887454,7352812,6684811,668001,24.9,13.5
+"C8","scaled_by_age_even","younger_first","north_east_and_yorkshire","doses 1 and 2",12967812,14709736,14709732,4,13.4,13.4
+"C8","scaled_by_age_even","younger_first","north_east_and_yorkshire","booster",4870798,5682313,5134416,547897,16.7,5.4
+"C8","scaled_by_age_even","younger_first","north_west","doses 1 and 2",10486544,12629378,12629401,-23,20.4,20.4
+"C8","scaled_by_age_even","younger_first","north_west","booster",3794036,4668979,4227317,441662,23.1,11.4
+"C8","scaled_by_age_even","younger_first","south_east","doses 1 and 2",13917298,16762486,16762489,-3,20.4,20.4
+"C8","scaled_by_age_even","younger_first","south_east","booster",5440493,6747851,6031379,716472,24,10.9
+"C8","scaled_by_age_even","younger_first","south_west","doses 1 and 2",9049494,11152617,11152633,-16,23.2,23.2
+"C8","scaled_by_age_even","younger_first","south_west","booster",3609630,4569467,4090325,479142,26.6,13.3
+"C10","scaled_total_plus30","younger_first","england","booster",31629063,46880308,38785764,8094544,48.2,22.6
+"C10","scaled_total_plus30","younger_first","england","doses 1 and 2",84651928,125381798,104125686,21256112,48.1,23
+"C10","scaled_total_plus30","younger_first","east_of_england","doses 1 and 2",10049178,15247830,12595280,2652550,51.7,25.3
+"C10","scaled_total_plus30","younger_first","east_of_england","booster",3857542,5853141,4821669,1031472,51.7,25
+"C10","scaled_total_plus30","younger_first","london","doses 1 and 2",12393302,17849189,15013630,2835559,44,21.1
+"C10","scaled_total_plus30","younger_first","london","booster",4169110,6004504,5000245,1004259,44,19.9
+"C10","scaled_total_plus30","younger_first","midlands","doses 1 and 2",15788300,23689869,19722294,3967575,50,24.9
+"C10","scaled_total_plus30","younger_first","midlands","booster",5887454,8833586,7345304,1488282,50,24.8
+"C10","scaled_total_plus30","younger_first","north_east_and_yorkshire","doses 1 and 2",12967812,18211957,15138848,3073109,40.4,16.7
+"C10","scaled_total_plus30","younger_first","north_east_and_yorkshire","booster",4870798,6840568,5670195,1170373,40.4,16.4
+"C10","scaled_total_plus30","younger_first","north_west","doses 1 and 2",10486544,15716695,13040690,2676005,49.9,24.4
+"C10","scaled_total_plus30","younger_first","north_west","booster",3794036,5686545,4666505,1020040,49.9,23
+"C10","scaled_total_plus30","younger_first","south_east","doses 1 and 2",13917298,20818061,17192674,3625387,49.6,23.5
+"C10","scaled_total_plus30","younger_first","south_east","booster",5440493,8138207,6728248,1409959,49.6,23.7
+"C10","scaled_total_plus30","younger_first","south_west","doses 1 and 2",9049494,13848197,11422270,2425927,53,26.2
+"C10","scaled_total_plus30","younger_first","south_west","booster",3609630,5523757,4553598,970159,53,26.2
