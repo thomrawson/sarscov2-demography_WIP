@@ -221,31 +221,61 @@ and keep their outputs under the new IDs.
 
 ---
 
-## 10. Vaccine supply scenarios C5-C10 (D-012, December 2026)
+## 10. Vaccine scenarios C2-C10 (D-012 and the under-50s-first change, December 2026)
 
-1. **Laptop:** `git push origin revision`
-2. **BMRC**, in the repo folder:
+One submission: C5-C10 are new; C2, C3 and C4 are re-runs with ages 5-14 last in the under-50s-first
+order. Their earlier runs stay on BMRC but are superseded.
+
+1. **Laptop:**
+
+   ```
+   git push origin revision
+   ```
+
+2. **BMRC**, on a login node, in the repo folder:
 
    ```
    git fetch origin && git checkout revision && git pull
-   git log --oneline -3
+   git log --oneline -5
+   grep -c "split_children" src/02_parameters/R/schedule.R
    ```
 
-   If `git pull` complains about `orderly.sqlite`, follow section 9, step 2.
-3. **Dry run** (submits nothing). Expect exactly **6, 42, 6, 6**:
+   The log must include "Under-50s-first order: ages 5-14 go last, after 50-54", and `grep` must
+   print 2. If `git pull` complains about `orderly.sqlite`, follow section 9, step 2.
+3. **Dry run** (submits nothing). Expect **9, 63, 9, 9**. "NAs introduced by coercion" is normal:
 
    ```
    module load R
-   bash -c 'IDS="C5,C6,C7,C8,C9,C10"
+   bash -c 'IDS="C2,C3,C4,C5,C6,C7,C8,C9,C10"
    for f in 02_parameters 03_simulations 04_combine_simulations 05_combine_vaccinations; do
      Rscript BMRC_${f}_submission.R NA "$IDS"; done'
    ```
 
-4. **Submit** from the repo root on a login node:
+4. **Submit** from the repo root, and note the four job IDs it prints:
 
    ```
-   bash BMRC_submit.sh "C5,C6,C7,C8,C9,C10"
+   bash BMRC_submit.sh "C2,C3,C4,C5,C6,C7,C8,C9,C10"
    ```
 
-5. **Copy back** the six new `06_parsed_simulations` folders, whole (section 7), and tell Claude
-   Code their IDs. The `02_parameters` folders are not needed: the same six were built locally.
+   Do not pull or change the repo on BMRC until all jobs have finished.
+5. **Check progress:**
+
+   ```
+   squeue -u $USER
+   sacct -j <02 job>,<03 job>,<04 job>,<05 job> --format=JobID,State,Elapsed,MaxRSS
+   ```
+
+6. **Check the inputs once 03 is running.** Every 03 job must read a 02 run made by this submission:
+
+   ```
+   grep -ho "02_parameters@[0-9a-f-]*" slurm_outputs/covid2047_03_<03 job>_*.out | sort | uniq -c
+   ```
+
+   Expect 9 IDs, all dated today, 7 times each once all 63 have started. Each step takes the
+   newest finished run with matching settings, so an old date means stop and tell Claude Code.
+   Steps start only if every task of the step before succeeded. If one fails, the later ones stay
+   in the queue as `DependencyNeverSatisfied`: cancel those and ask before resubmitting. Never
+   submit 04 or 05 by hand for C2, C3 or C4 while any 03 task is missing, because they would
+   use the old run for that region.
+7. **Copy back** the nine new `06_parsed_simulations` folders, whole (section 7), and tell Claude
+   Code their IDs. The `02_parameters` folders are not needed: the same nine were built locally.

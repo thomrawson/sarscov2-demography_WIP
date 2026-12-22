@@ -1782,3 +1782,29 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - **Consequence for the younger-first order (C2, C3, C4, C6, C8, C10):** that whole group moves ahead of 50-69, so 10-14s are vaccinated before
   50-69s too. The descriptions "18-49 before 50-69" and "under-50s first" in `schedule.R`, `run.R`, `scenarios.csv` and the 0S8 figure do not say so.
 - The oldest-first runs already in use, including A2_central and B1, have the same feature. The queue is unchanged; Thom to decide before production.
+
+## 2026-12-22 (seventh entry): under-50s-first order, ages 5-14 last; C2-C10 ready for one BMRC submission
+
+- **Decision (Thom, 2026-12-22):** in the under-50s-first order only, ages 5-14 move to the end, after 50-54, for first doses and boosters. Ages
+  15-19 stay, because the model cannot separate 15-17 from 18-19. The oldest-first queue is unchanged and children get no realistic start
+  date; the timing is disclosed as a limitation. No sensitivity test. Not yet in `decisions.md`.
+- **Commits:** 30f7fe1 (supply rules), 421126f (C5-C10 in the registry), b440d8d (planning docs), and the order change just before this entry.
+  Labels now read "under-50s (ages 15-49) ahead of 50-69s, ages 5-14 last"; the 0S8 figure is relabelled but not re-run.
+- **Schedule checks** (`analysis/check_younger_first_order.R`), passed: all 43 scenarios without this order identical; C2, C3, C4, C6, C8 and C10 are
+  supplied the same doses every day in every region. No booster is scheduled for anyone not eligible.
+- **Ages 10-14** (`handoff/younger_first_before_after_timing.csv`): before, all six gave every willing child a first dose by August 2021. Now none are
+  reached in C2 and C3; final coverage is 12% in C4, 8% in C6 and 13% in C8. C10 still finishes on 25 June 2021 (37%), because doses are plentiful.
+- **Final first-dose coverage that changed** (`handoff/younger_first_before_after_coverage.csv`), before to after: 50-54 C3 28 to 48%, C4 72 to 94%, C6 74 to 95%, C8
+  76 to 93%; C2 60-64 35 to 45% and 65-69 69 to 91%; C3 55-59 89 to 95%. C10 is unchanged.
+- **Dev runs** (South West, 20 draws): six runs, no errors. The per-draw summaries and coverage have no NAs. The daily output has NaN only in the
+  `ihr`, `hfr` and `ifr` rows (0/0 on days without events), as in every existing run, A2_central included.
+- **Effect of the change on the cost of the order, for the planning chat** (South West, 20 draws, all deaths, before to after): C3 - A2_central 55 (-930 to 818)
+  to 924 (462 to 1,372); C6 - C5 -464 (-1,293 to 157) to 843 (-50 to 1,260); C8 - C7 -192 (-1,022 to 455) to 1,058 (678 to 1,516); C10 - C9 -364 to -285.
+  Infections rise in C3, C6 and C8 although more 50-69s are vaccinated, so the likely cause is that children are now unvaccinated. The oldest-first
+  arms still vaccinate 10-14s from June 2021 (C5 33%), so the contrast is no longer only 15-49 against 50-69: it includes fewer children vaccinated.
+- **Submission test:** the real `BMRC_submit.sh` run in a scratch copy with a fake `sbatch`: 9 x 02, 63 x 03, 9 x 04+06, 9 x 05, each waiting for the one before.
+  03-06 take the newest finished run with matching settings. Locally, C2, C3 and C4 picked the new 02 runs with the old ones present.
+- **Superseded, kept, not to be used:** 06 C2 `20261217-224311-d7ff3935`, C3 `20261217-224311-df316e7d`, C4 `20261217-224340-ee6e57f0`; 02 C2 `20261217-163805-459e96a6`,
+  C3 `20261217-163408-d902d5aa`, C4 `20261217-163411-08c4db3d`; today's first builds of C6 `20261222-203132-7cf05213`, C8 `20261222-203135-05611109`, C10
+  `20261222-203137-7953e854`; and the 03-05 runs made from them. The current 07-10 runs and the 0S8 figure use the old C2-C4 until re-run.
+- **Next:** Thom pushes and submits (`docs/BMRC_guide.md`, section 10). Then 07 contrasts, 07-10, 0S8 and Fig. 4.
