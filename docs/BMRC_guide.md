@@ -218,3 +218,34 @@ and keep their outputs under the new IDs.
 | E3U_2020 | 20261220-132212-fd93c05c |
 | E3U_2020_jcvi | 20261220-132213-63be390e |
 | E3U_2047 | 20261220-132213-061ce821 |
+
+---
+
+## 10. Vaccine supply scenarios C5-C10 (D-012, December 2026)
+
+1. **Laptop:** `git push origin revision`
+2. **BMRC**, in the repo folder:
+
+   ```
+   git fetch origin && git checkout revision && git pull
+   git log --oneline -3
+   ```
+
+   If `git pull` complains about `orderly.sqlite`, follow section 9, step 2.
+3. **Dry run** (submits nothing). Expect exactly **6, 42, 6, 6**:
+
+   ```
+   module load R
+   bash -c 'IDS="C5,C6,C7,C8,C9,C10"
+   for f in 02_parameters 03_simulations 04_combine_simulations 05_combine_vaccinations; do
+     Rscript BMRC_${f}_submission.R NA "$IDS"; done'
+   ```
+
+4. **Submit** from the repo root on a login node:
+
+   ```
+   bash BMRC_submit.sh "C5,C6,C7,C8,C9,C10"
+   ```
+
+5. **Copy back** the six new `06_parsed_simulations` folders, whole (section 7), and tell Claude
+   Code their IDs. The `02_parameters` folders are not needed: the same six were built locally.

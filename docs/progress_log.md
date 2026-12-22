@@ -1744,3 +1744,41 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - Agreed with Thom: Fig. 4 will be rebuilt around how vaccine supply must change (new scenarios C5-C10). The figure of the previous entry
   is the starting point for Extended Data, as `src/0S8_Supply_Versus_Allocation`, run `20261222-202916-ac045519`.
   Values and image are identical to run `20261222-123728-2b17f596` of the old task name; only file names changed.
+
+## 2026-12-22 (fifth entry): vaccine supply options and scenarios C5-C10 (D-012), ready for BMRC
+
+- **Schedule code** (`src/02_parameters/R/schedule.R`): `scaled_by_age` now also works with the two queues; new `scaled_by_age_even` and
+  `scaled_total_plus30` (queues only). Supply is split into `scale_supply()` and `pool_supply()`, so the checks call the real code. No new
+  parameters, so the 02/03 arguments and the 03 query are unchanged. `scenarios.csv`: C5-C10 added, 49 rows.
+- **Schedule checks** (`analysis/check_vaccine_supply.R`, 18 s), all passed: 39 of 39 stored scenarios identical (every supply x allocation in
+  use); C5's daily supply equals A2_scaled_by_age's; C5 and C7 supply exactly the same regional totals; `scaled_by_age` x `jcvi` in 2020 is B1.
+  In the six built 02 runs no booster is scheduled for anyone not yet eligible.
+- **Doses** (`handoff/vaccine_supply_by_region.csv`), England, given against 2020-22: A2_central +14%; C5 and C7 +20% (doses 1 and 2)
+  and +22% (boosters); C9 +23%, although 48% more are supplied: 29.4M go unused and first doses finish on 25 June 2021. C9 gives only 2% more
+  doses than C5, mostly sooner, so it should be labelled by doses given. C5 and C7 leave 0.16M and 0.25M boosters unused.
+- **Coverage** (`handoff/vaccine_early_coverage.csv`, scheduled): first doses at 70-79 by 31 January 2021 are 4% (C1), 19% (A2_central),
+  27% (C7), 57% (C5), 60% (C9). By 31 May the ages over 50 are the same in all five; what differs is under-50s.
+- **Dev runs** (South West, 20 draws, `handoff/C5_C10_dev_config_south_west_20_draws.csv`): A2_central is identical to the 19 December dev run.
+  All deaths: A2_central - C1 -2,331 (-3,103 to -1,427); C5 - A2_central -1,378 (-2,151 to -807); C7 - A2_central -1,115 (-1,649 to -765);
+  C5 - C7 -263 (-688 to 146); C9 - A2_central -1,979 (-3,061 to -1,223).
+- **For the planning chat, provisional (one region, 20 draws):** the dev runs do not support D-012's working message that going beyond population
+  growth "gains much less for deaths": here it gains about 60% as much as the first step. The gain comes from the extra doses; no benefit of
+  having them early is detected. One region cannot settle this for England; the message should wait for the full runs, as D-012 says.
+- **Deviation:** early coverage is from the schedule, because the model keeps only final coverage. Peak beds have no age breakdown.
+- **Next:** Thom pushes and submits (`docs/BMRC_guide.md`, section 10): 6 x 02, 42 x 03, 6 x 04+06, 6 x 05. Then the new 07 contrasts and Fig. 4.
+
+## 2026-12-22 (sixth entry): Thom's changes to the C5-C10 plan; the queue reaches under-18s early (decision needed)
+
+- **C9 and C10** are described by doses given (about +23% on 2020-22), as where extra doses stop being used, not the most vaccination could
+  achieve (`schedule.R`, `run.R`, `scenarios.csv`; text only, schedules rechecked: 39 of 39 identical).
+- **Fig. 4 panel b** will join C1, A2_central, C5, C9 (oldest first) and C2, C3, C6, C10 (under-50s first). C7 and C8 stay off the path;
+  C5 - C7 and C7 - A2_central go in the text and Extended Data. This settles D-012's "in order of supply".
+- **Early coverage** now has A1 as a reference (2020 population, same definition). First doses by 31 January 2021: 70-79 real rollout 55.0%, C5 56.5%;
+  80+ real rollout 86.9%, C5 95.1%. `data_vaccination.csv` gives the same A1 values as the schedule.
+- **Under-20s** (`handoff/vaccine_under20_timing.csv`, from `analysis/check_vaccine_supply.R`; start and half = 1% and 50% of the willing). sircovid's last
+  priority group is ages 5-29 together, with no later start for under-18s. Real rollout at 10-14: start 2 September 2021, half 4 November.
+  First doses at 10-14 given before 2 September 2021: 12k in reality; C1 22k; A2_central 539k; C5 876k; B1 974k; C3, C6, C9 and C10 1.12M (all of them).
+  Start dates: C10 13 March, C6 23 March, C3 15 April, C9 6 May, B1 19 June, C5 20 June, A2_central 30 June, C1 30 July 2021.
+- **Consequence for the younger-first order (C2, C3, C4, C6, C8, C10):** that whole group moves ahead of 50-69, so 10-14s are vaccinated before
+  50-69s too. The descriptions "18-49 before 50-69" and "under-50s first" in `schedule.R`, `run.R`, `scenarios.csv` and the 0S8 figure do not say so.
+- The oldest-first runs already in use, including A2_central and B1, have the same feature. The queue is unchanged; Thom to decide before production.
