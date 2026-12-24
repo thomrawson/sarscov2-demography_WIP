@@ -1516,3 +1516,17 @@ tested.
 **Correction to D-008 amendment 3.** Its table gives Reconnect A 78,300 excess deaths. That is the
 80+ figure. The all-age figure is 99,000 (86,100-112,900), about the same as the main estimate.
 Its ratios, and the Reconnect C row, are correct.
+
+## D-008 amendment 5: production values for R and infections by age (2026-12-24, approved)
+
+Corrects the "Mechanism" paragraph of D-008 amendment 2. Its figures came from the South West test
+configuration (20 draws) and must not be quoted. England production values, whole period:
+
+| 2047 against 2020 | POLYMOD | Reconnect C (all contacts) | Reconnect A (individual contacts) |
+|---|---|---|---|
+| R at the start of the epidemic | +0.4% (2.59 to 2.60) | -0.3% | -0.2% |
+| Infections per person, 75-79 | 1.04 (1.01-1.07) | 0.88 (0.86-0.91) | 1.03 (1.00-1.06) |
+| Infections per person, 80+ | 1.05 (1.03-1.08) | 0.84 (0.82-0.86) | 0.99 (0.97-1.02) |
+
+R is from 07 run `20261222-121449-d8ce88fe`; infections are from 07 run `20261222-230538-b94ef996`. The
+paragraph's argument stands: the reduction under Reconnect comes from who is infected, not from R.

@@ -21,8 +21,9 @@ rewrite.
 effect" is close to tautological, and a referee can say so. It is a supporting result, not a
 headline.
 
-**1. Infections rise a little per person; deaths rise a lot.** Infections rise 1.23x (1.21-1.25)
-against population growth of 1.14x, so 1.08x per person (1.06-1.10), and R rises 0.77%. Deaths rise
+**1. Infections rise a little per person; deaths rise a lot.** Infections rise 1.23x (1.20-1.25)
+against population growth of 1.14x, so 1.08x per person (1.06-1.10), and R at the start
+of the epidemic rises 0.4% (2.59 to 2.60). Deaths rise
 1.64x (1.51-1.77), or 1.44x per person. Without vaccination, infections per person do not rise at all
 (0.99), so the small rise appears only with the vaccine programme in place. The
 Shapley split makes the contrast sharp: age structure is **8% of the extra infections and 71% of the
@@ -30,7 +31,8 @@ extra deaths**. That is not obvious in advance, since an older population could 
 produced a smaller epidemic (older people mix less) or a larger one. Instead a similar-sized epidemic
 per person lands on more fragile people. Build the abstract around this. *Corrected 2026-12-22: the
 earlier 1.14x was population growth, not infections. Do not write that the epidemic "barely
-changes" or that infections grow only with the population.*
+changes" or that infections grow only with the population. Corrected 2026-12-24: R was given as 0.77%,
+which came from the South West test configuration; 0.4% is England, 07 run `20261222-121449-d8ce88fe`.*
 
 **2. Vaccinating the old first does not rescue you.** The ageing effect is 1.64 with vaccination and
 1.57 without; the vaccine supply-and-timing term is 1% of the excess deaths. The intuitive response
@@ -67,8 +69,8 @@ adults are largely immune (E2) and 1.37 with an influenza-like severity gradient
 older adults" is withdrawn, because E3 lowers admissions as much as E2.*
 
 **The burden is already growing by 2027 (checked 2026-12-24).** Against the 2020 population under the same
-rule, total deaths are 1.13x (1.05-1.22) in 2027 and 1.37x (1.26-1.47) in 2037, against 1.64x in 2047.
-Per person, deaths are 1.08x (0.995-1.165) in 2027 and 1.25x (1.15-1.34) in 2037. So write that the burden is already
+rule, total deaths are 1.13x (1.04-1.22) in 2027 and 1.37x (1.26-1.47) in 2037, against 1.64x in 2047.
+Per person, deaths are 1.08x (0.995-1.165) in 2027 and 1.24x (1.15-1.34) in 2037. So write that the burden is already
 rising by 2027 and grows steadily, but not that ageing alone clearly explains the 2027 rise: the
 per-person interval just includes no change.
 
@@ -110,9 +112,10 @@ alone - a referee comparing replay panels will see the Delta and ICU gaps immedi
 the main reason POLYMOD stays primary.
 
 **The extrapolation artefact has a direction worth reporting as a finding (D-008 amendment 2).**
-Under Reconnect the 2047/2020 infection multiplier falls below 1 at the top of the age range (0.95
-at 75-79, 0.88 at 80+) against POLYMOD's 1.15 and 1.19, while the effect on R is negligible in both
-(0.77% and 0.04%). Because Reconnect's per-capita contact drops steeply above 80, an ageing
+Under Reconnect C, infections per person in 2047 fall below their 2020 level at the top of the age range
+(0.88 at 75-79, 0.84 at 80+) against POLYMOD's 1.04 and 1.05, while the effect on R is small in both
+(-0.3% and +0.4%). *Corrected 2026-12-24 to the England production runs; the earlier 0.95, 0.88, 1.15, 1.19,
+0.77% and 0.04% came from the South West test configuration.* Because Reconnect's per-capita contact drops steeply above 80, an ageing
 population leaves the oldest a larger but still weakly connected group; POLYMOD's copied-down 70+
 rate keeps them as connected as 70-74. So the artefact overstates how much infection reaches the
 oldest in an older population. This answers R1.7 and R3.3 substantively rather than defensively.
@@ -567,7 +570,7 @@ work and write-up obligations:
   vaccine programme, and barely by age structure, while deaths are driven overwhelmingly by age
   structure (68.0k, 71%). The epidemic is much the same; the population it meets is more fragile.
 - **Nothing else in Fig. 3 is about transmission.** All four panels are burden. Ageing raises R by
-  0.77% under POLYMOD and 80+ infections per person by only 1.05, so the honest message is that
+  0.4% under POLYMOD and 80+ infections per person by only 1.05, so the honest message is that
   ageing changes consequences far more than it changes spread.
 - **Panel A shows Shapley values over all three factors (D-011).** Three new corner scenarios are
   needed: age structure alone (2047 age structure at 2020 total size, scaled_by_age, observed);
