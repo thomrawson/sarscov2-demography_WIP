@@ -66,10 +66,11 @@ adults are largely immune (E2) and 1.37 with an influenza-like severity gradient
 2026-12-22 for the E2 and E3 re-runs: "the only thing that dampens the effect is prior immunity in
 older adults" is withdrawn, because E3 lowers admissions as much as E2.*
 
-**Worth checking before the message order is fixed:** what Fig. 2E shows at 2027. "In 2047" invites a
-reader to file the paper under long-range projection; if the 2027 point already shows a material
-rise, the framing becomes "this is happening now, and here is the trajectory", which is more urgent.
-A3_2027 and A3_2037 are already run, so the number exists.
+**The burden is already growing by 2027 (checked 2026-12-24).** Against the 2020 population under the same
+rule, total deaths are 1.13x (1.05-1.22) in 2027 and 1.37x (1.26-1.47) in 2037, against 1.64x in 2047.
+Per person, deaths are 1.08x (0.995-1.165) in 2027 and 1.25x (1.15-1.34) in 2037. So write that the burden is already
+rising by 2027 and grows steadily, but not that ageing alone clearly explains the 2027 rise: the
+per-person interval just includes no change.
 
 ---
 
@@ -85,7 +86,7 @@ facts in the same breath.
 
 **The contact-data range is a main result, not a caveat (D-008 amendment 3).** At production scale,
 ageing raises deaths by 64% under POLYMOD (excess 99,200) and 41% under Reconnect C (64,200), with
-treatment A at 57% (78,300) and not distinguishable from POLYMOD. POLYMOD stays the primary estimate
+treatment A at 57% (99,000) and not distinguishable from POLYMOD. POLYMOD stays the primary estimate
 because beta(t) was fitted with its contacts and it is the only arm reproducing the observed time
 course, but the 41-64% range goes in the abstract and gets its own figure. Reconnect does not
 amplify anything, and no sentence may say it does. Frame it as a finding: POLYMOD's copied-down 70+
@@ -313,6 +314,27 @@ increase. That is small beside the 10.3k (8.0k-12.6k) from having the extra dose
 zero. For admissions the difference is not clear (5.1k, -2.1k to 12.1k). "Beyond population growth gains
 little" is wrong for both outcomes.
 
+**The "+20%, steady" line in Fig. 4A steps up slightly in autumn 2021; explain it if asked (D-012 amendment
+2).** C7 is built to supply the same totals as C5, matched separately for first and second doses (+19.5%)
+and for boosters (+22.9%), which gives +20.4% overall. The booster figure is higher because, up to
+February 2022, boosters went mostly to older people, whose age groups grow most by 2047. The line
+therefore sits at about 19.5% until mid-September 2021, rises to about 22.5% when most doses are
+boosters, then drifts back to about 21%. The cause is the two different multipliers, not the fact that
+boosters are scaled separately: one multiplier applied to both would give a flat line. Put this in the
+SI vaccine methods. For the caption, if wanted: "The steady 20% increase is slightly larger for boosters
+(23%) than for first and second doses (19.5%), to match the totals of the programme that follows each
+age group."
+
+**Figs 3 and 4 do not contradict each other on vaccines; say why (checked 2026-12-24).** Fig. 3 gives vaccination about 1% of
+the extra deaths, while Fig. 4 shows 20% more doses averting 10-13k. They answer different questions.
+Fig. 3 compares the central programme (+14%, oldest first) with one that keeps 2021's coverage in every
+age group (A2_scaled_by_age), averaged over orderings. Fig. 4 compares amounts of vaccine, always
+oldest first. That queue is more efficient than the real 2021 pattern: with the same +20% doses it
+gives 241k deaths (C5) against 249k (A2_scaled_by_age). One sentence in the Results is enough.
+
+**The bed-peak comparison is like for like (checked 2026-12-24).** General and ICU beds peak before Delta in both B1
+and A2_central, so the peak ratios compare the same wave.
+
 **Overlapping intervals in Fig. 4C do not mean the programmes are equal (D-012 amendment 2).** Each interval
 compares one programme with 2020. Differences between programmes are paired and much tighter; quote
 those in the text.
@@ -471,7 +493,7 @@ reuses a submitted figure; the submitted Figs 2-3 are demoted to Extended Data.
 | Fig. 2 | Ageing raises severe burden far beyond population growth: totals, per capita, by age, all-setting deaths, peaks, against the static benchmark | A1-A3, B5 |
 | Fig. 3 | What drives the excess: size, composition and vaccine supply/timing, by period | B3, B4, A2 |
 | Fig. 4 | How vaccine supply must grow for the 2047 population: doses needed, infections against deaths under two priority orders, and the extra burden that remains (D-012 amendment 2) | C1-C3, C5-C8, A2_central, B1 |
-| Fig. 5 | Robustness: ageing ratio and dynamic share across contacts, older-age severity, influenza-like profiles and demographic variants | D, E, G, A4 |
+| Fig. 5 | Robustness: deaths and admissions per person, and total deaths in 2020 and 2047, changing one assumption at a time (D-013) | A2_central, D1, D1A, E1-E4, A4 central, G1, G2 |
 | Extended Data | Queue validation; C1-C4 factorial (0S8), coverage by age and peak beds, and a C9-C10 table (D-012); submitted Figs 2-3; contact matrices; profile curves; occupancy at historical intervention dates; migration grid; decomposition chain beside the full scenario grid | B1, A, C |
 
 There is no Fig. 6 in the new set, and no planned figure draws on `1_month_earlier`.
@@ -587,25 +609,47 @@ contributes, closing on the statement that the four differences sum exactly to t
 Also worth considering as a strip above Fig. 3 panel A, since panel A currently asks readers to
 accept a composition whose construction is invisible - it may do more good there than panel C does.
 
-**Fig. 5, robustness (D-008 amendment 3).** The figure that carries the "main result, not a caveat"
-decision. The plan asks for two quantities here, the ageing ratio *and* the dynamic share, across
-modules D, E, G and A4 - do not build only the ratio. Forest-plot form: one row per assumption set;
-point and 95% interval on the same-rule ageing ratio for all deaths, England, total period. Rows:
-POLYMOD (A2_central, marked as the primary estimate), Reconnect C, Reconnect A, E1, E2, E3, E4, G1,
-G2 and the A4 low- and high-migration population projections. Reconnect C and A are separate rows, not pooled: they
-differ at x0.90 (0.83-0.98). The dynamic share goes in its own panel on the same rows - at
-production scale it separates the arms more sharply than the ratio does (POLYMOD 7%, Reconnect C
--44%, A -6%, E1 11%, G1 13%, G2 2%), so it is doing real work rather than decorating.
+**Keep the migration finding from the submission: migration changes the population a lot and the burden
+little (Thom, 2026-12-24).** Make it explicitly in the Results beside Fig. 5. All three projections use the
+central vaccine rule (England, 2047, 07 run `20261222-230538-b94ef996`):
 
-- A column of excess deaths beside each row, so the ratio and the excess are read together. This is
-  the point of the figure, not decoration: x0.86 and "a third of the excess" are the same number,
-  and the figure must not let a reader see only the flattering one.
-- Admissions in a second panel if it fits without crowding; otherwise admissions go to the SI.
-- G1 and G2 have different total populations (58.8M and 71.2M against 64.4M), so their rows use the
-  per-100,000 ratio and the axis says so, or they get their own panel. Never total and per-capita
-  ratios on one unlabelled axis.
-- E3's row uses the deflated runs, which are in. E3U goes in the SI as the sensitivity (D-010
-  amendments 3 and 4).
+| Migration | Population | Aged 65+ | Aged 80+ | Admissions | Deaths | Deaths per person v. 2020 |
+|---|---|---|---|---|---|---|
+| Low | 60.2M (+6%) | 14.6M | 5.30M | 672k | 250k | 1.51 (1.41-1.63) |
+| Principal | 64.4M (+14%) | 14.7M | 5.33M | 689k | 255k | 1.44 (1.33-1.56) |
+| High | 69.8M (+23%) | 14.9M | 5.36M | 715k | 260k | 1.36 (1.25-1.46) |
+
+- **The point:** from low to high migration England has 9.5 million more people (+16%), but only 3.7% more
+  deaths and 6.5% more admissions.
+- **Why:** migration mostly adds younger people. 85% of the extra people are under 50 and 3.5% are 65 or
+  over, so the number of older people, who carry most of the severe burden, barely changes.
+- **Per person, burden falls as migration rises**, because the same number of older people is spread over a larger
+  population. That is a change in the denominator, not protection: do not write that migration reduces
+  pandemic deaths.
+- **Correct the old wording.** The submission says migration leaves the age composition "largely intact".
+  The number of older people is nearly the same, but their share is not: 65+ falls from 24.2% to 21.4%.
+- Daily vaccine doses grow with total population, so the high projection also has more doses. The
+  comparison is therefore migration with supply keeping pace; say so (R1.21).
+- **Do not keep** the old heading and claim that vaccine strategy rather than migration sets the scale of
+  the risk. Its "historic vaccinations" arm is `A2_observed`, which is no longer used (D-012).
+
+**Fig. 5, robustness (D-013).** Design, rows and numbers are in D-013. For the text:
+
+- **Say:** deaths and admissions per person are higher in 2047 under each alternative assumption, changed
+  one at a time. Deaths per person rise by 24% to 63%, against 44% in the main estimate.
+- **Never say** "under every assumption", "in all scenarios" or anything that implies combinations. State
+  plainly that combinations were not tested.
+- **Own the contact result.** Using all contacts from the 2024-25 survey cuts the rise in deaths per person
+  from 44% to 24%, and the extra deaths from 99k to 64k. Give both numbers (D-008, metric discipline).
+- Link the two scales once: 1.44 per person is the headline 1.64 in total deaths, in a population 14%
+  larger.
+- The contact and pathogen rows change both years. The 80+ and future population rows change 2047 only
+  and use the standard 2020 run.
+- All rows keep the fitted transmission over time and the historical restriction dates.
+- The pathogen rows are illustrative archetypes, not reconstructions (D-010 amendment 2).
+- "Children more, adults 50+ less susceptible" has few extra deaths (8k) because that epidemic is much
+  smaller in both years (14k deaths in 2020), not because ageing matters less.
+- The dynamic share for every row, and E3U, go in an SI table.
 
 **Contact matrices, Extended Data (D-008).** The plan already allocates Extended Data panels for
 the contact matrices and the profile curves, so E3's realised severity curve belongs there too -

@@ -1463,3 +1463,56 @@ amendment, except that C1 stays the baseline and A2_central the headline scenari
 **4. C9 and C10 leave the main figure.** They need too much explanation there (48% more supplied, 23% given).
 They stay in 07 and the registry and get an SI table. They answer "what if you simply had more
 vaccine?": even with everyone willing reached, about two-thirds of the extra deaths remain.
+
+## D-013 Fig. 5 design: robustness of the ageing effect, per person, one assumption at a time (2026-12-24, approved)
+
+Replaces the figure design in D-008 amendment 3. Its decision that the contact-data range is a main result,
+reported openly, stands. No new simulations. Numbers are England, whole period, 07 run
+`20261222-230538-b94ef996`.
+
+**Message.** An older population has more deaths and admissions per person under each alternative
+assumption tested, one at a time. How much more depends mainly on contact patterns and on how old the
+population becomes; the number of extra deaths depends mainly on the pathogen.
+
+**Rows**, one per assumption, main estimate first:
+
+| Group | Label | Scenario | Reference | Deaths per person | Admissions per person | Deaths 2020 to 2047 |
+|---|---|---|---|---|---|---|
+| Main estimate | As Figs 2-4 (+14% people) | A2_central | B1 | 1.44 (1.33-1.56) | 1.29 (1.24-1.35) | 155k to 255k |
+| Contact patterns | 2024-25 survey, all contacts | D1_2047 | D1_2020_jcvi | 1.24 (1.16-1.32) | 1.17 (1.13-1.21) | 156k to 220k |
+| | 2024-25 survey, individual contacts only | D1A_2047 | D1A_2020_jcvi | 1.38 (1.31-1.46) | 1.26 (1.22-1.30) | 173k to 272k |
+| Oldest age group | Higher severity as the 80+ group ages | E1 | B1 | 1.46 (1.36-1.58) | 1.30 (1.24-1.36) | 155k to 259k |
+| Pathogen | Children more susceptible | E4_2047 | E4_2020_jcvi | 1.42 (1.33-1.52) | 1.28 (1.23-1.34) | 80k to 130k |
+| | Children more, adults 50+ less susceptible | E2_2047 | E2_2020_jcvi | 1.36 (1.29-1.44) | 1.22 (1.19-1.25) | 14k to 22k |
+| | Influenza-like admission risk by age | E3_2047 | E3_2020_jcvi | 1.39 (1.28-1.50) | 1.20 (1.15-1.25) | 119k to 188k |
+| Future population | Low migration (+6% people) | A4_low_central | B1 | 1.51 (1.41-1.63) | 1.35 (1.29-1.41) | 155k to 250k |
+| | High migration (+23% people) | A4_high_central | B1 | 1.36 (1.25-1.46) | 1.24 (1.19-1.29) | 155k to 260k |
+| | Older age structure (+4% people) | G1 | B1 | 1.63 (1.52-1.76) | 1.45 (1.39-1.52) | 155k to 264k |
+| | Younger age structure (+26% people) | G2 | B1 | 1.27 (1.17-1.36) | 1.16 (1.11-1.21) | 155k to 247k |
+
+**Panels.** a, deaths per person, ratio 2047 to 2020. b, admissions per person, the same. c, total deaths in
+2020 and in 2047 on one line, with the difference printed.
+
+**Why these choices.**
+- Per person, because the rows have different population sizes. The caption links 1.44 per person to the
+  headline 1.64 in total deaths.
+- Panel c shows both years, not only the difference. A difference of 8k looks like a collapse of the
+  ageing effect when it is a much smaller epidemic in both years.
+- Population growth is in the labels, so the migration result can be read from the figure.
+- An independent review of the mock-up prompted these last two, clearer labels, and the narrower wording
+  of the message.
+
+**Dynamic share moves to Extended Data.** It answers a different question (how much simple age
+standardisation misses), and Fig. 2D covers it for the main estimate. Give it for every row, with E3U,
+in an SI table.
+
+**Considered and not run: combining the all-contacts survey with the younger age structure.** The review
+suggested it. Thom's judgement: it is one very specific pairing of the two lowest rows, an outlier rather
+than a plausible central case, and pairings in the other direction are equally untested. A rough
+calculation, multiplying the two effects, put deaths per person near 1.09. Consequence: the paper claims
+robustness to each assumption on its own, never to combinations, and says that combinations were not
+tested.
+
+**Correction to D-008 amendment 3.** Its table gives Reconnect A 78,300 excess deaths. That is the
+80+ figure. The all-age figure is 99,000 (86,100-112,900), about the same as the main estimate.
+Its ratios, and the Reconnect C row, are correct.
