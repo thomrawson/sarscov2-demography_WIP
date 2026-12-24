@@ -1894,3 +1894,10 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
   caption number matches. Population growth is calculated from the populations; 07 and 08 agree on the extra burden.
 - **SI table:** `SI_table_robustness.csv`, every row plus E3U, with the dynamic share. The shares match the earlier ones in the notes (main estimate 7%, all contacts -44%, individual contacts -6%).
 - **For the planning chat:** two printed differences sit just under a half: E1 is 103.495k (printed +103, 103.5 in the SI table) and E4 is 49.460k (printed +49).
+
+## 2026-12-24 (third entry): run.R rewritten as a guide to the whole pipeline
+
+- **Changed:** `run.R` only. A local script that walks through every step from 00 to Figs 1-5 and 0S8, with the scenario arguments explained. One `n_iterations` (100) is used throughout; comments say which steps are normally run on the cluster with 2,000.
+- **Also changed:** the new figure tasks and `analysis/prepare_07_contrasts.R` are now called. The E3U scenarios are simulated under their `run_label`, which 07 and 09 check. The calls to the first-submission figure tasks were removed; the tasks are still in `src/`.
+- **Tests:** dry run with `orderly_run` replaced by a check that each task exists and accepts its parameters. No task was run, so the pipeline has not been run end to end at 100 iterations.
+- **Open question for Thom:** Fig6_Facetting, 0S2, 0S3, 0S6 and 0S7 still use the retired `vaccine_assumptions`. They need updating if any is wanted for Extended Data or the SI.
