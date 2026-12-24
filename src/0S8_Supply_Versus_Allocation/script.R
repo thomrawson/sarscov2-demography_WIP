@@ -23,7 +23,7 @@
 ##
 ## Two claims made for the earlier version of this figure are NOT made here:
 ##  - "supply matters more than order": true from the central programme, but once
-##    doses are short the order costs more deaths (29.8k) than the shortage (19.6k)
+##    doses are short the order costs more deaths (28.1k) than the shortage (19.6k)
 ##  - "ageing doubles the cost of the order": in % the 2020 and 2047 effects are
 ##    alike when doses grow with the population. The shortage is what raises it.
 ##

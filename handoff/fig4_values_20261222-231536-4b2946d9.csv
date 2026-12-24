@@ -1,0 +1,171 @@
+"panel","item","outcome","mean","cri_lower","cri_upper"
+"A","by_total 2020-12-08","extra_doses_supplied_pct",14.2375004457067,,
+"A","by_total 2020-12-22","extra_doses_supplied_pct",13.6678136987769,,
+"A","by_total 2021-01-05","extra_doses_supplied_pct",13.9520344413729,,
+"A","by_total 2021-01-19","extra_doses_supplied_pct",14.1473249409913,,
+"A","by_total 2021-02-02","extra_doses_supplied_pct",14.1207137741872,,
+"A","by_total 2021-02-16","extra_doses_supplied_pct",14.0047352204676,,
+"A","by_total 2021-03-02","extra_doses_supplied_pct",13.974920639686,,
+"A","by_total 2021-03-16","extra_doses_supplied_pct",13.9343625045719,,
+"A","by_total 2021-03-30","extra_doses_supplied_pct",13.9069827091587,,
+"A","by_total 2021-04-13","extra_doses_supplied_pct",14.0296120637661,,
+"A","by_total 2021-04-27","extra_doses_supplied_pct",14.0113539605152,,
+"A","by_total 2021-05-11","extra_doses_supplied_pct",14.0146232821227,,
+"A","by_total 2021-05-25","extra_doses_supplied_pct",13.9143156739375,,
+"A","by_total 2021-06-08","extra_doses_supplied_pct",13.7783395971865,,
+"A","by_total 2021-06-22","extra_doses_supplied_pct",13.7093951123294,,
+"A","by_total 2021-07-06","extra_doses_supplied_pct",13.7786085845343,,
+"A","by_total 2021-07-20","extra_doses_supplied_pct",13.7552642610401,,
+"A","by_total 2021-08-03","extra_doses_supplied_pct",13.8009506091914,,
+"A","by_total 2021-08-17","extra_doses_supplied_pct",13.9134738901394,,
+"A","by_total 2021-08-31","extra_doses_supplied_pct",13.8754966887417,,
+"A","by_total 2021-09-14","extra_doses_supplied_pct",13.8593244719793,,
+"A","by_total 2021-09-28","extra_doses_supplied_pct",13.8385983149104,,
+"A","by_total 2021-10-12","extra_doses_supplied_pct",13.9445071402419,,
+"A","by_total 2021-10-26","extra_doses_supplied_pct",14.0455399619839,,
+"A","by_total 2021-11-09","extra_doses_supplied_pct",14.0593828930918,,
+"A","by_total 2021-11-23","extra_doses_supplied_pct",14.0583823353175,,
+"A","by_total 2021-12-07","extra_doses_supplied_pct",13.9919164573887,,
+"A","by_total 2021-12-21","extra_doses_supplied_pct",14.0544577457662,,
+"A","by_total 2022-01-04","extra_doses_supplied_pct",13.8492111506499,,
+"A","by_total 2022-01-18","extra_doses_supplied_pct",13.8230156718258,,
+"A","by_total 2022-02-01","extra_doses_supplied_pct",13.7862436889758,,
+"A","by_total 2022-02-15","extra_doses_supplied_pct",13.6743184086485,,
+"A","by_age 2020-12-08","extra_doses_supplied_pct",64.5439141266551,,
+"A","by_age 2020-12-22","extra_doses_supplied_pct",48.0804506898929,,
+"A","by_age 2021-01-05","extra_doses_supplied_pct",50.9200906525804,,
+"A","by_age 2021-01-19","extra_doses_supplied_pct",34.7658890117393,,
+"A","by_age 2021-02-02","extra_doses_supplied_pct",17.7375185491203,,
+"A","by_age 2021-02-16","extra_doses_supplied_pct",17.4733652407976,,
+"A","by_age 2021-03-02","extra_doses_supplied_pct",19.6681817976043,,
+"A","by_age 2021-03-16","extra_doses_supplied_pct",21.3750190679975,,
+"A","by_age 2021-03-30","extra_doses_supplied_pct",35.7385648846113,,
+"A","by_age 2021-04-13","extra_doses_supplied_pct",23.3770505634234,,
+"A","by_age 2021-04-27","extra_doses_supplied_pct",19.1839811307714,,
+"A","by_age 2021-05-11","extra_doses_supplied_pct",17.6070558493502,,
+"A","by_age 2021-05-25","extra_doses_supplied_pct",15.0583343907919,,
+"A","by_age 2021-06-08","extra_doses_supplied_pct",11.9553834631865,,
+"A","by_age 2021-06-22","extra_doses_supplied_pct",11.996155171153,,
+"A","by_age 2021-07-06","extra_doses_supplied_pct",15.8455543299398,,
+"A","by_age 2021-07-20","extra_doses_supplied_pct",15.6419966429005,,
+"A","by_age 2021-08-03","extra_doses_supplied_pct",10.9077672007098,,
+"A","by_age 2021-08-17","extra_doses_supplied_pct",6.76441338822162,,
+"A","by_age 2021-08-31","extra_doses_supplied_pct",6.70019781542961,,
+"A","by_age 2021-09-14","extra_doses_supplied_pct",22.2081768248491,,
+"A","by_age 2021-09-28","extra_doses_supplied_pct",36.1171155381589,,
+"A","by_age 2021-10-12","extra_doses_supplied_pct",30.6493289339343,,
+"A","by_age 2021-10-26","extra_doses_supplied_pct",22.9682610101797,,
+"A","by_age 2021-11-09","extra_doses_supplied_pct",18.8977877761414,,
+"A","by_age 2021-11-23","extra_doses_supplied_pct",16.6773748911308,,
+"A","by_age 2021-12-07","extra_doses_supplied_pct",15.9024936396141,,
+"A","by_age 2021-12-21","extra_doses_supplied_pct",13.3576629574701,,
+"A","by_age 2022-01-04","extra_doses_supplied_pct",11.3002920587469,,
+"A","by_age 2022-01-18","extra_doses_supplied_pct",7.21805124857189,,
+"A","by_age 2022-02-01","extra_doses_supplied_pct",5.32642498026563,,
+"A","by_age 2022-02-15","extra_doses_supplied_pct",5.39986363232112,,
+"A","A2_central","extra_doses_supplied_pct_overall",13.9566973590722,,
+"A","A2_scaled_by_age","extra_doses_supplied_pct_overall",20.4052500722152,,
+"B-C","A2_observed","extra_doses_given_pct",-4.12793009219037e-05,,
+"B-C","A2_scaled_by_age","extra_doses_given_pct",20.4052003697696,,
+"B-C","C1","extra_doses_given_pct",0,,
+"B-C","A2_central","extra_doses_given_pct",13.9566503185442,,
+"B-C","C5","extra_doses_given_pct",20.2647097090352,,
+"B-C","C9","extra_doses_given_pct",22.9017656094387,,
+"B","A2_central","infections",46384256.011,45485967.425,47843967.4
+"B","A2_central","all_deaths",254599.144,236439.55,272487.575
+"B","B1","infections",37817449.351,36814647.125,39363799.7
+"B","B1","all_deaths",155441.398,143113.425,167976.45
+"B","C1","infections",57728491.4805,56800050.45,59091661.975
+"B","C1","all_deaths",274230.482,255691.375,292412
+"B","C2","infections",50502492.631,49393395.025,52453340.025
+"B","C2","all_deaths",302300.1805,282083.175,320787.75
+"B","C3","infections",46020307.636,44862970.075,47919348.525
+"B","C3","all_deaths",264058.893,245896.3,280400.175
+"B","C5","infections",40341215.3545,39339702.825,42084773.35
+"B","C5","all_deaths",241426.7955,223584.875,258011.325
+"B","C6","infections",42584492.361,41317195.025,44677068.45
+"B","C6","all_deaths",245713.076,228552.125,261383.575
+"B","C9","infections",38541458.956,37401181.4,40537767.1
+"B","C9","all_deaths",234608.6755,217708.95,250654.9
+"B","C10","infections",38301585.183,37145000.725,40360073.175
+"B","C10","all_deaths",232908.383,215775.975,249653.75
+"C","A2_central - B1","admissions",221187.7565,195938.325,247189.375
+"C","A2_central - B1","all_deaths",99157.746,83628.525,115702.075
+"C","C1 - B1","admissions",364577.8835,336233.65,393737.45
+"C","C1 - B1","all_deaths",118789.084,102825.7,135154.925
+"C","C5 - B1","admissions",152012.9955,127224.7,176054.925
+"C","C5 - B1","all_deaths",85985.3975,70918.3,101410.3
+"C","C9 - B1","admissions",123730.32,100993.825,146802.025
+"C","C9 - B1","all_deaths",79167.2775,64347.425,94431.525
+"text","C3 - A2_central","infections",-363948.375,-1050954.55,331895.25
+"text","C3 - A2_central","admissions",61346.666,51429.25,71135.825
+"text","C3 - A2_central","all_deaths",9459.749,6698.7,12274
+"text","C3 - A2_central","peak_general",-0.939,0,0
+"text","C3 - A2_central","peak_icu",2.0325,0,0
+"text","C4 - B1","infections",2487253.7255,1698579.35,3265670.475
+"text","C4 - B1","admissions",40600.526,31226.775,48733.15
+"text","C4 - B1","all_deaths",4862.519,3005.55,6746.225
+"text","C4 - B1","peak_general",0,0,0
+"text","C4 - B1","peak_icu",0.1755,0,0
+"text","C5 - A2_central","infections",-6043040.6565,-6610105.2,-5464876.5
+"text","C5 - A2_central","admissions",-69174.761,-77785.5,-60352.5
+"text","C5 - A2_central","all_deaths",-13172.3485,-15787.275,-10683.9
+"text","C5 - A2_central","peak_general",-385.885,-1318.1,494.149999999999
+"text","C5 - A2_central","peak_icu",-9.4435,-181,148.025
+"text","C7 - A2_central","infections",-5955719.761,-6517639.7,-5430152.125
+"text","C7 - A2_central","admissions",-64034.273,-72067.25,-55640.45
+"text","C7 - A2_central","all_deaths",-10254.0915,-12610.45,-7981.675
+"text","C7 - A2_central","peak_general",-35.8985,-883.15,874.075
+"text","C7 - A2_central","peak_icu",1.4055,-155,166.025
+"text","C7 - B1","infections",2611086.899,1931179.175,3301753.325
+"text","C7 - B1","admissions",157153.4835,131915.45,181838.35
+"text","C7 - B1","all_deaths",88903.6545,73092.2,104903.275
+"text","C7 - B1","peak_general",12065.2225,4422.825,19704.95
+"text","C7 - B1","peak_icu",1057.279,-37.05,2054.3
+"text","C9 - A2_central","infections",-7842797.055,-8595037.8,-6998494.95
+"text","C9 - A2_central","admissions",-97457.4365,-108518.625,-85567.875
+"text","C9 - A2_central","all_deaths",-19990.4685,-23490.025,-16748.475
+"text","C9 - A2_central","peak_general",-293.1145,-1171,534.099999999999
+"text","C9 - A2_central","peak_icu",-6.7185,-165,145.05
+"text","A2_central - C1","infections",-11344235.4695,-12009408.375,-10729658.975
+"text","A2_central - C1","admissions",-143390.127,-155675.8,-131076.35
+"text","A2_central - C1","all_deaths",-19631.338,-22262.125,-17066.775
+"text","A2_central - C1","peak_general",-11682.506,-21198.275,-2719.9
+"text","A2_central - C1","peak_icu",-17.3725,-254.025,150.025
+"text","C5 - C7","infections",-87320.8955,-638364.175,477870.124999999
+"text","C5 - C7","admissions",-5140.488,-12086.375,2120.12499999999
+"text","C5 - C7","all_deaths",-2918.257,-5170.125,-778.975
+"text","C5 - C7","peak_general",-349.9865,-1266,503.05
+"text","C5 - C7","peak_icu",-10.849,-187,142
+"text","C2 - C1","infections",-7225998.8495,-8054375.3,-6372243.275
+"text","C2 - C1","admissions",128005.637,114746.35,140989.775
+"text","C2 - C1","all_deaths",28069.6985,23943.7,32217.65
+"text","C2 - C1","peak_general",-11321.7455,-19798,-2592.9
+"text","C2 - C1","peak_icu",72.557,0,617.274999999998
+"text","C6 - C5","infections",2243277.0065,1454779.675,3043335.75
+"text","C6 - C5","admissions",39902.268,29470.175,49543.7
+"text","C6 - C5","all_deaths",4286.2805,1814.625,6779.1
+"text","C6 - C5","peak_general",0,0,0
+"text","C6 - C5","peak_icu",0,0,0
+"text","C8 - C7","infections",2374651.2745,1647988.175,3062126
+"text","C8 - C7","admissions",45987.8855,35975.925,55069.275
+"text","C8 - C7","all_deaths",6178.564,3779,8570.125
+"text","C8 - C7","peak_general",0,0,0
+"text","C8 - C7","peak_icu",0,0,0
+"text","C10 - C9","infections",-239873.773,-1072224.15,482085.125
+"text","C10 - C9","admissions",-431.547,-7823.45,6442.8
+"text","C10 - C9","all_deaths",-1700.2925,-3741.175,5.32499999999823
+"text","C10 - C9","peak_general",0,0,0
+"text","C10 - C9","peak_icu",0,0,0
+"text","A2_central share of C1 - B1 removed, %","infections",56.9745942764718,54.2167799092149,59.6871863196407
+"text","A2_central share of C1 - B1 removed, %","admissions",39.3304513217956,36.0630109441581,42.8644260703913
+"text","A2_central share of C1 - B1 removed, %","all_deaths",16.5262138059756,13.9168385147758,19.6237410919533
+"text","C7 share of C1 - B1 removed, %","infections",86.8862368829433,83.6926907260691,90.1079044442151
+"text","C7 share of C1 - B1 removed, %","admissions",56.8944001782818,52.6916125999447,61.6064413506997
+"text","C7 share of C1 - B1 removed, %","all_deaths",25.1583971301605,21.8350267475153,29.4901002829027
+"text","C5 share of C1 - B1 removed, %","infections",87.3247920069396,84.2010004058832,90.573723771879
+"text","C5 share of C1 - B1 removed, %","admissions",58.3043836777334,54.1088596945773,62.9543162701323
+"text","C5 share of C1 - B1 removed, %","all_deaths",27.6150681488545,24.2829856000081,31.7911316791805
+"text","C9 share of C1 - B1 removed, %","infections",96.3637784487065,92.6885242938136,100.001396452338
+"text","C9 share of C1 - B1 removed, %","admissions",66.062033491398,61.7772426015012,70.7938005997608
+"text","C9 share of C1 - B1 removed, %","all_deaths",33.3547537920235,29.3953943015108,38.1265429921868

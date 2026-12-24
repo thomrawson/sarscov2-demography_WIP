@@ -1,0 +1,99 @@
+script: script.R
+
+## Figure 4: how vaccine supply must grow for the 2047 population (D-012). Outcomes
+## come from the finished 07 tables; the doses come from the planned schedules in 02.
+## New in the revision; it does not replace a submitted figure. The supply x order
+## factorial that was Fig. 4 until 2026-12-22 is now 0S8_Supply_Versus_Allocation.
+
+parameters:
+  param_iterations:
+    default: 2000
+
+artefacts:
+  - staticgraph:
+      description: Figure 4, panels and whole
+      filenames:
+        - Fig4.png
+        - Fig4.pdf
+        - panels/Fig4A_extra_doses.png
+        - panels/Fig4B_infections_deaths.png
+        - panels/Fig4C_extra_burden.png
+  - data:
+      description: Values plotted, for the caption and the text
+      filenames:
+        - fig4_values.csv
+  - data:
+      description: SI table, everyone willing reached (C9 and C10)
+      filenames:
+        - SI_table_C9_C10.csv
+
+packages:
+  - dplyr
+  - ggplot2
+  - scales
+  - patchwork
+
+depends:
+  - 07_contrasts:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        scenario_summaries.csv: scenario_summaries.csv
+        headline_contrasts.csv: headline_contrasts.csv
+        supply_shares.csv: supply_shares.csv
+        coverage_summary.csv: coverage_summary.csv
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2019 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
+      use:
+        draws/B1.rds: per_draw_summary.rds
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total_plus30" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE && parameter:param_iterations == param_iterations)
+      use:
+        draws/C10.rds: per_draw_summary.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/A2_observed.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/A2_scaled_by_age.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C1.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/A2_central.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age_even" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C7.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C5.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total_plus30" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C9.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total_plus30" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C10.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C2.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C3.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age_even" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C8.rds: parameters_base.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        schedules/C6.rds: parameters_base.rds

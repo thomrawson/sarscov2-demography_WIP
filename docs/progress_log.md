@@ -1840,3 +1840,48 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - **Current 02 builds:** C2 `20261222-212021-b54d2066`, C3 `20261222-212023-33a4e2e9`, C4 `20261222-212024-e6d50839`, C6 `20261222-212026-7625c0b5`, C8 `20261222-212028-06615498`,
   C10 `20261222-212029-b4ca7674`; C5, C7 and C9 as in the fifth entry.
 - **Next:** Thom pushes and submits C2-C10 (`docs/BMRC_guide.md`, section 10). Nothing has been submitted under option 2.
+
+## 2026-12-22 (ninth entry): C2-C10 back and checked; 07, 09, 10 re-run; new Fig. 4 built
+
+- **Runs (06):** C2 `20261222-222641-8de24c36`, C3 `20261222-222639-e51870bd`, C4 `20261222-222638-90c66aa2`, C5 `20261222-222639-1c9e9c00`, C6 `20261222-222639-be63182e`,
+  C7 `20261222-222640-4b6728f8`, C8 `20261222-222638-568da13d`, C9 `20261222-222638-54696ddb`, C10 `20261222-222638-54ece249`.
+- **Checks, passed:** 2,000 draws, 7 regions and England, no missing values; draws paired with B1; regions, ages and periods add up exactly. Delivered first
+  doses are within 1.1 points of the committed schedules in every region and age (under-15s, any dose, checked in C2, C3, C4 and C6: within 0.8). In those four, boosters in the last age band to
+  become eligible run up to 13 points behind schedule (C3, London, 65-69); the old C3 and C4 runs did the same (14-15). No boosters are stuck (10).
+- **Changed:** `07_contrasts` adds A2_central - C1, C5 - C7, C6 - C5, C8 - C7, C10 - C9 and `supply_shares.csv` (share of the C1 - B1 excess removed); configs of 07-10
+  regenerated for 49 scenarios; new task `src/Fig04_Vaccine_Supply`. 07 run `20261222-230538-b94ef996`: every row not involving C2-C4 in the headline, decomposition, Shapley and
+  coverage tables is identical to `20261222-121449-d8ce88fe`. Likewise 09 (`20261222-230537-22267107`) and 10 (`20261222-230600-2637c2ac`).
+- **England, whole period, thousands, mean (95% interval):**
+
+  | Contrast | Admissions | All deaths |
+  |---|---|---|
+  | A2_central - C1 (doses grown with population) | -143.4 (-155.7 to -131.1) | -19.6 (-22.3 to -17.1) |
+  | C5 - A2_central (grown with each age group) | -69.2 (-77.8 to -60.4) | -13.2 (-15.8 to -10.7) |
+  | C7 - A2_central (more doses, 2020-22 timing) | -64.0 (-72.1 to -55.6) | -10.3 (-12.6 to -8.0) |
+  | C5 - C7 (same doses, earlier) | -5.1 (-12.1 to 2.1) | -2.9 (-5.2 to -0.8) |
+  | C9 - A2_central (everyone willing reached) | -97.5 (-108.5 to -85.6) | -20.0 (-23.5 to -16.7) |
+  | Under-50s first: C2 - C1 | 128.0 (114.7 to 141.0) | 28.1 (23.9 to 32.2) |
+  | C3 - A2_central | 61.3 (51.4 to 71.1) | 9.5 (6.7 to 12.3) |
+  | C6 - C5 | 39.9 (29.5 to 49.5) | 4.3 (1.8 to 6.8) |
+  | C8 - C7 | 46.0 (36.0 to 55.1) | 6.2 (3.8 to 8.6) |
+  | C10 - C9 | -0.4 (-7.8 to 6.4) | -1.7 (-3.7 to 0.0) |
+  | C4 - B1 (2020 population) | 40.6 (31.2 to 48.7) | 4.9 (3.0 to 6.7) |
+
+- **Share of the C1 - B1 excess removed** (admissions, deaths): A2_central 39%, 17%; C7 57%, 25%; C5 58%, 28%; C9 66%, 33%.
+- **For the planning chat:** D-012's "going further gains much less for deaths" does not hold: C5 adds 13.2k to A2_central's 19.6k for 6 points more doses. About
+  three-quarters of that comes from more doses, not earlier ones, so D-012 amendment 4's question (C7 in the main figure) is live. C7 is left out for now.
+- **Fig. 4:** `20261222-231536-4b2946d9`. Panel b shows means only; intervals of the levels overlap heavily and hide the paired differences. Panel a is doses supplied, b and
+  c doses given (oldest first; the other order gives up to 2.5 points fewer because fewer people are due a booster).
+- **0S8** rebuilt on the new C2-C4: `20261222-231452-c3329f3b`; the interaction is 18.6k deaths (14.9 to 22.3).
+- **Outputs:** handoff copies of 07 (headline, factorial, supply shares, coverage), 10, 0S8 and Fig. 4 values, with these IDs. 08 is `20261222-230538-96e6e416`, also copied.
+
+## 2026-12-24: Fig. 4 revised to D-012 amendment 2; 07-10 changes committed
+
+- **Commits:** `056fc44`, the `07_contrasts` additions and the regenerated 07-10 configs. This commit: the Fig. 4 task, the 0S8 note, handoff tables and this log. Thom approved the figure.
+- **Fig. 4:** `src/Fig04_Vaccine_Supply`, run `20261224-140722-097126da`, from the existing 07 run `20261222-230538-b94ef996`; no new simulations. Design as in amendment 2, point 3.
+- **Checks:** C7 - B1 is 2.61M infections, 157.2k admissions and 88.9k deaths, as expected. Every bracketed caption number matches `fig4_values.csv` (rows marked "caption").
+- **SI table of C9 and C10:** `SI_table_C9_C10.csv`, made by the same task. 07 has no C10 - B1 contrast, so the task computes it from the 06 draws of C10 and B1, after checking that they reproduce the
+  07 values: 0.48M infections (-0.47 to 1.40), 123.3k admissions (100.0 to 147.6), 77.5k deaths (62.1 to 92.9). It changes population and order together; the same-rule reference of C10 is C4.
+- **For the planning chat:**
+  - Panel A shows doses supplied. "+20%, steady" is 19-20% until mid-September 2021 and 21-23% after, because C7 scales boosters separately from doses 1 and 2.
+  - The percentages are supply. Doses scheduled for the triangles are lower, because more boosters go unused: C2 -2%, C3 +12%, C8 +17%, C6 +18% on 2020-22. Thom had this put back in the caption ("up to [3] percentage points fewer").
