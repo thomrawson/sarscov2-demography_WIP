@@ -1,0 +1,38 @@
+script: script.R
+
+artefacts:
+  - staticgraph:
+      description: First-dose coverage over time, the rollout against the allocation procedure
+      filenames:
+        - Queue_Validation.pdf
+        - Queue_Validation.png
+  - data:
+      description: The values plotted, and final coverage against the main results
+      filenames:
+        - queue_validation_values.csv
+        - queue_validation_final.csv
+
+parameters:
+  param_iterations:
+    default: 2000
+
+packages:
+  - ggplot2
+
+depends:
+  - 05_combine_vaccinations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        rollout/combined_vaccination_dataframe.rds: combined_vaccination_dataframe.rds
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        rollout/per_draw_coverage.rds: per_draw_coverage.rds
+  - 05_combine_vaccinations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        procedure/combined_vaccination_dataframe.rds: combined_vaccination_dataframe.rds
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        procedure/per_draw_coverage.rds: per_draw_coverage.rds
