@@ -1885,3 +1885,12 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - **For the planning chat:**
   - Panel A shows doses supplied. "+20%, steady" is 19-20% until mid-September 2021 and 21-23% after, because C7 scales boosters separately from doses 1 and 2.
   - The percentages are supply. Doses scheduled for the triangles are lower, because more boosters go unused: C2 -2%, C3 +12%, C8 +17%, C6 +18% on 2020-22. Thom had this put back in the caption ("up to [3] percentage points fewer").
+
+## 2026-12-24 (second entry): Fig. 5 built to D-013
+
+- **Commits:** `4efd961`, decisions and writing notes as they stood. New task `src/Fig05_Robustness`: committed with this entry; Thom approved the figure.
+- **Fig. 5:** run `20261224-144505-ef3864a4`, from 07 `20261222-230538-b94ef996` and 08 `20261222-230538-96e6e416`; no new simulations. Design, rows, labels and references as in D-013.
+- **Checks:** all 93 numbers in D-013's table were compared with `fig5_values.csv`; one differs. Deaths in 2020 for "Children more susceptible" (E4_2020_jcvi) are 80,502, so 81k, not 80k. Every bracketed
+  caption number matches. Population growth is calculated from the populations; 07 and 08 agree on the extra burden.
+- **SI table:** `SI_table_robustness.csv`, every row plus E3U, with the dynamic share. The shares match the earlier ones in the notes (main estimate 7%, all contacts -44%, individual contacts -6%).
+- **For the planning chat:** two printed differences sit just under a half: E1 is 103.495k (printed +103, 103.5 in the SI table) and E4 is 49.460k (printed +49).

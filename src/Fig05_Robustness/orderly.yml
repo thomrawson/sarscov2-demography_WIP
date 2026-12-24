@@ -1,0 +1,44 @@
+script: script.R
+
+## Figure 5: robustness of the ageing effect, one assumption at a time (D-013).
+## Reads the finished 07 and 08 tables; no simulations. New in the revision; it does
+## not replace a submitted figure.
+
+parameters:
+  param_iterations:
+    default: 2000
+
+artefacts:
+  - staticgraph:
+      description: Figure 5, panels and whole
+      filenames:
+        - Fig5.png
+        - Fig5.pdf
+        - panels/Fig5A_deaths_per_person.png
+        - panels/Fig5B_admissions_per_person.png
+        - panels/Fig5C_total_deaths.png
+  - data:
+      description: Values plotted, for the caption and the text
+      filenames:
+        - fig5_values.csv
+  - data:
+      description: SI table, all outcomes and the dynamic share for every row and E3U
+      filenames:
+        - SI_table_robustness.csv
+
+packages:
+  - ggplot2
+  - patchwork
+  - ggsci
+
+depends:
+  - 07_contrasts:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        scenario_summaries.csv: scenario_summaries.csv
+        headline_contrasts.csv: headline_contrasts.csv
+        coverage_summary.csv: coverage_summary.csv
+  - 08_static_benchmark:
+      id: latest(parameter:param_iterations == param_iterations)
+      use:
+        headline_static_benchmark.csv: headline_static_benchmark.csv
