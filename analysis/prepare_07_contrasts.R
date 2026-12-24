@@ -112,7 +112,7 @@ write_task("07_contrasts", source = "R/contrasts.R",
            description = "Scenario summaries and paired contrasts between scenarios",
            artefacts = c("scenario_summaries.csv", "headline_contrasts.csv", "decomposition.csv",
              "shapley.csv", "shapley_shares.csv",
-             "module_c_factorial.csv", "rt_england.csv", "coverage_summary.csv"),
+             "module_c_factorial.csv", "supply_shares.csv", "rt_england.csv", "coverage_summary.csv"),
            files = c("per_draw_summary.rds", "per_draw_coverage.rds", "per_draw_rt_england.rds"))
 write_task("08_static_benchmark", source = "R/static.R",
            description = "Static age-standardised benchmark and dynamic share of the excess (B5)",

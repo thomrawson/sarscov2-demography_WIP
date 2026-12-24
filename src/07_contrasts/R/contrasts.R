@@ -249,6 +249,28 @@ module_c_factorial <- function(runs) {
   }))
 }
 
+## Vaccine supply in the 2047 population, oldest first (D-012): the share, in %, of
+## the extra burden under the 2020-22 doses (C1 - B1) that a larger supply removes.
+## The ratio of means is always given where the excess is clear; the interval, from
+## the share within each draw, only where the excess is positive in every draw.
+supply_shares <- function(runs) {
+  if (!all(c("B1", "C1") %in% names(runs))) return(NULL)
+  ids <- intersect(c("A2_central", "C7", "C5", "C9"), names(runs))
+  check_paired(runs$C1, runs$B1)
+  excess <- runs$C1$values - runs$B1$values
+  clear <- summarise_draws(excess)$cri_lower > 0
+  positive <- colSums(excess <= 0) == 0
+  do.call(rbind, lapply(ids, function(id) {
+    check_paired(runs[[id]], runs$C1)
+    removed <- runs$C1$values - runs[[id]]$values
+    share <- 100 * removed / excess
+    share[, !positive] <- NA_real_
+    cbind(scenario_id = id, runs$C1$keys,
+          share_ratio_of_means = ifelse(clear, 100 * colMeans(removed) / colMeans(excess), NA_real_),
+          summarise_draws(share)[c("mean", "median", "cri_lower", "cri_upper")])
+  }))
+}
+
 summarise_rt <- function(a, b = NULL, is_reference = NA, is_same_rule = NA) {
   m <- a$rt
   if (!is.null(b)) {

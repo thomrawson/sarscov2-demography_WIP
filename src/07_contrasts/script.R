@@ -13,11 +13,13 @@
 ##                           from per-draw values
 ##   shapley_shares.csv      shares of the total, as ratios of means
 ##   module_c_factorial.csv  supply x allocation in the 2047 population
+##   supply_shares.csv       share of the C1 - B1 excess that each larger vaccine
+##                           supply removes, oldest first (D-012)
 ##   rt_england.csv          England Rt every 7 days: values and differences
 ##   coverage_summary.csv    final vaccine coverage by age and dose
 ## is_reference marks the registry's reference_id; is_same_rule marks
 ## same_rule_reference_id, the headline comparison. One row can be both; extra
-## comparisons that are not in the registry (C2 vs C1) have both FALSE.
+## comparisons that are not in the registry (C5 vs C7) have both FALSE.
 
 scenarios <- read.csv("scenarios.csv", stringsAsFactors = FALSE, na.strings = "")
 ## run_label: the scenario_id stored in the files of a run made under another ID
@@ -64,11 +66,14 @@ pairs$is_reference <- !is.na(scenarios$reference_id[k]) &
   scenarios$reference_id[k] == pairs$ref
 pairs$is_same_rule <- !is.na(scenarios$same_rule_reference_id[k]) &
   scenarios$same_rule_reference_id[k] == pairs$ref
-## Allocation order under historic supply; C1 and C2 both have other references
-## in the registry. The same contrast under scaled supply is C3 vs A2_central.
-if (all(c("C1", "C2") %in% scenarios$scenario_id)) {
-  pairs <- rbind(pairs, data.frame(id = "C2", ref = "C1", is_reference = FALSE, is_same_rule = FALSE))
-}
+## Module C comparisons that are not in the registry (D-012): the value of growing
+## doses with the population (A2_central - C1), of having the same doses early
+## (C5 - C7), and under-50s first against oldest first at each supply. The last
+## under scaled supply, C3 - A2_central, is in the registry.
+extra <- data.frame(id = c("A2_central", "C5", "C2", "C6", "C8", "C10"),
+                    ref = c("C1", "C7", "C1", "C5", "C7", "C9"),
+                    is_reference = FALSE, is_same_rule = FALSE)
+pairs <- rbind(pairs, extra[extra$id %in% names(runs) & extra$ref %in% names(runs), ])
 missing <- !pairs$ref %in% names(runs)
 if (any(missing)) {
   message("Skipped, reference not available: ",
@@ -102,6 +107,10 @@ write.csv(shares, "shapley_shares.csv", row.names = FALSE, na = "")
 factorial <- module_c_factorial(runs)
 if (is.null(factorial)) factorial <- data.frame(effect = character())
 write.csv(factorial, "module_c_factorial.csv", row.names = FALSE, na = "")
+
+supply <- supply_shares(runs)
+if (is.null(supply)) supply <- data.frame(scenario_id = character())
+write.csv(supply, "supply_shares.csv", row.names = FALSE, na = "")
 
 write.csv(rbind(do.call(rbind, lapply(runs, summarise_rt)), over_pairs(summarise_rt)),
           "rt_england.csv", row.names = FALSE, na = "")

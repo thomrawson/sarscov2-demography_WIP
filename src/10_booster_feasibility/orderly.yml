@@ -127,6 +127,36 @@ depends:
         runs/C4/parameters_base.rds: parameters_base.rds
         runs/C4/booster_allocation.csv: booster_allocation.csv
   - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C5/parameters_base.rds: parameters_base.rds
+        runs/C5/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C6/parameters_base.rds: parameters_base.rds
+        runs/C6/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age_even" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C7/parameters_base.rds: parameters_base.rds
+        runs/C7/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_by_age_even" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C8/parameters_base.rds: parameters_base.rds
+        runs/C8/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total_plus30" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C9/parameters_base.rds: parameters_base.rds
+        runs/C9/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
+      id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:vaccine_supply == "scaled_total_plus30" && parameter:vaccine_allocation == "younger_first" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2047 && parameter:deterministic == FALSE)
+      use:
+        runs/C10/parameters_base.rds: parameters_base.rds
+        runs/C10/booster_allocation.csv: booster_allocation.csv
+  - 02_parameters:
       id: latest(parameter:assumptions == "central" && parameter:population_assumptions == "rtm_baseline" && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "observed" && parameter:contact_assumptions == "reconnect" && parameter:severity_assumptions == "covid_fit" && parameter:population_year == 2019 && parameter:deterministic == FALSE)
       use:
         runs/D1_2020/parameters_base.rds: parameters_base.rds
