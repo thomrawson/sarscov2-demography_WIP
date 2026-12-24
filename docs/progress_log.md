@@ -1920,3 +1920,15 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
   Daily admissions and deaths add up to the 07 totals. Symptomatic infections per person, 2047 to 2020: 1.111 (all infections 1.077); totals are 0.4-0.8% below infections by age x the probability of symptoms.
 - **For the planning chat, SI Table `tab:scalars`:** the "All contacts" columns are from the Reconnect build before 582a3f8. The constants used in production are 1.306-1.326 (reproduction number) and 1.261-1.272 (contact
   eigenvalue), in `handoff/D1_normalisation_scalars_production.csv`. The columns for individually reported contacts are unaffected.
+
+## 2026-12-24 (sixth entry): SI figure of the vaccine queue, and label fixes to the other two
+
+- **New task:** `0S11_Queue_Validation` (run `20261224-164323-0bb6b237`), first-dose coverage over time by age, A1 against B1 in the 2020 population. PDF in `SI/figs/R1_S_queue.pdf`, values in `handoff/SI_queue_validation_*`.
+- **Inputs:** 05 runs copied from BMRC: A1 `20261215-001041-c8b2ff96`, B1 `20261217-224137-67e65357` (after D-006; made from the same 03 runs as the current results). `20261217-112023-68ac72f9` is a superseded B1 run: not used.
+  Lines are means of the first 100 iterations, with no interval, because those iterations use neighbouring posterior rows.
+- **Check:** final coverage is within 0.12 points of the current main results in every age group.
+- **Result:** close from age 40 up (within 1 point at the end). Ages 20-29 reach 50% two to three weeks later than in the rollout and end about 8 points lower. Ages 10-14 start in late June 2021, months before the
+  real rollout (the early start for children in the D-012 amendment); the caption or text should say so.
+- **Label fixes, no values changed:** `0S10` (run `20261224-165208-b867d007`), age labels in panel E rotated; `0S12` (run `20261224-165210-b225f5f9`), R with a subscript t in panels E and F. The plotted values are identical to
+  the files already in `handoff/`, which keep the earlier run IDs in their names.
+- **`handoff/README_D1_contacts.md`:** the all-contacts rows of `D1_normalisation_scalars.csv` are marked as superseded by `D1_normalisation_scalars_production.csv`.

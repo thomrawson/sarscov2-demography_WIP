@@ -24,9 +24,10 @@ my_theme <- theme_minimal(base_size = 8) +
         panel.grid.minor = element_blank(), panel.grid.major = element_line(color = "gray90"),
         plot.title.position = "plot", plot.margin = margin(t = 4, r = 6, b = 4, l = 4))
 
-panels <- c(symptomatic = "A) Symptomatic infections", admissions = "B) Hospital admissions",
+panels <- list(symptomatic = "A) Symptomatic infections", admissions = "B) Hospital admissions",
             deaths = "C) Deaths in any setting", general = "D) General beds occupied",
-            rt = "E) Rt in the absence of immunity", rt_eff = "F) Effective Rt")
+            rt = quote(bold("E) ") * bolditalic(R)[bolditalic(t)] * bold(" in the absence of immunity")),
+            rt_eff = quote(bold("F) Effective ") * bolditalic(R)[bolditalic(t)]))
 daily <- c(symptomatic = "sympt_cases_inc", admissions = "total_hospitalisations",
            deaths = "D_inc", general = "general")
 ## The model's probability of symptoms by age

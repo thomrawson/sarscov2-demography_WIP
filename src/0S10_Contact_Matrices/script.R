@@ -85,6 +85,7 @@ pE <- ggplot(totals, aes(age, contact_rate, colour = year, linetype = survey, sh
   scale_y_continuous(limits = c(0, NA), expand = expansion(mult = c(0, 0.05))) +
   labs(title = "E) All contacts, by age", x = "Age", y = "Contact rate per person\n(Reconnect scaled)") +
   my_theme + theme(legend.position = "right", legend.key.width = unit(0.8, "cm"),
+                   axis.text.x = element_text(angle = 45, hjust = 1),
                    plot.title = element_text(margin = margin(b = 7)))
 
 fig <- wrap_elements(full = maps) / pE + plot_layout(heights = c(3.6, 1))

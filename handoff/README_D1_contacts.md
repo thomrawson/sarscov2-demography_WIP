@@ -28,7 +28,8 @@ not shrink with more draws. Accurate wording: "R-matched to the fitted baseline"
 |---|---|
 | `D1_survey_participants_by_age.csv` | Participants and contacts by age, Reconnect and POLYMOD UK (the R1.7 table) |
 | `D1_contact_intensity_vs_polymod.csv` | Per-capita contact rate by age, raw and normalised, treatments C and A |
-| `D1_normalisation_scalars.csv` | Per-region scalars; the old contact-eigenvalue factor alongside the model-R one |
+| `D1_normalisation_scalars_production.csv` | Per-region scalars for all contacts (treatment C), as used in production. **Use this one** |
+| `D1_normalisation_scalars.csv` | Earlier per-region scalars. The all-contacts rows (`C_empirical`, `C_population_share`) are SUPERSEDED, see below; the `A_individual` rows still apply |
 | `D1_dev_config_south_west_20_draws.csv` | Dev-configuration ratios, South West and London |
 | `D1_attack_rate_by_age_dev_config.csv` | Attack rate by age and the ageing multiplier, POLYMOD vs Reconnect |
 | `D1_within_band_weights.csv` | Contacts available for the within-band mix, by participant band |
@@ -40,3 +41,7 @@ not shrink with more draws. Accurate wording: "R-matched to the fitted baseline"
 
 Any D1 ageing ratio from before 2026-12-18 (the figures 3.64 and 5.09 for all deaths). Those runs
 built the two arms by different contact-projection methods. See the progress log for 2026-12-18.
+
+The all-contacts rows of `D1_normalisation_scalars.csv`. They were calculated before the within-band age mix
+was made conditional on participant age (commit 582a3f8, D-008 amendment 4), and no production run used them.
+They are replaced by `D1_normalisation_scalars_production.csv` (2026-12-24). The old file is kept as a record.
