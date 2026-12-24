@@ -4,14 +4,38 @@ Written by Claude Code, 2026-12-18, for the planning chat. Plan items: Module E 
 phase 3. Every number used is in `handoff/E2_E4_source_data.csv` with its DOI and the table
 it was read from, so it can be checked independently.
 
+## Current state (2026-12-24): read this first
+
+The sections below are the working record, in date order, and describe builds that have since changed.
+What the code does now:
+
+- **E2** (`flu_2009_susceptibility`): susceptibility x1.96 for ages 0-19 and x0.17 from **50+** (D-010 amendment 2).
+- **E3** (`flu_ushape_deflated`): the Matias curve **divided by Flu Watch infection rates** (D-010 amendment 3).
+- **E3U** (`flu_ushape`): the undeflated curve, now the reported sensitivity. "E3 as built" below means E3U.
+- **E4** (`flu_susceptibility`): x1.96 for ages 0-19 only.
+
+Production results (England, whole period, 2,000 draws; 07 run 20261222-230538-b94ef996). Ratios are total
+burden in 2047 over 2020 under the same vaccine rule. The last two columns are the 2020 run against A1.
+
+| Scenario | Admissions ratio | All deaths ratio | 2020 infections / A1 | 2020 deaths / A1 |
+|---|---|---|---|---|
+| COVID (A2_central) | 1.47 (1.41-1.54) | 1.64 (1.51-1.77) | - | - |
+| E2 | 1.39 (1.36-1.42) | 1.55 (1.47-1.64) | 0.74 | 0.09 |
+| E3 | 1.37 (1.31-1.43) | 1.58 (1.46-1.71) | 1.00 | 0.77 |
+| E3U | 1.33 (1.27-1.38) | 1.57 (1.44-1.70) | 1.00 | 0.64 |
+| E4 | 1.46 (1.40-1.52) | 1.62 (1.51-1.73) | 0.82 | 0.51 |
+
+Share of 2020 admissions in the under-20s: COVID 4.5%, E3 24.8%, E3U 34.6%. At 75+: 37.5%, 27.8%, 22.6%.
+E3's admissions ratio is below COVID's in 1,991 of the 2,000 draws, and E3U's in all of them.
+
 ## Sources ingested
 
 | Key | DOI | What was taken |
 |---|---|---|
-| Matias et al. 2016, BMC Public Health | `10.1186/s12889-016-3128-4` | Table 3: UK influenza-A-attributable hospitalisation and ONS death rates per 100,000, by age band |
+| Matias et al. 2016, BMC Public Health | `10.1186/s12889-016-3128-4` | Table 3: UK influenza-attributable (A and B) hospitalisation and ONS death rates per 100,000, by age band |
 | McDonald et al. 2023, Influenza Other Respir Viruses | `10.1111/irv.13146` | Table 1: Netherlands symptomatic case-fatality ratio by 5-year age band, 2011/12-2019/20 |
 | Cauchemez et al. 2009, NEJM | `10.1056/NEJMoa0905498` | Relative susceptibility by age from US household transmission |
-| Hayward et al. 2014, Lancet Respir Med (Flu Watch) | `10.1016/S2213-2600(14)70034-7` | Supplementary appendix Tables S4 and S5: seroconversion per 100 person-seasons by age band. A possible attack-rate deflator for E3; see item 2. NOT yet used - the appendix could not be retrieved on 2026-12-20 |
+| Hayward et al. 2014, Lancet Respir Med (Flu Watch) | `10.1016/S2213-2600(14)70034-7` | Supplementary appendix Tables S4 and S5: seroconversion per 100 person-seasons by age band. The attack-rate deflator for E3 (D-010 amendment 3) |
 | Presanis et al. 2011, BMJ | `10.1136/bmj.d5408` | Table 4: England 2009 pandemic infection attack rate by age; and the finding that case-severity ratios are U-shaped |
 
 Consulted but NOT used as inputs, recorded so the search is reproducible:
@@ -41,7 +65,8 @@ the ageing effect up rather than down. E3 cannot capture that, and the limitatio
 not a modelling choice.
 
 **3. What the profiles do to the estimand.** Dev configuration: south_west, 20 paired draws, each
-profile against its own 2020 run. PRELIMINARY - one region, 20 draws, wide intervals.
+profile against its own 2020 run. SUPERSEDED by the production results at the top: one region, 20 draws,
+E2 from 55+ and E3 undeflated.
 
 | Profile | Ageing ratio, admissions | Ageing ratio, all deaths |
 |---|---|---|
@@ -53,7 +78,8 @@ profile against its own 2020 run. PRELIMINARY - one region, 20 draws, wide inter
 Paired against the COVID ratio: E3 admissions 0.88 (0.74-1.04), Pr(below COVID) = 0.90. For deaths,
 and for E2 and E4 on both outcomes, the ratios are indistinguishable from COVID at this scale.
 
-Tentative reading, to confirm at 2,000 iterations: changing the SEVERITY gradient moves the ageing
+Tentative reading at the time, NOT confirmed at 2,000 iterations (E2 lowers the admissions ratio about as
+much as E3 does): changing the SEVERITY gradient moves the ageing
 effect on admissions; changing WHO IS INFECTED (E2, E4) barely moves it. If that holds it is the
 sharpest available answer to ED.1 and R3.6, because it says which pathogen characteristics the
 result is sensitive to and which it is not.
@@ -71,7 +97,7 @@ shape. What marked out 2009 was who was INFECTED: the infection attack rate ran 
 5-14-year-olds to 0.8% in the over-65s (Table 4), from pre-existing immunity in older people. That
 is a susceptibility feature, not a severity feature.
 
-## What was built (all three, 2026-12-18)
+## What was built (all three, 2026-12-18; E2 and E3 have changed since, see the top)
 
 1. **E3** `severity_assumptions = "flu_ushape"`. Multiplies p_H by an age vector equal to the UK
    influenza admission shape (Matias Table 3) divided by the model's own realised 2020 admissions
@@ -113,7 +139,8 @@ of 2020 admissions in the under-20s against COVID's 4.5%, and infections in the 
 grow by 2047 (0.94-0.96 at 5-14). Re-splitting the top band cannot undo a gradient whose weight has
 moved to ages where the population is not ageing.
 
-**Item 2: the description is corrected everywhere; the deflation is an OPEN QUESTION.**
+**Item 2: the description is corrected everywhere; the deflation was then an open question.**
+(Settled since: E3 is deflated, D-010 amendment 3.)
 The population-burden point is accepted and is now stated in severity_profiles.R (a dedicated
 "WHAT THIS CURVE IS, AND WHAT IT IS NOT" block), in both E3 rows of scenarios.csv, and in this
 file. E3 is never called "influenza severity" in the code or the registry.
@@ -131,8 +158,7 @@ its bands (5-15, 16-44, 45-64, 65+) are coarser than Matias' at both ends, with 
 from 75+.
 
 Whether to deflate is a live decision, and it matters more than un-flattening did, because the
-conflation bites at the child end. E3 is PROVISIONAL until it is settled. The deflated curve has not
-been computed.
+conflation bites at the child end.
 
 **Item 3: E2 does move toward the 2009 pattern, and overshoots.**
 Realised attack rate by age, dev run, each age relative to its own run's all-ages rate, against
@@ -239,7 +265,8 @@ Ageing ratios are close and all intervals overlap: admissions 1.53 (COVID), 1.53
 results-changing one, which is the easiest kind to report honestly.
 
 Outcome: neither. The boundary moved to 50+ (D-010 amendment 2) and the 65+ option was deleted.
-## What the planning chat needs to update
+
+## What the planning chat needed to update (2026-12-18; since done or superseded)
 
 - `docs/decisions.md`: a new decision recording (a) the E2 redefinition from severity to
   susceptibility, (b) the E2/E4 split, and (c) that E3 carries the admission gradient only, with
@@ -272,10 +299,8 @@ figure read by eye.
 
 Flu Watch does NOT have the same problem: its supplementary appendix tabulates age-specific
 seroconversion rates in Tables S4 and S5 (see the correction in item 2). An earlier version of this
-line said it did, and was wrong. What blocks the deflation is access, not publication: on
-2026-12-20 the appendix could not be fetched (thelancet.com returns 403 to automated requests, and
-the PMCID in the usual citation points to an unrelated article). The deflated curve therefore has
-not been computed. It needs the appendix PDF saved locally, or its Tables S4 and S5 transcribed.
+line said it did, and was wrong. The PDF is now in `papers/`, and the deflated curve is
+in use (next section).
 
 ---
 
@@ -326,8 +351,8 @@ England, whole period, 2,000 paired draws:
 | Deflated, 0-4 = 0.5x | 1.30 (1.27-1.33) | 1.56 (1.52-1.61) | 89.6 |
 | Deflated, + 2010/11 season | 1.32 (1.29-1.35) | 1.57 (1.53-1.61) | 74.6 |
 
-The deflated curve is below COVID's ageing ratio in **every one of the 2,000 draws** for admissions
-(Pr 1.00), as E3 as built is.
+In this desk calculation the deflated curve is below COVID's ageing ratio in every one of the 2,000 draws
+for admissions, as E3 as built is. In the production runs under the same vaccine rule, it is below in 1,991.
 
 **E3 stays a strongly child-shifted archetype after deflation.** Share of 2020 admissions in the
 under-20s: COVID 4.5%, E3 as built 34.9%, deflated 25.1%. Share at 75+: 37.5%, 21.9%, 27.1%. So
@@ -335,7 +360,8 @@ deflation does not turn E3 into something that needs a different description - i
 influenza-like age gradient in severe disease, and the phrase "influenza severity" is still wrong
 for it.
 
-**Recommendation (Claude Code's, for the planning chat and Thom).** Do NOT re-run E3 with the
+**Recommendation (Claude Code's, for the planning chat and Thom). NOT TAKEN: E3 was switched to the
+deflated curve and re-run (D-010 amendment 3).** Do NOT re-run E3 with the
 deflated curve, and do not switch E3 to it. Keep E3 as built as the primary, because it rests on one
 published source with no imputation, and report this calculation as the tested alternative with the
 numbers above. The reasons: the conclusion is unchanged in direction and in significance; deflation

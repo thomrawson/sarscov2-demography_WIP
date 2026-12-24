@@ -177,20 +177,22 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ## impossible, as it is a probability. The two influenza curves are therefore
 ## not jointly representable here, and E3 imposes the admission gradient alone,
 ## letting deaths follow it through the fitted pathway. Consequence: E3's 2020
-## deaths come out at about 62% of A1's. That is expected and does not affect
+## deaths come out at about 77% of A1's (64% with the undeflated curve, E3U).
+## That is expected and does not affect
 ## the estimand, because only the 2047/2020 contrast within E3 is interpreted
 ## (revision plan, Module E), and a constant factor cancels in that ratio.
 ##
-## WHAT THIS CURVE IS, AND WHAT IT IS NOT. The multiplier is proportional to
-## flu_rate / covid_admissions_per_infection, so E3's REALISED admissions per
+## WHAT THIS CURVE IS, AND WHAT IT IS NOT. This paragraph is about the UNDEFLATED
+## curve (flu_ushape, E3U) and is why E3 is deflated. The multiplier is proportional
+## to flu_rate / covid_admissions_per_infection, so E3U's REALISED admissions per
 ## infection comes out proportional to the Matias rate itself. That rate is per
 ## 100,000 POPULATION, i.e. attack rate x risk given infection. Influenza
-## infects far more children than COVID did, so part of what E3 imposes as a
+## infects far more children than COVID did, so part of what E3U imposes as a
 ## severity gradient is really influenza's attack-rate gradient. E3 is a
 ## well-defined model experiment - the age gradient of severity is genuinely
 ## what changes in the model - but it must never be described as "influenza
-## severity". Call it an influenza-like age gradient in severe disease, and
-## state in the SI that the target curve embeds both ingredients.
+## severity", deflated or not. Call it an influenza-like age gradient in severe
+## disease, and state in the SI that the undeflated curve embeds both ingredients.
 ##
 ## DEFLATION IS NOW APPLIED (D-010 amendment 3). E3 runs on
 ## flu_ushape_deflated: the Matias rates divided by Flu Watch age-specific
@@ -231,32 +233,38 @@ severity_multipliers_80plus <- function(region, population_assumptions,
 ##     from 13.97 (that season dropped) to 20.86 (equal weight per season)
 ##     leaves 58 to 81 percent of the admissions gap and 43 to 95 percent of
 ##     the deaths gap. The deaths share is the sensitive one; the direction is
-##     not: in every variant tested E3 stays below COVID in all 2,000 draws.
+##     not: in every variant of this desk calculation E3's admissions ratio stays
+##     below COVID's in all 2,000 draws. In the production runs, which are
+##     compared under the same vaccine rule, it is below in 1,991 of 2,000.
 ## (c) The Flu Watch bands (5-15, 16-44, 45-64, 65+) are coarser than the
 ##     Matias bands at both ends, with no split of 65-74 from 75+.
 ## handoff/E3_deflated_*.csv and analysis/e3_deflation_check.R hold the
 ## arithmetic.
 ##
 ## HOW MUCH THE COARSE TOP BAND MATTERS. Matias' top band is 75+, so 75-79 and
-## 80+ receive the same rate and E3 gives them the same admissions per infection
-## (0.0875) where COVID gives 0.0945 and 0.1892. Because severity overrides do
+## 80+ receive the same rate and nearly the same admissions per infection (0.108
+## and 0.114 in E3, 0.087 and 0.092 in E3U), where COVID gives 0.0945 and 0.1892.
+## The sizing below was done on the UNDEFLATED curve, before E3 was deflated, and
+## was not repeated.
+## Because severity overrides do
 ## not change transmission, this was sized exactly by reweighting the production
 ## per-draw infections (England, A1 and A2_central): un-flattening the 75+ band
-## to restore COVID's own within-band ratio moves E3's admissions ageing ratio
-## from 1.279 to 1.293, against COVID's 1.438. 91% of the COVID-E3 gap survives,
-## and 92% survives when EVERY band is un-flattened. E3's separating result is
+## to restore COVID's own within-band ratio moves E3U's admissions ageing ratio
+## from 1.279 to 1.293, against COVID's 1.438. 91% of the COVID-E3U gap survives,
+## and 92% survives when EVERY band is un-flattened. The separating result is
 ## therefore not an artefact of the source's coarse top band.
 ##
 ## WHY the flat top band matters so little is NOT that 75+ is a small group.
 ## (An earlier version of this comment said so, citing 75+ as 3.1% of 2020
 ## infections and 4.5% of 2047 infections. True, but not the explanation: 75+
-## carries 37.5% of COVID's 2020 admissions and 21.9% of E3's.) The real driver
-## is the between-band contrast, and above all the CHILD end: E3 puts 34.9% of
-## 2020 admissions in the under-20s against COVID's 4.5%, and infections in the
+## carries 37.5% of COVID's 2020 admissions, 27.8% of E3's and 22.6% of E3U's.)
+## The real driver is the between-band contrast, and above all the CHILD end: E3
+## puts 24.8% of 2020 admissions in the under-20s, and E3U 34.6%, against COVID's
+## 4.5%, and infections in the
 ## under-15s barely grow by 2047 (0.94-0.96 at 5-14). Re-splitting the top band
 ## cannot undo a gradient whose weight has moved to the ages where the
-## population is not ageing. It is also why deflating by an attack rate would
-## matter more than un-flattening did.
+## population is not ageing. It is also why deflating by an attack rate matters
+## more than un-flattening did.
 severity_flu_hosp_rate <- c(93, 20, 20, 18, 15, 15, 15, 15, 15, 15,
                             39, 39, 39, 101, 101, 252, 252)
 ## Flu Watch deflator, mapped to the 17 model groups. Band rates per 100

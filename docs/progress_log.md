@@ -1901,3 +1901,11 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - **Also changed:** the new figure tasks and `analysis/prepare_07_contrasts.R` are now called. The E3U scenarios are simulated under their `run_label`, which 07 and 09 check. The calls to the first-submission figure tasks were removed; the tasks are still in `src/`.
 - **Tests:** dry run with `orderly_run` replaced by a check that each task exists and accepts its parameters. No task was run, so the pipeline has not been run end to end at 100 iterations.
 - **Open question for Thom:** Fig6_Facetting, 0S2, 0S3, 0S6 and 0S7 still use the retired `vaccine_assumptions`. They need updating if any is wanted for Extended Data or the SI.
+
+## 2026-12-24 (fourth entry): red-team review, and out-of-date comments corrected
+
+- **Review:** a fresh agent checked `main..revision`. No error that changes a result in Figs 1-5. It rebuilt all 49 scenarios from the final code and re-ran one iteration in one region of each (two for A1); all matched production. Its own calculations matched the D-012 amendment 2 and D-013 tables, apart from the E4 rounding already logged.
+- **Boundaries of A4:** the low and high migration projections use ONS administrative regions, the rest NHS regions. Thom knows and is happy with this choice; no re-run.
+- **Changed (comments and text only):** `contacts.R` (E2 starts at 50+; matching R does not hold epidemic size; production D1 figures), `severity_profiles.R` (which E3 statements are about the undeflated curve; production figures), `handoff/README_E2_E3_E4_profiles.md` (current state at the top, old sections labelled). The parsed R code is identical before and after.
+- **Correction:** "E3 stays below COVID in all 2,000 draws" (entries of 20 December) is true of the desk calculation. In the production runs under the same rule it is 1,991 of 2,000 for admissions.
+- **For the planning chat, `docs/writing_notes.md`:** (1) "The headline mechanism has changed" quotes the old sequential shares; the vaccine share is now 1% of extra deaths and 8% of extra admissions (Shapley). (2) "82% of the excess deaths" and 53% of admissions before Delta are against A1; against B1 they are 79% and 51%. (3) The Reconnect rates 1.274 / 1.336 / 1.130 are from the matrix before 582a3f8; the review gives 1.258 / 1.324 / 1.087 (South West).

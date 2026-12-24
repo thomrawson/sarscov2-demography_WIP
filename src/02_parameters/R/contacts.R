@@ -46,12 +46,15 @@ contact_assumption_options <- c("polymod", "polymod_via_hook", "reconnect",
 ## matrix, which is the rate at which group i acquires infection (the force of
 ## infection on group i is the row sum over infectious groups). The matrix is
 ## then normalised by the usual factor so that the model's 2020 R is unchanged,
-## exactly as for D1: these scenarios change WHO is infected, not how many.
+## exactly as for D1. Matching R does not hold the size of the epidemic: against
+## A1 (England, 2,000 draws), E2_2020 has 0.74 of the infections and 0.09 of the
+## deaths, and E4_2020 has 0.82 and 0.51. Only the 2047/2020 contrast within
+## each scenario is interpreted.
 ##
 ## Model group boundaries do not match the published ones exactly. 15-19 is
 ## assigned to the "18 or under" band (4 of its 5 years: ages 15 to 18), and
-## the over-50 band
-## starts at the model's 55-59 group, so 50-54 keeps the adult reference value.
+## the over-50 band starts at the model's 50-54 group (D-010 amendment 2; see
+## susceptibility_profile below).
 ##
 ## E4 applies the child elevation ONLY. E2 applies both, so that the two
 ## scenarios separate "children are more susceptible" (E4) from the full 2009
@@ -311,11 +314,13 @@ unweighted_contact_eigenvalue <- function(m, population) {
 ## hold.
 ##
 ## SCOPE OF THE CLAIM. One scalar fixes one quantity: R. The D1 arm is
-## R-MATCHED to the fitted 2020 baseline, not a validated replay of it. In the
-## dev configuration Reconnect C in 2020 reproduces deaths closely (all deaths
-## 1.02, hospital deaths 1.04 of the POLYMOD run) but sits about 11% high on
-## admissions and 12% on infections, because the mixing structure differs. Do
-## not describe any D1 run as reproducing the observed epidemic.
+## R-MATCHED to the fitted 2020 baseline, not a validated replay of it. Over the
+## whole period, Reconnect C in 2020 (D1_2020 against A1, England, 2,000 draws)
+## has the same number of deaths (all deaths 1.00, hospital deaths 1.02) but 6%
+## more admissions and 8% more infections, because the mixing structure differs.
+## The timing of deaths differs too: 0.96 before Delta, 1.23 in Delta and 1.12 in
+## Omicron (D-008 amendment 3). Do not describe any D1 run as reproducing the
+## observed epidemic.
 build_contact_matrix <- function(contact_assumptions, region, population) {
   stopifnot(contact_assumptions %in% contact_assumption_options)
   if (contact_assumptions == "polymod") {
