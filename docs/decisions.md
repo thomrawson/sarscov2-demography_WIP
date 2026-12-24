@@ -1353,3 +1353,113 @@ coverage by age, and peak beds go to Extended Data.
 - R1.19 and R3.5 (partly: one alternative order, not an optimisation) are answered by panel b; R1.20
   by the new baseline, C1; R3.4 by panels b and c with the factorial in Extended Data.
 - Key message 3 in `writing_notes.md` is on hold until these runs are in.
+
+## D-012 amendment: children get the same doses under both orders; C2, C3 and C4 re-run (2026-12-22, approved)
+
+D-012 stands except where changed here. Committed as 8215628. Production jobs for C2-C10 go to BMRC
+together: 9 x 02, 63 x 03, 9 x 04+06, 9 x 05.
+
+**1. Under-50s-first order, final definition.** Applies to C2, C3, C4, C6, C8 and C10.
+
+- Ages 0-14 get exactly the doses, by day and dose number, that they get under oldest first with the
+  same supply, region and population.
+- The remaining doses go through the queue at ages 15+: groups 1-4, at-risk 16-64, 40-49, 30-39,
+  15-29, 65-69, 60-64, 55-59, 50-54. Ages 15-17 stay with 18-29 because the 15-19 band cannot
+  separate them.
+- Label: "under-50s (ages 15-49) ahead of 50-69s; ages 5-14 vaccinated as under oldest first".
+
+**Why.** sircovid's last priority group is everyone aged 5-29 together, so the original order also put
+children ahead of 50-69s, which nobody proposed. A first fix (commit ac89a34, planning chat's
+"option 2") put ages 5-14 strictly last. That was wrong: under oldest first children share the last
+group with 15-29s, so it vaccinated fewer children than its comparator (10-14 first-dose coverage 0%
+in C3 against 23% in A2_central) and charged the effect to the order. Holding children's doses equal
+leaves the order at ages 15+ as the only difference. Option 2 was never submitted.
+
+**2. The oldest-first queue is unchanged, and children get no realistic start date.** Both queues reach
+ages 10-14 before the real rollout did (2 September 2021). Considered and rejected: a realistic start
+date in every queue scenario, which would mean re-running the headline and most of the grid. No
+sensitivity test was run, so we cannot say the effect is negligible, only that A2_central and B1 follow
+the same rule. Disclose it.
+
+**3. C9 and C10 are described by doses given, about +23% on 2020-22**, not the +48% supplied: 29.4M
+doses go unused because everyone willing is reached. They show where extra doses stop being used, not
+the most that vaccination could achieve; a faster start might still help.
+
+**4. Panel b paths.** Oldest first: C1, A2_central, C5, C9. Under-50s first: C2, C3, C6, C10. C7 and C8 stay
+off the paths because they have the same number of doses as C5 and C6. C5 - C7 (earlier doses) and
+C7 - A2_central (more doses) go in the text and Extended Data. If England confirms that the gain comes
+from more doses rather than earlier ones, reconsider C7 for the main figure.
+
+**5. Scope.** C1 is the baseline for Fig. 4 only; A2_central stays the headline 2047 scenario. Panel c
+shows oldest first only, against B1. The 2 x 2 figure is now SI task 0S8, to be rebuilt with the new
+C2-C4.
+
+**6. Numbers in D-012 that are superseded.** The old C2, C3 and C4 runs used the original order. Do not
+quote the cost of under-50s first from them (29.8k deaths with 2020-22 doses, 5.9k with 14% more, 2.6k
+in the 2020 population), nor the C1-C4 factorial and interaction, until 07 is re-run. The C1, A2_central,
+A2_scaled_by_age and B1 rows are unaffected.
+
+**7. The working message is in doubt.** Dev runs (South West, 20 draws; not to be quoted) give, for all
+deaths: A2_central - C1 -2,331 (-3,103 to -1,427); C5 - A2_central -1,378 (-2,151 to -807); C7 - A2_central
+-1,115 (-1,649 to -765); C5 - C7 -263 (-688 to 146). So going beyond population growth may gain more
+than D-012 expected, mostly through more doses rather than earlier ones. The cost of under-50s first
+falls as supply grows: 2,446 (1,656 to 3,552) with 2020-22 doses, 660 (121 to 1,145) with doses grown
+with population, and nothing detectable beyond that. Set the message from the England runs.
+
+**8. What age-scaled supply buys, in plain terms.** By 31 January 2021 first-dose coverage at 70-79 was 55%
+in the real rollout; in 2047 it is 57% in C5, 27% in C7, 19% in A2_central and 4% in C1. C5 is roughly what it takes to
+protect that age group as fast as in 2021.
+
+**Checks.** The planning chat rebuilt every C1-C10 schedule in all regions from the committed code and
+tested it with separate code: no errors; children's doses identical in all six pairs; A2_central, B1 and
+C1 unchanged; the newest local 02 runs match the code. When the jobs run, confirm that 03 used the new
+02 runs (`BMRC_guide.md`, section 10, step 6).
+
+## D-012 amendment 2: England results settle the message; final Fig. 4 design; C9 and C10 move to the SI (2026-12-24, approved)
+
+All nine production runs (C2-C10) are in and checked (progress_log, 2026-12-22, ninth entry). Numbers
+are England, whole period, 07 run `20261222-230538-b94ef996`, mean (95% interval). They replace the dev
+results in the previous amendment and the superseded numbers it lists.
+
+**1. The message.** Growing vaccine supply is worthwhile, and a steady increase of about 20% gets most of
+the benefit of the much harder early surge. But most of the extra deaths that come with ageing remain.
+D-012's working message, that going beyond population growth gains "much less for deaths", is withdrawn.
+
+Extra burden over the 2020 population (B1), oldest first:
+
+| Supply in 2047 | Scenario | Infections | Admissions | Deaths | Share of C1's extra deaths removed |
+|---|---|---|---|---|---|
+| 2020-22 doses | C1 | 19.9M | 365k | 119k | - |
+| +14%, steady | A2_central | 8.6M | 221k | 99k | 17% (14-20) |
+| +20%, steady | C7 | 2.6M | 157k | 89k | 25% (22-29) |
+| +20%, by age group | C5 | 2.5M | 152k | 86k | 28% (24-32) |
+| +23% given, everyone willing reached (SI) | C9 | 0.7M | 124k | 79k | 33% (29-38) |
+
+Paired contrasts, thousands:
+
+| Contrast | Admissions | Deaths |
+|---|---|---|
+| A2_central - C1 | -143.4 (-155.7 to -131.1) | -19.6 (-22.3 to -17.1) |
+| C7 - A2_central (more doses) | -64.0 (-72.1 to -55.6) | -10.3 (-12.6 to -8.0) |
+| C5 - A2_central | -69.2 (-77.8 to -60.4) | -13.2 (-15.8 to -10.7) |
+| C5 - C7 (same doses, earlier) | -5.1 (-12.1 to 2.1) | -2.9 (-5.2 to -0.8) |
+
+**2. Who goes first matters most when doses are short.** Cost of ages 15-49 ahead of 50-69s, deaths: 28.1k
+(23.9-32.2) with 2020-22 doses, 9.5k (6.7-12.3) at +14%, 6.2k (3.8-8.6) at +20% steady, 4.3k (1.8-6.8) at
++20% by age group, no clear difference at +23% (-1.7k, -3.7 to 0.0), and 4.9k (3.0-6.7) in the 2020
+population. With 2020-22 doses it also averts 7.2M infections (6.4-8.1M).
+
+**3. Final figure design.** Replaces the figure sections of D-012 and points 4 and 5 of the previous
+amendment, except that C1 stays the baseline and A2_central the headline scenario.
+
+- One colour per supply level in every panel, with one shared legend: 2020-22 doses #7A7A7A; +14%
+  steady #7DB7E0; +20% steady #1F6FB4; +20% by age group #E08214. No colour for order or outcome.
+- **A** Extra doses over time: zero line, A2_central, C7, C5.
+- **B** Infections against deaths. Circles oldest first (C1, A2_central, C7, C5), triangles ages 15-49 ahead of
+  50-69s (C2, C3, C8, C6). Grey lines join the steady programmes; C5 and C6 are unjoined. No 2020 point.
+- **C** Extra infections, admissions and deaths over B1, oldest first: bars with 95% intervals.
+- Outcome colours therefore differ from Figs 1-3, so the facet titles carry the outcome.
+
+**4. C9 and C10 leave the main figure.** They need too much explanation there (48% more supplied, 23% given).
+They stay in 07 and the registry and get an SI table. They answer "what if you simply had more
+vaccine?": even with everyone willing reached, about two-thirds of the extra deaths remain.

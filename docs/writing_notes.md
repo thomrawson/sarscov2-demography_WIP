@@ -39,11 +39,16 @@ survives it. This is also where the first submission was wrong in an informative
 the effect to vaccine allocation dilution, which implied a fixable problem. It is not fixable that
 way. Present that as a finding, not as an erratum.
 
-**3. ON HOLD until C5-C10 are in (D-012): how vaccine supply must grow for an older population.**
-Working version: growing daily doses with total population is worth doing (C1 to A2_central avoids
-19.6k deaths and 143k admissions); growing them with each age group is much harder, because it needs
-about 44% more doses by the end of January 2021, and on present evidence gains much less for deaths;
-neither removes most of the extra deaths that come with ageing. Do not draft from this yet.
+**3. More vaccine helps, and a steady increase gets most of the benefit, but most of the extra deaths
+remain (D-012 amendment 2, Fig. 4).** With the 2020-22 doses given oldest first, the 2047 population has
+119k more deaths than 2020. Growing doses with total population (+14%) cuts that to 99k. A steady 20%
+increase cuts it to 89k, and following each age group's growth, which needs up to 65% more doses at the
+start, to 86k. So about three-quarters of the extra deaths remain, while the extra infections fall by
+almost 90% (19.9M to 2.5-2.6M). Even when everyone willing is reached, two-thirds of the extra deaths
+remain (C9, SI only). *Settled 2026-12-24.*
+
+Supporting point: **who goes first matters most when doses are short.** Vaccinating ages 15-49 ahead of
+50-69s costs 28.1k deaths with the 2020-22 doses, 9.5k at +14% and 4-6k at +20%.
 
 The earlier version, "scale procurement to the age distribution, not the headcount", is withdrawn.
 No scenario tested it. It rested on -12.1k admissions in 2020 against +48.0k in 2047, but the first
@@ -260,7 +265,7 @@ matters during Delta.
 **The "vaccine supply and timing" component bundles supply and allocation.** The step from
 A2_scaled_by_age to A2_central changes the supply rule (scaled_by_age to scaled_total) *and* the
 allocation rule (observed to the JCVI queue). It therefore cannot be described as the effect of
-either one alone - separating them is the job of C5-C10 and Fig. 4 (D-012). State what it does mean: A2_scaled_by_age is a
+either one alone - C5 to C8 and Fig. 4 separate them (D-012). State what it does mean: A2_scaled_by_age is a
 generous counterfactual that supplies whatever it takes to reproduce 2020's per-age coverage in a
 much older population, so the component is the penalty for not being able to do that. Never call it
 "the effect of vaccination".
@@ -292,21 +297,42 @@ panel B lives. The likely reason is that an idealised strict-priority queue and 
 agree at the start and the end of the campaign and diverge in the middle, where overlapping cohorts,
 at-risk groups vaccinated alongside age bands, and regional variation all pull against strict order.
 
-**`scaled_by_age` supply exists only with `observed` allocation**, and the builder enforces it. A
-queue allocation pools the day's doses across ages before distributing them, so it discards exactly
-the age pattern that `scaled_by_age` exists to preserve. Do not describe the scenario grid as a full
-supply-by-allocation factorial: eight of the twelve cells are legal. *D-012 changes this:* C5 and C6
-deliberately pool age-scaled doses into the queue, to test the size and timing of that supply rather
-than its age pattern. Update this entry and the count once they are built.
+**`scaled_by_age` supply means two different things, depending on the allocation (D-012).** With
+`observed` allocation (A2_scaled_by_age) it keeps the 2021 age pattern. With a queue (C5, C6) the day's
+doses are pooled across ages first, so only the size and timing of the supply are kept and the queue
+decides who gets them. Say which is meant every time. The scenario grid is not a full
+supply-by-allocation factorial: 14 of its 18 cells are legal.
 
 **Growing doses with each age group is not "doubling" them (D-012).** The 80+ group grows by 86%, but
 many early doses went to other groups. The extra is about 65% in late December 2020, 50% in
 mid-January and 44% in total by 31 January 2021, and 20% over the whole programme.
 
-**Do not say supply beyond population growth "makes little difference" without naming the outcome
-(D-012).** On present evidence the further gain is small for deaths (5.8k) but not for admissions
-(48.0k), and that comparison still mixes supply with allocation. Quote C5 against A2_central once it
-exists.
+**Say a steady increase gets "most of" the benefit, never "all" or "the same" (D-012 amendment 2).** With the
+same 20% more doses, following each age group averts 2.9k more deaths (0.8k-5.2k) than a steady
+increase. That is small beside the 10.3k (8.0k-12.6k) from having the extra doses at all, but it is not
+zero. For admissions the difference is not clear (5.1k, -2.1k to 12.1k). "Beyond population growth gains
+little" is wrong for both outcomes.
+
+**Overlapping intervals in Fig. 4C do not mean the programmes are equal (D-012 amendment 2).** Each interval
+compares one programme with 2020. Differences between programmes are paired and much tighter; quote
+those in the text.
+
+**The infections in Fig. 4C are totals, not per person (D-012 amendment 2).** The 2047 population is 14%
+larger, so "extra infections almost disappear" means the total count. Say so.
+
+**"Under-50s first" needs its definition beside it (D-012 amendment).** Both orders start with health
+workers, 70+ and the clinically vulnerable. The difference is ages 15-49 ahead of 50-69s, with ages
+5-14 vaccinated identically under both. Do not write "18-49", "younger people first" or "children
+first". Current costs are in D-012 amendment 2. Do not quote 29.8k, 5.9k or 2.6k deaths, which come from
+earlier runs that also moved children ahead of 50-69s.
+
+**C9 and C10 are SI only; describe them by doses given (about +23%), never "+48%" (D-012 amendments).** Say that they show
+where extra doses stop being used, not the most that vaccination could achieve.
+
+**Explain age-scaled supply by what it buys (D-012 amendment).** In 2021, 55% of 70-79s had a first dose by
+31 January. In 2047 that takes doses grown with each age group (57%); doses grown with total
+population reach 19%, and the 2020-22 doses 4%. This is scheduled coverage under the oldest-first
+queue.
 
 **`A2_observed` is not a baseline for vaccine policy (D-012).** It repeats 2021's doses age group by
 age group and leaves 80+ first-dose coverage at 51%. Use C1, the same doses re-allocated oldest first.
@@ -359,6 +385,17 @@ report B1 against the historic baseline as the measure of the remaining error.
 **Infection seeding is proportional to the population being simulated (D-005).** The SI already
 specifies this; the submitted runs used the 2020 population in every scenario. Correcting it
 increases the estimated effect of ageing on deaths. State it as a correction.
+
+**The vaccine queue reaches children earlier than the real rollout did (D-012 amendment).** The last
+priority group is ages 5-29 together, with no later start for under-18s. In the real data, first doses
+at 10-14 reached 1% of willing people on 2 September 2021; the queue does so on 19 June in B1 and 30 June in A2_central, giving
+about 974,000 and 539,000 first doses at 10-14 before the real start. State this in the SI for every
+queue scenario. The headline compares two scenarios that follow the same rule, but they reach children at different
+rates, and we ran no sensitivity test: do not claim the effect is negligible.
+
+**The under-50s-first order also applies to boosters (D-012 amendment).** Only 27% of 50-54s are boosted in
+C3 against 81% in A2_central, so part of that order's cost may come from boosters during
+Omicron, not only from first and second doses. Say so wherever its cost is reported.
 
 **Boosters: eligibility, interval and unused doses (D-006).** State the rule in full: a booster is
 scheduled only for someone who completed the primary course at least the policy minimum earlier
@@ -433,9 +470,9 @@ reuses a submitted figure; the submitted Figs 2-3 are demoted to Extended Data.
 | Fig. 1 | Motivating the problem: England is ageing fast, and severe-disease risk climbs steeply with age | - |
 | Fig. 2 | Ageing raises severe burden far beyond population growth: totals, per capita, by age, all-setting deaths, peaks, against the static benchmark | A1-A3, B5 |
 | Fig. 3 | What drives the excess: size, composition and vaccine supply/timing, by period | B3, B4, A2 |
-| Fig. 4 | How vaccine supply must grow for the 2047 population: doses needed, the infections-deaths trade-off, and the extra burden that remains (D-012) | C1-C10, A2_central, B1 |
+| Fig. 4 | How vaccine supply must grow for the 2047 population: doses needed, infections against deaths under two priority orders, and the extra burden that remains (D-012 amendment 2) | C1-C3, C5-C8, A2_central, B1 |
 | Fig. 5 | Robustness: ageing ratio and dynamic share across contacts, older-age severity, influenza-like profiles and demographic variants | D, E, G, A4 |
-| Extended Data | Queue validation; C1-C4 factorial, coverage by age and peak beds (D-012); submitted Figs 2-3; contact matrices; profile curves; occupancy at historical intervention dates; migration grid; decomposition chain beside the full scenario grid | B1, A, C |
+| Extended Data | Queue validation; C1-C4 factorial (0S8), coverage by age and peak beds, and a C9-C10 table (D-012); submitted Figs 2-3; contact matrices; profile curves; occupancy at historical intervention dates; migration grid; decomposition chain beside the full scenario grid | B1, A, C |
 
 There is no Fig. 6 in the new set, and no planned figure draws on `1_month_earlier`.
 
