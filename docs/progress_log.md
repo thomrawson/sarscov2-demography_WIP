@@ -1909,3 +1909,14 @@ Step-by-step instructions, the dry-run check, what to copy back and which runs a
 - **Changed (comments and text only):** `contacts.R` (E2 starts at 50+; matching R does not hold epidemic size; production D1 figures), `severity_profiles.R` (which E3 statements are about the undeflated curve; production figures), `handoff/README_E2_E3_E4_profiles.md` (current state at the top, old sections labelled). The parsed R code is identical before and after.
 - **Correction:** "E3 stays below COVID in all 2,000 draws" (entries of 20 December) is true of the desk calculation. In the production runs under the same rule it is 1,991 of 2,000 for admissions.
 - **For the planning chat, `docs/writing_notes.md`:** (1) "The headline mechanism has changed" quotes the old sequential shares; the vaccine share is now 1% of extra deaths and 8% of extra admissions (Shapley). (2) "82% of the excess deaths" and 53% of admissions before Delta are against A1; against B1 they are 79% and 51%. (3) The Reconnect rates 1.274 / 1.336 / 1.130 are from the matrix before 582a3f8; the review gives 1.258 / 1.324 / 1.087 (South West).
+
+## 2026-12-24 (fifth entry): SI figures of the contact matrices and the epidemics over time
+
+- **New tasks:** `0S9_Contact_Matrix_Build` (rebuilds the model's contact matrix by region from the stored 02 parameters; one scenario per R process), `0S10_Contact_Matrices` (run `20261224-162940-983650a6`) and
+  `0S12_Epidemics_Over_Time` (run `20261224-162820-42aa1329`). Thom approved both figures. PDFs in `SI/figs/` (not tracked): `R1_S_contacts.pdf`, `R1_S_timeseries.pdf`. Plotted values in `handoff/SI_*`.
+- **Contact matrices:** B1, A2_central, D1_2020_jcvi, D1_2047. England is the average of the seven regional matrices, weighted by each region's total population in that year. Colours are on a square-root scale. The stored Reconnect
+  parameters match the final code in all regions; the rebuilt matrices equal those saved by local 03 runs, except 9 older test runs (7 with earlier Reconnect builds, 2 that reused a cached 2020 matrix).
+- **Epidemics:** B1 against A2_central. Panel A is symptomatic infections, because 03 never saved daily infections; panel D is general beds, because the interval for general and ICU beds together was not saved.
+  Daily admissions and deaths add up to the 07 totals. Symptomatic infections per person, 2047 to 2020: 1.111 (all infections 1.077); totals are 0.4-0.8% below infections by age x the probability of symptoms.
+- **For the planning chat, SI Table `tab:scalars`:** the "All contacts" columns are from the Reconnect build before 582a3f8. The constants used in production are 1.306-1.326 (reproduction number) and 1.261-1.272 (contact
+  eigenvalue), in `handoff/D1_normalisation_scalars_production.csv`. The columns for individually reported contacts are unaffected.

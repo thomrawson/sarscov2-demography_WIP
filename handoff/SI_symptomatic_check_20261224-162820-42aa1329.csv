@@ -1,0 +1,3 @@
+"year","population","infections","symptomatic","symptomatic_expected","observed_over_expected","per_person_ratio_symptomatic","per_person_ratio_infections"
+"2020",56550138,37817449.351,17248082.803,17379634.63495,0.992430690591996,1,1
+"2047",64388886,46384256.011,21821805.4315,21899705.0728188,0.996442890848999,1.11114978981464,1.07721184144229

@@ -1,0 +1,47 @@
+script: script.R
+
+artefacts:
+  - data:
+      description: The 19 x 19 contact matrix used by the model in each region, and the population
+      filenames:
+        - contact_matrices.rds
+
+parameters:
+  assumptions:
+    default: "central"
+  deterministic:
+    default: false
+  population_assumptions:
+    default: "ONS_NHS_region_principal"
+  population_year:
+    default: 2019
+  vaccine_supply:
+    default: "observed"
+  vaccine_allocation:
+    default: "observed"
+  contact_assumptions:
+    default: "polymod"
+  severity_assumptions:
+    default: "covid_fit"
+
+packages:
+  - sircovid
+  - spimalot
+  - tidyr
+  - dust
+  - dplyr
+  - purrr
+
+global_resources:
+  global_util.R: rtm_inference/util_new.R
+
+depends:
+  - 01_parsed_data:
+      id: latest
+      use:
+        data/severity_fits_parameters.rds: outputs/severity_fits_parameters.rds
+  - 02_parameters:
+      id: latest(parameter:assumptions == assumptions && parameter:deterministic == deterministic && parameter:population_assumptions == population_assumptions && parameter:population_year == population_year && parameter:vaccine_supply == vaccine_supply && parameter:vaccine_allocation == vaccine_allocation && parameter:contact_assumptions == contact_assumptions && parameter:severity_assumptions == severity_assumptions)
+      use:
+        parameters/base.rds: parameters_base.rds
+        parameters/transform.R: parameters_transform.R

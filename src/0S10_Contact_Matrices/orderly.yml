@@ -1,0 +1,35 @@
+script: script.R
+
+artefacts:
+  - staticgraph:
+      description: Contact matrices in the 2020 and 2047 populations, POLYMOD and Reconnect
+      filenames:
+        - Contact_Matrices.pdf
+        - Contact_Matrices.png
+  - data:
+      description: The values plotted
+      filenames:
+        - contact_matrices_values.csv
+        - contact_rate_by_age_values.csv
+
+packages:
+  - ggplot2
+  - patchwork
+
+depends:
+  - 0S9_Contact_Matrix_Build:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
+      use:
+        matrices/polymod_2020.rds: contact_matrices.rds
+  - 0S9_Contact_Matrix_Build:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:population_year == 2047 && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit")
+      use:
+        matrices/polymod_2047.rds: contact_matrices.rds
+  - 0S9_Contact_Matrix_Build:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "reconnect" && parameter:severity_assumptions == "covid_fit")
+      use:
+        matrices/reconnect_2020.rds: contact_matrices.rds
+  - 0S9_Contact_Matrix_Build:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:population_year == 2047 && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "reconnect" && parameter:severity_assumptions == "covid_fit")
+      use:
+        matrices/reconnect_2047.rds: contact_matrices.rds

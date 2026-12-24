@@ -1,0 +1,37 @@
+script: script.R
+
+artefacts:
+  - staticgraph:
+      description: The epidemic in the 2020 and 2047 populations, over time
+      filenames:
+        - Epidemics_Over_Time.pdf
+        - Epidemics_Over_Time.png
+  - data:
+      description: The values plotted, and the checks on symptomatic infections
+      filenames:
+        - epidemics_over_time_values.csv
+        - symptomatic_check.csv
+
+parameters:
+  param_iterations:
+    default: 2000
+
+packages:
+  - ggplot2
+  - patchwork
+
+depends:
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "rtm_baseline" && parameter:population_year == 2019 && parameter:vaccine_supply == "observed" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        runs/B1/combined_output_dataframe.rds: combined_output_dataframe.rds
+        runs/B1/per_draw_summary.rds: per_draw_summary.rds
+        runs/B1/per_draw_coverage.rds: per_draw_coverage.rds
+        runs/B1/per_draw_rt_england.rds: per_draw_rt_england.rds
+  - 06_parsed_simulations:
+      id: latest(parameter:assumptions == "central" && parameter:deterministic == FALSE && parameter:population_assumptions == "ONS_NHS_region_principal" && parameter:population_year == 2047 && parameter:vaccine_supply == "scaled_total" && parameter:vaccine_allocation == "jcvi" && parameter:contact_assumptions == "polymod" && parameter:severity_assumptions == "covid_fit" && parameter:param_iterations == param_iterations)
+      use:
+        runs/A2_central/combined_output_dataframe.rds: combined_output_dataframe.rds
+        runs/A2_central/per_draw_summary.rds: per_draw_summary.rds
+        runs/A2_central/per_draw_coverage.rds: per_draw_coverage.rds
+        runs/A2_central/per_draw_rt_england.rds: per_draw_rt_england.rds
